@@ -61,6 +61,10 @@ data class AppSettings(
      *  costs lines of the note on a small phone, so it grows only for people
      *  who ask for it (#588). */
     val showMoveLineButtons: Boolean = false,
+    /** A Preview button on that row, after `Aa`, so switching to the preview
+     *  doesn't mean reaching for the top bar. Off by default; the top bar keeps
+     *  its button either way (#614). */
+    val showPreviewButtonInRow: Boolean = false,
     /** The user's own insert buttons on that row, in order. Empty by default,
      *  which leaves the row exactly as it was (#436). */
     val snippetButtons: List<SnippetButton> = emptyList(),
@@ -98,6 +102,13 @@ data class AppSettings(
      *  spaces, the paragraph indent of Chinese prose. Off by default; only new
      *  lines typed while it is on get the indent (#543). */
     val indentParagraphs: Boolean = false,
+    /** A checked task's text is struck through in the preview, on top of the
+     *  muted colour it always gets. Off by default (#616). */
+    val strikeCheckedItems: Boolean = false,
+    /** Checking a task moves its line to the end of its list, which reorders
+     *  the note's file; see [com.markleaf.notes.core.markdown.CheckedItemOrder].
+     *  Off by default (#616). */
+    val moveCheckedItemsToBottom: Boolean = false,
     /** True while a [NoteRetitler] pass for a new title rule is in flight. Set
      *  before the pass starts and cleared when it finishes; a process death
      *  mid-pass leaves it set so the Settings screen can resume the pass rather

@@ -282,10 +282,16 @@
     <string name="show_markdown_syntax_description">에디터에서 작성하는 동안 Markdown 기호를 색으로 강조합니다.</string>
     <string name="indent_paragraphs">새 문단 들여쓰기</string>
     <string name="indent_paragraphs_description">글이 있는 줄에서 Enter를 누르면 다음 줄이 전각 공백 두 칸으로 시작합니다. 중국어 글쓰기 방식입니다. 들여쓰기만 있는 줄에서 Enter를 누르면 들여쓰기가 지워집니다. 제목, 목록, 인용, 코드에는 적용되지 않습니다.</string>
+    <string name="strike_checked_items">체크한 항목에 취소선</string>
+    <string name="strike_checked_items_description">미리보기에서 체크한 항목은 흐린 색과 함께 글자에 취소선이 그어집니다. 노트 내용은 바뀌지 않습니다.</string>
+    <string name="move_checked_items_to_bottom">체크한 항목을 맨 아래로 이동</string>
+    <string name="move_checked_items_to_bottom_description">미리보기나 체크박스 버튼으로 항목을 체크하면 그 줄과 아래에 딸린 항목이 목록 끝으로 이동합니다. 노트 파일의 줄 순서가 실제로 바뀝니다. 인용문이나 콜아웃 안의 항목은 그대로 둡니다.</string>
     <string name="show_formatting_button">서식 버튼 표시</string>
     <string name="show_formatting_button_description">키보드 위 줄에 Aa 버튼을 둡니다. 끄면 사라지며, 실행 취소·다시 실행과 텍스트를 선택했을 때의 굵게·기울임·링크, / 빠른 삽입은 그대로입니다. 스니펫 버튼도 없으면 실행 취소·다시 실행이 위쪽 바로 옮겨 가고, 텍스트를 선택하기 전까지 이 줄은 나타나지 않습니다.</string>
     <string name="show_move_line_buttons">줄 이동 버튼 표시</string>
     <string name="show_move_line_buttons_description">키보드 위 줄에 위·아래 버튼을 추가합니다. 누를 때마다 커서가 있는 줄, 또는 선택한 모든 줄이 위나 아래 줄과 자리를 바꿉니다. 켜 두면 실행 취소·다시 실행도 키보드 위 줄에 남습니다.</string>
+    <string name="show_preview_button_in_row">키보드 위에 미리보기 버튼 표시</string>
+    <string name="show_preview_button_in_row_description">키보드 위 줄의 Aa 다음에 미리보기 버튼을 추가해, 상단 바까지 손을 뻗지 않고도 노트가 어떻게 보이는지 확인할 수 있습니다. 상단 바의 버튼도 그대로 남습니다.</string>
     <string name="move_line_up">줄을 위로 이동</string>
     <string name="move_line_down">줄을 아래로 이동</string>
     <string name="snippet_buttons_label">스니펫 버튼</string>

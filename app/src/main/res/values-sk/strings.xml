@@ -303,10 +303,16 @@
     <string name="show_markdown_syntax_description">Editor v reálnom čase zvýrazňuje znaky Markdownu priamo počas písania.</string>
     <string name="indent_paragraphs">Odsadiť nové odseky</string>
     <string name="indent_paragraphs_description">Enter v riadku s textom začne ďalší riadok dvoma medzerami plnej šírky, ako v čínskom písaní. Enter v riadku, ktorý obsahuje iba odsadenie, ho odstráni. Nadpisy, zoznamy, citáty a kód zostávajú bez zmeny.</string>
+    <string name="strike_checked_items">Prečiarknuť zaškrtnuté položky</string>
+    <string name="strike_checked_items_description">V náhľade je text zaškrtnutej položky okrem svetlejšej farby aj prečiarknutý. Samotná poznámka sa nemení.</string>
+    <string name="move_checked_items_to_bottom">Presunúť zaškrtnuté položky na koniec</string>
+    <string name="move_checked_items_to_bottom_description">Keď položku zaškrtnete v náhľade alebo tlačidlom začiarkavacieho políčka, jej riadok aj vnorené položky pod ňou sa presunú na koniec zoznamu. Tým sa mení poradie riadkov v súbore poznámky. Položky v citácii alebo v bloku upozornenia zostanú na mieste.</string>
     <string name="show_formatting_button">Zobraziť tlačidlo formátovania</string>
     <string name="show_formatting_button_description">Tlačidlo Aa ponechajte v riadku nad klávesnicou. Voľba Vypnúť ho skryje; funkcie Späť a Znova zostanú zachované, tučné písmo, kurzíva a odkaz sa naďalej zobrazujú pri výbere textu a rýchle vkladanie znaku / zostáva nezmenené. Ak nemáte ani tlačidlá úryvkov, funkcie Späť a Znova sa presunú do hornej lišty a riadok sa zobrazí až pri výbere textu.</string>
     <string name="show_move_line_buttons">Zobraziť tlačidlá na presun riadkov</string>
     <string name="show_move_line_buttons_description">Pridá tlačidlá hore a dole do riadka nad klávesnicou. Každé ťuknutie vymení riadok s kurzorom alebo všetky vybrané riadky s riadkom nad nimi alebo pod nimi. Keď sú zapnuté, funkcie Späť a Znova zostanú v tomto riadku.</string>
+    <string name="show_preview_button_in_row">Zobraziť tlačidlo náhľadu nad klávesnicou</string>
+    <string name="show_preview_button_in_row_description">Pridá tlačidlo náhľadu do riadka nad klávesnicou, za Aa, aby ste videli, ako poznámka vyzerá, bez siahania na horný panel. Horný panel si svoje tlačidlo ponechá.</string>
     <string name="move_line_up">Posunúť riadok hore</string>
     <string name="move_line_down">Posunúť riadok dole</string>
     <string name="snippet_buttons_label">Tlačidlá úryvkov</string>

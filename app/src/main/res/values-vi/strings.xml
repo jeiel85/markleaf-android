@@ -283,10 +283,16 @@
     <string name="show_markdown_syntax_description">Trình soạn thảo trực tiếp làm nổi bật các ký tự Markdown khi bạn viết.</string>
     <string name="indent_paragraphs">Thụt lề đoạn mới</string>
     <string name="indent_paragraphs_description">Nhấn Enter trên một dòng có chữ sẽ bắt đầu dòng tiếp theo bằng hai dấu cách toàn chiều rộng, như cách viết tiếng Trung. Nhấn Enter trên dòng chỉ có phần thụt lề sẽ xóa nó. Tiêu đề, danh sách, trích dẫn và mã không bị ảnh hưởng.</string>
+    <string name="strike_checked_items">Gạch ngang mục đã đánh dấu</string>
+    <string name="strike_checked_items_description">Trong bản xem trước, chữ của mục đã đánh dấu bị gạch ngang, ngoài màu nhạt hơn. Bản thân ghi chú không thay đổi.</string>
+    <string name="move_checked_items_to_bottom">Chuyển mục đã đánh dấu xuống cuối</string>
+    <string name="move_checked_items_to_bottom_description">Khi đánh dấu một mục, trong bản xem trước hoặc bằng nút hộp kiểm, dòng của nó và các mục lồng bên dưới sẽ chuyển xuống cuối danh sách. Thao tác này thay đổi thứ tự các dòng trong tệp ghi chú. Mục nằm trong trích dẫn hoặc chú thích được giữ nguyên.</string>
     <string name="show_formatting_button">Hiện nút định dạng</string>
     <string name="show_formatting_button_description">Giữ nút Aa trên hàng phía trên bàn phím. Khi tắt, nút này bị ẩn; hoàn tác và làm lại vẫn còn, đậm, nghiêng và liên kết vẫn xuất hiện khi bạn chọn văn bản, còn chèn nhanh bằng / không thay đổi. Nếu cũng không có nút đoạn mẫu, hoàn tác và làm lại chuyển lên thanh trên cùng, và hàng này chỉ xuất hiện khi bạn chọn văn bản.</string>
     <string name="show_move_line_buttons">Hiện nút di chuyển dòng</string>
     <string name="show_move_line_buttons_description">Thêm nút lên và xuống vào hàng phía trên bàn phím. Mỗi lần chạm sẽ đổi chỗ dòng có con trỏ, hoặc mọi dòng đang chọn, với dòng phía trên hoặc phía dưới. Khi bật, hoàn tác và làm lại vẫn ở trên hàng đó.</string>
+    <string name="show_preview_button_in_row">Hiện nút xem trước phía trên bàn phím</string>
+    <string name="show_preview_button_in_row_description">Thêm nút xem trước vào hàng phía trên bàn phím, sau Aa, để xem ghi chú trông thế nào mà không phải với lên thanh trên cùng. Thanh trên cùng vẫn giữ nút của nó.</string>
     <string name="move_line_up">Di chuyển dòng lên</string>
     <string name="move_line_down">Di chuyển dòng xuống</string>
     <string name="snippet_buttons_label">Nút đoạn mẫu</string>

@@ -813,7 +813,10 @@ fun EditorScreen(
             is24Hour = DateFormat.is24HourFormat(context)
         )
     }
+    // Whether a recorder app takes the hand-off (#619); read once per screen.
+    val canRecordAudio = remember { RecordAudioContract.isAvailable(context) }
     val allQuickInsertItems = quickInsertDisplayItems(dateExample = formatDate(LocalDateTime.now()))
+        .filter { canRecordAudio || it.command != QuickInsertCommand.RECORD }
     val quickInsertItems = remember(quickInsertQuery, allQuickInsertItems) {
         val query = quickInsertQuery ?: return@remember emptyList()
         val filtered = filterQuickInsertCommands(
@@ -834,9 +837,10 @@ fun EditorScreen(
     var pendingExport by remember(noteId) { mutableStateOf<Note?>(null) }
     var imageAltEditing by remember(noteId) { mutableStateOf<Pair<String, String>?>(null) }
     var isPickingDate by rememberSaveable(noteId) { mutableStateOf(false) }
-    val imagePickerLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri ->
+    // An image, a picked file (#620) or a recording (#619): copied next to the
+    // note and referenced from the caret, an image as `![](…)`, anything else
+    // as a link named after the file.
+    val insertAttachment: (android.net.Uri?) -> Unit = { uri ->
         shouldRequestEditorFocus = true
         val nid = noteId
         if (uri != null && nid != null) {
@@ -845,7 +849,7 @@ fun EditorScreen(
                     AttachmentManager.copyIntoStorage(context, nid, uri)
                 }
                 if (result != null) {
-                    val insertion = "![](${result.relativePath})\n"
+                    val insertion = attachmentInsertion(result)
                     val cursor = editorState.selection.max
                     val updatedText = editorState.text.substring(0, cursor) +
                         insertion +
@@ -862,6 +866,17 @@ fun EditorScreen(
                 }
             }
         }
+    }
+    val imagePickerLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+        insertAttachment
+    )
+    val filePickerLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+        insertAttachment
+    )
+    val recorderLauncher = rememberLauncherForActivityResult(RecordAudioContract) { uri ->
+        if (uri != null) insertAttachment(uri) else shouldRequestEditorFocus = true
     }
     // Single dispatch path for every formatting action, whether it arrives from
     // a panel tap, a selection action, or a hardware-keyboard shortcut. Keeping
@@ -892,6 +907,12 @@ fun EditorScreen(
             }
             EditorFormattingResult.PickImage -> {
                 imagePickerLauncher.launch(arrayOf("image/*"))
+            }
+            EditorFormattingResult.PickFile -> {
+                filePickerLauncher.launch(arrayOf("*/*"))
+            }
+            EditorFormattingResult.RecordAudio -> {
+                launchRecorder(recorderLauncher, context)
             }
             EditorFormattingResult.PickDate -> {
                 isPickingDate = true
@@ -2071,6 +2092,12 @@ fun EditorScreen(
                         if (command == QuickInsertCommand.IMAGE) {
                             imagePickerLauncher.launch(arrayOf("image/*"))
                         }
+                        if (command == QuickInsertCommand.FILE) {
+                            filePickerLauncher.launch(arrayOf("*/*"))
+                        }
+                        if (command == QuickInsertCommand.RECORD) {
+                            launchRecorder(recorderLauncher, context)
+                        }
                         if (command == QuickInsertCommand.PICK_DATE) {
                             isPickingDate = true
                         }
@@ -2336,7 +2363,8 @@ fun EditorScreen(
                                     MarkdownEditActions.canMoveLines(editorState, up = true),
                                 canMoveLineDown = showsMoveLine &&
                                     MarkdownEditActions.canMoveLines(editorState, up = false),
-                                showPreview = showsRowPreview
+                                showPreview = showsRowPreview,
+                                canRecordAudio = canRecordAudio
                             ),
                             onExpandedChange = { expanded ->
                                 isFormattingExpanded = expanded

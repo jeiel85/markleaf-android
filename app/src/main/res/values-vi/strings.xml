@@ -100,7 +100,11 @@
     <string name="checkbox">Ô đánh dấu</string>
     <string name="markdown_link">Liên kết Markdown</string>
     <string name="insert_image">Chèn hình ảnh</string>
-    <string name="attachment_failed">Không thể đính kèm hình ảnh.</string>
+    <string name="attachment_failed">Không thể đính kèm tệp.</string>
+    <string name="attach_file">Đính kèm tệp</string>
+    <string name="record_audio">Ghi âm</string>
+    <string name="record_audio_unavailable">Không có ứng dụng ghi âm.</string>
+    <string name="attachment_open_failed">Không thể mở tệp đính kèm. Tệp có thể không còn, hoặc không có ứng dụng nào mở được loại tệp này.</string>
     <string name="heading">Tiêu đề mục</string>
     <string name="bullet_list">Danh sách dấu đầu dòng</string>
     <string name="ordered_list">Danh sách đánh số</string>

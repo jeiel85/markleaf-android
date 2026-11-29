@@ -1426,9 +1426,17 @@ private fun inlineAnnotatedString(
                             ),
                             linkInteractionListener = {
                                 val localName = LocalMarkdownLink.fileName(href)
+                                val attachment = AttachmentManager.relativePathOf(href)
                                 if (href.startsWith("#")) {
                                     // In-note anchor: never a web address.
                                     onAnchorClick?.invoke(href.substring(1))
+                                } else if (attachment != null) {
+                                    // A file attached to the note (#620): the system
+                                    // asks which app opens it. Before, this went to
+                                    // the browser as `https://attachments/…`.
+                                    if (!AttachmentManager.open(context, attachment)) {
+                                        Toast.makeText(context, R.string.attachment_open_failed, Toast.LENGTH_LONG).show()
+                                    }
                                 } else if (localName != null && onLocalLinkClick != null) {
                                     onLocalLinkClick(localName)
                                 } else {

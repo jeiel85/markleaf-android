@@ -1,7 +1,9 @@
 package com.markleaf.notes.util
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.core.content.FileProvider
 import com.markleaf.notes.data.local.AppDatabase
 import com.markleaf.notes.data.local.entity.AttachmentEntity
@@ -9,8 +11,8 @@ import java.io.File
 import java.util.UUID
 
 /**
- * Copies a SAF-picked file into Markleaf's private files dir under a stable
- * `attachments/<noteId>/<id>.<ext>` layout. Returns the relative path the
+ * Copies a SAF-picked file (an image, or since #620 any file) into Markleaf's
+ * private files dir under a stable `attachments/<noteId>/<id>.<ext>` layout. Returns the relative path the
  * markdown body should reference, e.g.
  *   `attachments/abc-123/xyz.png`
  *
@@ -21,7 +23,19 @@ object AttachmentManager {
 
     private const val BASE_DIR = "attachments"
 
-    data class Result(val relativePath: String, val attachmentId: String)
+    /**
+     * [relativePath] is what the note references; [displayName] is the
+     * file's own name as the picker or the recorder gave it (#620), for the
+     * link text, and [mimeType] what it was stored as.
+     */
+    data class Result(
+        val relativePath: String,
+        val attachmentId: String,
+        val displayName: String = "",
+        val mimeType: String = "application/octet-stream"
+    ) {
+        val isImage: Boolean get() = mimeType.startsWith("image/", ignoreCase = true)
+    }
 
     suspend fun copyIntoStorage(
         context: Context,
@@ -29,9 +43,10 @@ object AttachmentManager {
         sourceUri: Uri
     ): Result? {
         val resolver = context.contentResolver
+        val displayName = displayName(context, sourceUri)
         var mime = resolver.getType(sourceUri)
         if (mime == null || mime == "application/octet-stream") {
-            val extension = sourceUri.path?.substringAfterLast('.', "")?.lowercase()
+            val extension = extensionOf(displayName) ?: extensionOf(sourceUri.path.orEmpty())
             if (!extension.isNullOrBlank()) {
                 mime = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)
                 if (mime == null) {
@@ -49,8 +64,7 @@ object AttachmentManager {
         if (mime == null) {
             mime = "application/octet-stream"
         }
-        val ext = mime.substringAfter('/').takeIf { it.isNotEmpty() && it.length <= 6 }
-            ?: "bin"
+        val ext = storedExtension(mime, displayName)
 
         val attachmentsRoot = File(context.filesDir, BASE_DIR).apply { mkdirs() }
         val noteDir = File(attachmentsRoot, noteId).apply { mkdirs() }
@@ -87,7 +101,84 @@ object AttachmentManager {
         }
 
         val relative = "$BASE_DIR/$noteId/${target.name}"
-        return Result(relativePath = relative, attachmentId = attachmentId)
+        return Result(
+            relativePath = relative,
+            attachmentId = attachmentId,
+            displayName = displayName.ifBlank { target.name },
+            mimeType = mime
+        )
+    }
+
+    /**
+     * The extension the copy is stored under. Images keep the rule they
+     * always had, from the MIME subtype (`image/png` → `png`). Anything else
+     * takes its own name's extension, so `report.docx` stays a `.docx` that
+     * the app opening it recognises, rather than `.bin` — the subtype of an
+     * Office type is a long `vnd.openxmlformats-…`, and `audio/mpeg` is an
+     * `.mp3`, not a `.mpeg` (#620). Failing both, the platform's extension
+     * for the type, and failing that `bin`.
+     */
+    internal fun storedExtension(mime: String, displayName: String): String {
+        if (mime.startsWith("image/", ignoreCase = true)) {
+            mime.substringAfter('/').takeIf { it.isNotEmpty() && it.length <= 6 }?.let { return it }
+        }
+        return extensionOf(displayName)
+            ?: android.webkit.MimeTypeMap.getSingleton().getExtensionFromMimeType(mime)
+                ?.lowercase()?.takeIf { SAFE_EXTENSION.matches(it) }
+            ?: "bin"
+    }
+
+    /** The lower-cased extension of a file name, or null if it has none worth keeping. */
+    internal fun extensionOf(name: String): String? =
+        name.substringAfterLast('/').substringAfterLast('.', "").lowercase()
+            .takeIf { SAFE_EXTENSION.matches(it) }
+
+    // Letters and digits only, so a provider's display name can't put a
+    // path, a space or a second dot into the stored file's name.
+    private val SAFE_EXTENSION = Regex("[a-z0-9]{1,8}")
+
+    /** The picked file's name as its provider reports it, or the URI's last segment. */
+    private fun displayName(context: Context, uri: Uri): String {
+        val queried = runCatching {
+            context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) cursor.getString(0) else null
+            }
+        }.getOrNull()
+        return (queried ?: uri.lastPathSegment.orEmpty()).substringAfterLast('/').trim()
+    }
+
+    /**
+     * The attachment a link in a note points at (#620): `attachments/<note>/<file>`,
+     * optionally after `./`, or null for any other link. A link that climbs
+     * out (`..`) or names a deeper path is not one.
+     */
+    fun relativePathOf(href: String): String? {
+        val path = href.trim().removePrefix("./")
+        val parts = path.split('/')
+        if (parts.size != 3 || parts[0] != BASE_DIR) return null
+        if (parts.drop(1).any { it.isBlank() || it == "." || it == ".." || '\\' in it }) return null
+        return path
+    }
+
+    /**
+     * Hand the attachment at [relativePath] to another app (#620). The system
+     * asks which app should open it, as the reporter asked, and that app gets
+     * read access to this one file only. False when the file is missing or
+     * no installed app opens its type.
+     */
+    fun open(context: Context, relativePath: String): Boolean {
+        val file = resolveFile(context, relativePath) ?: return false
+        val uri = runCatching {
+            FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        }.getOrNull() ?: return false
+        val mime = extensionOf(file.name)
+            ?.let { android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(it) }
+            ?: "application/octet-stream"
+        val view = Intent(Intent.ACTION_VIEW)
+            .setDataAndType(uri, mime)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        val chooser = Intent.createChooser(view, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return runCatching { context.startActivity(chooser) }.isSuccess
     }
 
     /** Resolve a relative attachment path against [Context.getFilesDir]. */

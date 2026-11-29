@@ -107,7 +107,11 @@
     <string name="checkbox">Potvrdi okvir</string>
     <string name="markdown_link">Markdown poveznica</string>
     <string name="insert_image">Umetni sliku</string>
-    <string name="attachment_failed">Nije moguće umetnuti sliku.</string>
+    <string name="attachment_failed">Nije moguće priložiti datoteku.</string>
+    <string name="attach_file">Priloži datoteku</string>
+    <string name="record_audio">Snimi zvuk</string>
+    <string name="record_audio_unavailable">Nema dostupne aplikacije za snimanje.</string>
+    <string name="attachment_open_failed">Privitak nije moguće otvoriti. Možda nedostaje ili nijedna aplikacija ne otvara ovu vrstu datoteke.</string>
     <string name="heading">Naslov</string>
     <string name="bullet_list">Grafički popis</string>
     <string name="ordered_list">Numerirani popis</string>

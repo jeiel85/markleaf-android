@@ -58,11 +58,14 @@ class BackupManager(
      * not empty, and closes [out]. Runs on the IO dispatcher and isn't
      * cancelled halfway: a half-written backup is no backup.
      */
-    suspend fun backup(out: OutputStream, password: CharArray?): BackupResult =
+    suspend fun backup(out: OutputStream, password: CharArray?, includeLocked: Boolean = false): BackupResult =
         withContext(Dispatchers.IO + NonCancellable) {
             val encrypted = password != null && password.isNotEmpty()
             val all = database.noteDao().getAllNotes().map { it.toDomain() }
-            val notes = if (encrypted) all else all.filter { !it.locked }
+            // Locked notes only with a password, and only once the caller has
+            // checked the lock passcode: a backup password the person picks
+            // themselves proves nothing about the lock (Codex on #630).
+            val notes = if (encrypted && includeLocked) all else all.filter { !it.locked }
             val files = notes.flatMap { note ->
                 AttachmentManager.filesForNote(context, note.id).map { file ->
                     BackupArchive.FileSource("${AttachmentManager.BASE_DIR}/${note.id}/${file.name}", file)

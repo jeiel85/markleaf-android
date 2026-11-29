@@ -441,6 +441,7 @@
     <string name="backup_password">Lozinka (neobavezno)</string>
     <string name="backup_password_repeat">Ponovi lozinku</string>
     <string name="backup_password_mismatch">Lozinke se ne podudaraju.</string>
+    <string name="backup_lock_passcode_hint">Unesite ga da biste uključili zaključane bilješke. Ostavite prazno da ih izostavite.</string>
     <string name="backup_choose_location">Odaberi mjesto spremanja</string>
     <string name="backup_in_progress">Spremanje…</string>
     <string name="backup_done_format">Kopija spremljena (bilješke: %1$d, privitci: %2$d).</string>

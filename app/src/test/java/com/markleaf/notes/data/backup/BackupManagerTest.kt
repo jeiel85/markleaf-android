@@ -68,9 +68,9 @@ class BackupManagerTest {
         locked = locked
     )
 
-    private suspend fun backupOf(password: String? = null): ByteArray {
+    private suspend fun backupOf(password: String? = null, includeLocked: Boolean = false): ByteArray {
         val out = ByteArrayOutputStream()
-        BackupManager(context, phoneA, settingsA).backup(out, password?.toCharArray())
+        BackupManager(context, phoneA, settingsA).backup(out, password?.toCharArray(), includeLocked)
         return out.toByteArray()
     }
 
@@ -149,7 +149,7 @@ class BackupManagerTest {
         phoneA.noteDao().insertNote(note("secret", "diary entry", locked = true).toEntity())
         settingsA.setLockPasscode("1234")
 
-        val bytes = backupOf(password = "pass word")
+        val bytes = backupOf(password = "pass word", includeLocked = true)
 
         assertTrue(BackupCrypto.isEncrypted(bytes))
         assertFalse(String(bytes, Charsets.ISO_8859_1).contains("diary"))
@@ -171,6 +171,19 @@ class BackupManagerTest {
         assertTrue(secret.locked)
         assertEquals("diary entry", secret.contentMarkdown)
         assertTrue(settingsB.settings.first().lockPasscodeSet)
+    }
+
+    /** Codex on #630: a backup password the person picks proves nothing about the lock. */
+    @Test
+    fun aPasswordAloneDoesNotTakeLockedNotesAlong() = runTest {
+        phoneA.noteDao().insertNote(note("open", "visible").toEntity())
+        phoneA.noteDao().insertNote(note("secret", "diary", locked = true).toEntity())
+        settingsA.setLockPasscode("1234")
+
+        restoreInto(backupOf(password = "mine"), password = "mine")
+
+        assertEquals(listOf("open"), phoneB.noteDao().getAllNotes().map { it.id })
+        assertFalse(settingsB.settings.first().lockPasscodeSet)
     }
 
     @Test

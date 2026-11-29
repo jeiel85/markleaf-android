@@ -453,6 +453,7 @@
     <string name="backup_password">Пароль (необязательно)</string>
     <string name="backup_password_repeat">Повторите пароль</string>
     <string name="backup_password_mismatch">Пароли не совпадают.</string>
+    <string name="backup_lock_passcode_hint">Введите его, чтобы включить заблокированные заметки. Оставьте пустым, чтобы не включать их.</string>
     <string name="backup_choose_location">Выбрать место</string>
     <string name="backup_in_progress">Сохранение…</string>
     <string name="backup_done_format">Копия сохранена (заметок: %1$d, вложений: %2$d).</string>

@@ -420,6 +420,7 @@
     <string name="backup_password">Mot de passe (facultatif)</string>
     <string name="backup_password_repeat">Répéter le mot de passe</string>
     <string name="backup_password_mismatch">Les mots de passe ne correspondent pas.</string>
+    <string name="backup_lock_passcode_hint">Saisissez-le pour inclure les notes verrouillées. Laissez-le vide pour les exclure.</string>
     <string name="backup_choose_location">Choisir où enregistrer</string>
     <string name="backup_in_progress">Sauvegarde en cours…</string>
     <string name="backup_done_format">Sauvegarde enregistrée (notes : %1$d, pièces jointes : %2$d).</string>

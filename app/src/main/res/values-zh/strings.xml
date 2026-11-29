@@ -415,6 +415,7 @@
     <string name="backup_password">密码（可选）</string>
     <string name="backup_password_repeat">再次输入密码</string>
     <string name="backup_password_mismatch">两次输入的密码不一致。</string>
+    <string name="backup_lock_passcode_hint">输入后会包含锁定的笔记；留空则不包含。</string>
     <string name="backup_choose_location">选择保存位置</string>
     <string name="backup_in_progress">正在备份…</string>
     <string name="backup_done_format">备份已保存（笔记 %1$d 条，附件 %2$d 个）。</string>

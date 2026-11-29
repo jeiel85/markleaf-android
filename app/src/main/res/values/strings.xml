@@ -432,6 +432,7 @@
     <string name="backup_password">Password (optional)</string>
     <string name="backup_password_repeat">Repeat password</string>
     <string name="backup_password_mismatch">The passwords don\'t match.</string>
+    <string name="backup_lock_passcode_hint">Enter it to include locked notes. Leave it empty to leave them out.</string>
     <string name="backup_choose_location">Choose where to save</string>
     <string name="backup_in_progress">Backing up…</string>
     <string name="backup_done_format">Backup saved (notes: %1$d, attachments: %2$d).</string>

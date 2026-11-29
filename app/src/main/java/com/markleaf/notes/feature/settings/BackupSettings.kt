@@ -21,6 +21,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,7 +39,11 @@ import com.markleaf.notes.R
 import com.markleaf.notes.data.backup.BackupArchive
 import com.markleaf.notes.data.backup.BackupCrypto
 import com.markleaf.notes.data.backup.BackupManager
+import com.markleaf.notes.data.settings.AppSettingsRepository
+import com.markleaf.notes.data.settings.LockPasscodeAttempt
+import com.markleaf.notes.feature.lock.formatLockoutWait
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
@@ -56,9 +61,14 @@ internal fun BackupSettings(anchors: SectionAnchors) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val manager = remember { BackupManager(context.applicationContext) }
+    val settingsRepository = remember { AppSettingsRepository(context.applicationContext) }
+    val lockPasscodeSet by remember { settingsRepository.settings.map { it.lockPasscodeSet } }
+        .collectAsState(initial = false)
 
     var askingBackupPassword by rememberSaveable { mutableStateOf(false) }
     var backupPassword by remember { mutableStateOf("") }
+    // Not saveable: lost with the activity, it falls back to leaving locked notes out.
+    var backupIncludeLocked by remember { mutableStateOf(false) }
     var backupWantsPassword by rememberSaveable { mutableStateOf(false) }
     var busy by remember { mutableStateOf<Int?>(null) }
 
@@ -74,6 +84,8 @@ internal fun BackupSettings(anchors: SectionAnchors) {
     ) { uri ->
         val password = backupPassword
         backupPassword = ""
+        val includeLocked = backupIncludeLocked
+        backupIncludeLocked = false
         val wanted = backupWantsPassword
         backupWantsPassword = false
         if (uri == null) return@rememberLauncherForActivityResult
@@ -87,7 +99,7 @@ internal fun BackupSettings(anchors: SectionAnchors) {
             val result = runCatching {
                 val out = context.contentResolver.openOutputStream(uri, "wt")
                     ?: error("no output stream")
-                manager.backup(out, password.takeIf { it.isNotEmpty() }?.toCharArray())
+                manager.backup(out, password.takeIf { it.isNotEmpty() }?.toCharArray(), includeLocked)
             }
             busy = null
             result.onSuccess { done ->
@@ -183,7 +195,21 @@ internal fun BackupSettings(anchors: SectionAnchors) {
     if (askingBackupPassword) {
         var password by remember { mutableStateOf("") }
         var repeat by remember { mutableStateOf("") }
+        var lockPasscode by remember { mutableStateOf("") }
+        var lockProblem by remember { mutableStateOf<String?>(null) }
+        var checking by remember { mutableStateOf(false) }
         val mismatch = repeat.isNotEmpty() && password != repeat
+        // Locked notes ride along only with a backup password and the lock's
+        // own passcode: a password the person just picked proves nothing about
+        // the lock (Codex on #630). With no passcode set there's no lock to prove.
+        val asksForLockPasscode = lockPasscodeSet && password.isNotEmpty()
+        val proceed: (Boolean) -> Unit = { includeLocked ->
+            askingBackupPassword = false
+            backupPassword = password
+            backupWantsPassword = password.isNotEmpty()
+            backupIncludeLocked = includeLocked
+            createLauncher.launch(BackupManager.fileName())
+        }
         AlertDialog(
             onDismissRequest = { askingBackupPassword = false },
             title = { Text(stringResource(R.string.backup_dialog_title)) },
@@ -197,17 +223,42 @@ internal fun BackupSettings(anchors: SectionAnchors) {
                         stringResource(R.string.backup_password_repeat),
                         error = if (mismatch) stringResource(R.string.backup_password_mismatch) else null
                     )
+                    if (asksForLockPasscode) {
+                        PasswordField(
+                            lockPasscode,
+                            { lockPasscode = it; lockProblem = null },
+                            stringResource(R.string.locked_passcode_setting_title),
+                            error = lockProblem,
+                            supporting = stringResource(R.string.backup_lock_passcode_hint)
+                        )
+                    }
                 }
             },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        askingBackupPassword = false
-                        backupPassword = password
-                        backupWantsPassword = password.isNotEmpty()
-                        createLauncher.launch(BackupManager.fileName())
+                        if (!asksForLockPasscode) {
+                            proceed(!lockPasscodeSet && password.isNotEmpty())
+                        } else if (lockPasscode.isEmpty()) {
+                            proceed(false)
+                        } else {
+                            checking = true
+                            scope.launch {
+                                when (val attempt = settingsRepository.attemptLockPasscode(lockPasscode)) {
+                                    LockPasscodeAttempt.Success -> proceed(true)
+                                    is LockPasscodeAttempt.Wrong ->
+                                        lockProblem = context.getString(R.string.locked_wrong_passcode)
+                                    is LockPasscodeAttempt.LockedOut ->
+                                        lockProblem = context.getString(
+                                            R.string.locked_too_many_attempts,
+                                            formatLockoutWait(attempt.retryAtMillis - System.currentTimeMillis())
+                                        )
+                                }
+                                checking = false
+                            }
+                        }
                     },
-                    enabled = password == repeat
+                    enabled = password == repeat && !checking
                 ) {
                     Text(stringResource(R.string.backup_choose_location))
                 }
@@ -301,14 +352,20 @@ internal fun BackupSettings(anchors: SectionAnchors) {
 }
 
 @Composable
-private fun PasswordField(value: String, onChange: (String) -> Unit, label: String, error: String? = null) {
+private fun PasswordField(
+    value: String,
+    onChange: (String) -> Unit,
+    label: String,
+    error: String? = null,
+    supporting: String? = null
+) {
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
         label = { Text(label) },
         singleLine = true,
         isError = error != null,
-        supportingText = error?.let { { Text(it) } },
+        supportingText = (error ?: supporting)?.let { { Text(it) } },
         visualTransformation = PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         modifier = Modifier.fillMaxWidth()

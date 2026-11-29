@@ -433,6 +433,7 @@
     <string name="backup_password">Heslo (voliteľné)</string>
     <string name="backup_password_repeat">Zopakujte heslo</string>
     <string name="backup_password_mismatch">Heslá sa nezhodujú.</string>
+    <string name="backup_lock_passcode_hint">Zadajte ho, ak chcete zahrnúť zamknuté poznámky. Ak ho necháte prázdny, vynechajú sa.</string>
     <string name="backup_choose_location">Vybrať umiestnenie</string>
     <string name="backup_in_progress">Zálohuje sa…</string>
     <string name="backup_done_format">Záloha uložená (poznámky: %1$d, prílohy: %2$d).</string>

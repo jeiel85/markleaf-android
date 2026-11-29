@@ -420,6 +420,7 @@
     <string name="backup_password">Contraseña (opcional)</string>
     <string name="backup_password_repeat">Repite la contraseña</string>
     <string name="backup_password_mismatch">Las contraseñas no coinciden.</string>
+    <string name="backup_lock_passcode_hint">Escríbelo para incluir las notas bloqueadas. Déjalo vacío para dejarlas fuera.</string>
     <string name="backup_choose_location">Elegir dónde guardar</string>
     <string name="backup_in_progress">Copiando…</string>
     <string name="backup_done_format">Copia guardada (notas: %1$d, adjuntos: %2$d).</string>

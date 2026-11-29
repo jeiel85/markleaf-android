@@ -10,10 +10,10 @@ import androidx.compose.ui.text.input.TextFieldValue
  * A note is a plain Markdown file, so this really reorders the lines of the
  * file. That is why it is an option, and why the rules are kept narrow:
  *
- * - The item takes its own lines with it: nested items, indented continuation
- *   lines, and an unindented line that CommonMark reads as part of the item's
- *   paragraph (a "lazy" continuation). A checked parent never leaves its
- *   children behind, and a moved item never takes a neighbour's text.
+ * - The item takes its own lines with it: nested items and indented lines,
+ *   also after a blank line, and an unindented line that CommonMark reads as
+ *   part of the item's paragraph (a "lazy" continuation). A checked parent
+ *   never leaves its children behind, and no item ends up with a neighbour's.
  * - "Its list" is the run of items at the same indent and of the same kind
  *   (bullets with bullets, numbers with numbers) that follow it without a blank
  *   line. Items before it stay where they are.
@@ -67,7 +67,19 @@ object CheckedItemOrder {
             var end = start + 1
             while (end < lines.size) {
                 val next = lines[end]
-                if (next.isBlank()) break
+                if (next.isBlank()) {
+                    // Blank lines stay inside the item when indented content
+                    // follows them: a blank-separated child or paragraph still
+                    // belongs to it (Codex on #621). Anything else after a blank
+                    // line ends the item, and with it the list.
+                    var after = end
+                    while (after < lines.size && lines[after].isBlank()) after++
+                    if (after < lines.size && leadingWidth(lines[after]) > indentWidth) {
+                        end = after + 1
+                        continue
+                    }
+                    break
+                }
                 if (leadingWidth(next) <= indentWidth &&
                     (listItem.containsMatchIn(next) || blockStart.containsMatchIn(next) || thematicBreak.matches(next))
                 ) {

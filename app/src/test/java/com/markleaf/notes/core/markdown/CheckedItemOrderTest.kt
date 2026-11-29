@@ -44,6 +44,24 @@ class CheckedItemOrderTest {
         )
     }
 
+    /** Codex on #621: a child after a blank line still belongs to its item. */
+    @Test
+    fun aBlankSeparatedChildStaysWithItsItem() {
+        assertEquals(
+            "- [ ] b\n\n  - child of b\n- [x] a",
+            move("- [x] a\n- [ ] b\n\n  - child of b", 0)!!.text
+        )
+        assertEquals(
+            "- [ ] b\n- [x] a\n\n  more about a",
+            move("- [x] a\n\n  more about a\n- [ ] b", 0)!!.text
+        )
+        // An unindented paragraph after a blank line is not part of the list.
+        assertEquals(
+            "- [ ] b\n- [x] a\n\nAfter the list",
+            move("- [x] a\n- [ ] b\n\nAfter the list", 0)!!.text
+        )
+    }
+
     /** Codex on #621: `9.` becoming `10.` must not leave the nested item outside it. */
     @Test
     fun nestedLinesFollowANumberThatChangesWidth() {

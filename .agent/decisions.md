@@ -2049,8 +2049,9 @@ Decision:
 - A password is optional. With one, the whole zip is encrypted: PBKDF2-HMAC-SHA256 (salt 16 B,
   310,000 iterations, the count stored in the header) gives an AES-256 key, and the zip is cut into
   64 KiB chunks each sealed with AES-GCM. A chunk's nonce is a random 7-byte prefix, the chunk index
-  and a last-chunk flag, and the header is every chunk's associated data. Without a password,
-  locked notes and the passcode are left out of the backup.
+  and a last-chunk flag, and the header is every chunk's associated data. Locked notes and the
+  passcode go in only with a password and after the Locked notes passcode has been entered and
+  checked (`attemptLockPasscode`, same backoff); a backup password alone proves nothing about the lock.
 - Restoring merges and never deletes (maintainer's choice, 2026-11-30). A note the device lacks is
   added, a note it has is replaced only by a backup copy edited later, and anything else stays.
   A replaced note keeps its lock if either copy is locked. Settings from the backup are written over

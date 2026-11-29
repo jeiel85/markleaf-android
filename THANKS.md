@@ -70,6 +70,10 @@ Listed by first report.
 | [@travelalpaca](https://github.com/travelalpaca) | [#592](https://github.com/jeiel85/markleaf-android/issues/592), [#593](https://github.com/jeiel85/markleaf-android/issues/593) |
 | [@jardrog](https://github.com/jardrog) | [#596](https://github.com/jeiel85/markleaf-android/discussions/596) |
 | [@bigasooo](https://github.com/bigasooo) | [#600](https://github.com/jeiel85/markleaf-android/issues/600) |
+| [@mscheidemann](https://github.com/mscheidemann) | [#606](https://github.com/jeiel85/markleaf-android/issues/606) |
+| [@iJahangard](https://github.com/iJahangard) | [#608](https://github.com/jeiel85/markleaf-android/issues/608) |
+| [@ajmhp](https://github.com/ajmhp) | [#611](https://github.com/jeiel85/markleaf-android/discussions/611) |
+| [@nichousha123](https://github.com/nichousha123) | [#614](https://github.com/jeiel85/markleaf-android/issues/614), [#615](https://github.com/jeiel85/markleaf-android/issues/615), [#616](https://github.com/jeiel85/markleaf-android/issues/616), [#617](https://github.com/jeiel85/markleaf-android/issues/617), [#618](https://github.com/jeiel85/markleaf-android/issues/618), [#619](https://github.com/jeiel85/markleaf-android/issues/619), [#620](https://github.com/jeiel85/markleaf-android/issues/620) |
 
 Not every request here was accepted — a couple were declined, and saying no to a
 thoughtful suggestion is its own kind of debt. Being told what you want from the

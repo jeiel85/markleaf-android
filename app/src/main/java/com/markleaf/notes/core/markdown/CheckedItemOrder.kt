@@ -2,14 +2,11 @@ package com.markleaf.notes.core.markdown
 
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
-import org.commonmark.ext.front.matter.YamlFrontMatterExtension
 import org.commonmark.node.AbstractVisitor
 import org.commonmark.node.BlockQuote
 import org.commonmark.node.ListItem
 import org.commonmark.node.Node
 import org.commonmark.node.OrderedList
-import org.commonmark.parser.IncludeSourceSpans
-import org.commonmark.parser.Parser
 
 /**
  * "Move checked items to the bottom" (#616): when a task is checked, its item
@@ -17,7 +14,8 @@ import org.commonmark.parser.Parser
  *
  * A note is a plain Markdown file, so this really reorders the lines of the
  * file. That is why it is an option, and why it never guesses where an item
- * ends: the note is parsed with the same CommonMark parser the preview uses,
+ * ends: the note goes through the preview's own parse
+ * ([CommonMarkPreviewAdapter.parseBlocks]: same extensions, tables included),
  * and an item's lines are exactly the lines that parser gave it. Nested items,
  * indented or blank-separated content and lazy continuation lines go with
  * their item; an HTML block, a heading or a paragraph after the list stays
@@ -45,13 +43,6 @@ object CheckedItemOrder {
     private val listItem = Regex("""^([ \t]*)([-*+]|(\d{1,9})([.)]))[ \t]""")
     private val checkedTask = Regex("""^[ \t]*(?:[-*+]|\d{1,9}[.)]) \[[xX]]""")
 
-    // Front matter on, as in the preview, so a note's YAML block can't be read
-    // as a list or a rule.
-    private val parser: Parser = Parser.builder()
-        .includeSourceSpans(IncludeSourceSpans.BLOCKS)
-        .extensions(listOf(YamlFrontMatterExtension.create()))
-        .build()
-
     /**
      * Move the checked task on [lineIndex] of [markdown] to the end of its
      * list, or null when the line isn't a checked task outside a quote, or it
@@ -64,7 +55,11 @@ object CheckedItemOrder {
         val lines = rawLines.map { it.removeSuffix("\r") }
         if (!checkedTask.containsMatchIn(lines[lineIndex])) return null
 
-        val item = itemStartingAt(parser.parse(markdown), lineIndex) ?: return null
+        // The preview's own parse, so a table row, a code block or front matter
+        // is what the preview says it is (Codex on #621: a table row that
+        // starts with `- [ ]` is a cell, not a task).
+        val document = CommonMarkPreviewAdapter.parseBlocks(markdown) ?: return null
+        val item = itemStartingAt(document, lineIndex) ?: return null
         if (generateSequence(item.parent) { it.parent }.any { it is BlockQuote }) return null
         val items = generateSequence<Node>(item) { it.next }.filterIsInstance<ListItem>().toList()
         if (items.size < 2) return null

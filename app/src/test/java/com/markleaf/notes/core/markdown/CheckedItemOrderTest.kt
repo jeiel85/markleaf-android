@@ -120,6 +120,12 @@ class CheckedItemOrderTest {
         )
     }
 
+    /** Codex on #621: in a table, `- [ ] a | 1` is a cell, and the rows mustn't swap. */
+    @Test
+    fun aTableRowThatLooksLikeATaskIsNotMoved() {
+        assertNull(move("col | col\n--- | ---\n- [x] a | 1\n- [ ] b | 2", 2))
+    }
+
     @Test
     fun aTaskLineInsideACodeBlockIsNotMoved() {
         assertNull(move("```\n- [x] a\n- [ ] b\n```", 1))

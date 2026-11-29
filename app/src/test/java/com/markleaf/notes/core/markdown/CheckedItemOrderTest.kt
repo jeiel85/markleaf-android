@@ -120,6 +120,13 @@ class CheckedItemOrderTest {
         )
     }
 
+    /** Codex on #621: swapping `  - a` and `- b` would make a a child of b. */
+    @Test
+    fun aListWithMarkersAtDifferentIndentsIsLeftAlone() {
+        assertNull(move("  - [x] a\n- [ ] b", 0))
+        assertNull(move("- [x] a\n - [ ] b", 0))
+    }
+
     /** Codex on #621: in a table, `- [ ] a | 1` is a cell, and the rows mustn't swap. */
     @Test
     fun aTableRowThatLooksLikeATaskIsNotMoved() {

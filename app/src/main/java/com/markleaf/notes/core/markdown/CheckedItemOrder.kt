@@ -29,6 +29,8 @@ import org.commonmark.node.OrderedList
  *   past them, so `1. 2. 3.` still reads `1. 2. 3.` in the file. When an item's
  *   number gets wider or narrower (`9.` to `10.`), its indented lines shift by
  *   the same amount, so they stay inside it.
+ * - A list whose markers aren't all at the same indent is left in place:
+ *   reordering it would change which item is nested under which.
  * - A task inside a block quote or a callout is left in place: its lines carry
  *   a `>` prefix that this would have to rebuild. A `- [x]` line inside a code
  *   block is not a task at all, and is left alone too.
@@ -65,6 +67,11 @@ object CheckedItemOrder {
         if (items.size < 2) return null
 
         val units = items.map { firstLine(it)..lastLine(it) }
+        // Siblings whose markers sit at different indents (`  - a` then `- b`)
+        // are one list only in this order: swapped, `  - a` would land under
+        // `- b` as its child (Codex on #621). Such a list is left as it is.
+        val markerIndent = listItem.find(lines[lineIndex])?.groupValues?.get(1) ?: return null
+        if (units.any { listItem.find(lines[it.first])?.groupValues?.get(1) != markerIndent }) return null
         // The lines between one item and the next (blank lines in a loose list).
         val gaps = units.zipWithNext { a, b -> lines.subList(a.last + 1, b.first) }
         val ordered = item.parent is OrderedList

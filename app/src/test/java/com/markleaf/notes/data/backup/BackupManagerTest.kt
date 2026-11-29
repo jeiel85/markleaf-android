@@ -276,6 +276,24 @@ class BackupManagerTest {
         assertFalse(settingsB.settings.first().retitlePending)
     }
 
+    /** Codex on #630: the trash asks for no passcode, so a note kept locked stays out of it. */
+    @Test
+    fun aNoteKeptLockedIsNotPutInTheTrash() = runTest {
+        phoneA.noteDao().insertNote(
+            note("x", "trashed later", updated = 5_000).toEntity().copy(trashed = true, deletedAt = 5_000)
+        )
+        settingsB.setLockPasscode("1234")
+        phoneB.noteDao().insertNote(note("x", "locked here", updated = 1_000, locked = true).toEntity())
+
+        restoreInto(backupOf())
+
+        val x = phoneB.noteDao().getNoteById("x")!!
+        assertEquals("trashed later", x.contentMarkdown)
+        assertTrue(x.locked)
+        assertFalse(x.trashed)
+        assertNull(x.deletedAt)
+    }
+
     @Test
     fun aFileThatIsNotABackupChangesNothing() = runTest {
         phoneB.noteDao().insertNote(note("mine", "keep me").toEntity())

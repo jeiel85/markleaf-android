@@ -170,6 +170,23 @@ class BackupManager(
                 titleSource = beforeRestore.noteTitleSource
             )
         }
+        // Attachment files go in first. A file with no note yet is harmless,
+        // and a failure here stops the restore before any note has changed,
+        // rather than reporting success with attachments missing (Codex on #630).
+        var files = 0
+        val attachmentsRoot = File(context.filesDir, AttachmentManager.BASE_DIR)
+        staging.listFiles()?.forEach { noteDir ->
+            noteDir.listFiles()?.forEach { file ->
+                // An attachment's name is its id: a file of the same name
+                // already here is the same attachment.
+                val target = File(File(attachmentsRoot, noteDir.name), file.name)
+                if (!target.exists()) {
+                    target.parentFile?.mkdirs()
+                    if (!file.renameTo(target)) install(file, target)
+                    files++
+                }
+            }
+        }
         var added = 0
         var replaced = 0
         var kept = 0
@@ -189,11 +206,17 @@ class BackupManager(
                 Merge.REPLACE -> {
                     val keptRows = database.attachmentDao().forNote(note.id)
                     val locked = existing!!.locked || note.locked
+                    // A locked note is never in the trash, whose screen asks
+                    // for no passcode (moveToTrash clears the lock for that
+                    // reason). Kept locked, the copy stays out of it (Codex on #630).
+                    val trashed = note.trashed && !locked
                     importer.update(
                         note.copy(
                             lastImportedAt = existing.lastImportedAt,
                             remoteSeenAt = existing.remoteSeenAt,
-                            locked = locked
+                            locked = locked,
+                            trashed = trashed,
+                            deletedAt = if (trashed) note.deletedAt else null
                         )
                     )
                     keptRows.forEach { database.attachmentDao().insert(it) }
@@ -205,19 +228,6 @@ class BackupManager(
             }
         }
 
-        var files = 0
-        val attachmentsRoot = File(context.filesDir, AttachmentManager.BASE_DIR)
-        staging.listFiles()?.forEach { noteDir ->
-            noteDir.listFiles()?.forEach { file ->
-                // An attachment's name is its id: a file of the same name
-                // already here is the same attachment.
-                val target = File(File(attachmentsRoot, noteDir.name), file.name)
-                if (!target.exists()) {
-                    target.parentFile?.mkdirs()
-                    if (file.renameTo(target) || copyThenDelete(file, target)) files++
-                }
-            }
-        }
         val restoredIds = contents.notes.mapTo(HashSet()) { it.id }
         contents.attachments.filter { it.noteId in restoredIds }.forEach { row ->
             val file = File(File(attachmentsRoot, row.noteId), row.fileName)
@@ -247,11 +257,16 @@ class BackupManager(
         return true
     }
 
-    private fun copyThenDelete(from: File, to: File): Boolean = runCatching {
-        from.copyTo(to)
+    /** Copies [from] to [to] when a rename can't; a failed copy leaves no partial file and throws. */
+    private fun install(from: File, to: File) {
+        try {
+            from.copyTo(to)
+        } catch (e: Exception) {
+            to.delete()
+            throw java.io.IOException("could not install attachment ${to.name}", e)
+        }
         from.delete()
-        true
-    }.getOrDefault(false)
+    }
 
     /**
      * With a folder linked, restored notes are written to it at once, as

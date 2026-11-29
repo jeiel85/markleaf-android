@@ -48,7 +48,8 @@ class NoteColorTest {
 
     @Test
     fun theTextOnEverySurfaceOfAColouredNoteIsReadable() {
-        val colors = NoteColors.presets + listOf("#000000", "#FFFFFF", "#808080", "#3F51B5", "#FFEB3B", "#7A7A7A")
+        // #81C784: the dark theme's green link vanished on it (Codex on #628).
+        val colors = NoteColors.presets + listOf("#000000", "#FFFFFF", "#808080", "#3F51B5", "#FFEB3B", "#7A7A7A", "#81C784")
         for (base in listOf(lightColorScheme(), darkColorScheme())) {
             for (color in colors) {
                 val scheme = noteColorScheme(base, color)
@@ -63,6 +64,16 @@ class NoteColorTest {
                     assertTrue("$color $name: $ratio", ratio >= 4.5)
                 }
                 assertTrue("$color secondary text", contrast(scheme.background, scheme.onSurfaceVariant) >= 3.0)
+                // Headings, links, checkboxes and code are drawn in the accents.
+                for ((name, accent) in listOf(
+                    "primary" to scheme.primary,
+                    "secondary" to scheme.secondary,
+                    "tertiary" to scheme.tertiary,
+                    "error" to scheme.error
+                )) {
+                    val ratio = contrast(scheme.background, accent)
+                    assertTrue("$color $name: $ratio", ratio >= 4.49)
+                }
             }
         }
     }

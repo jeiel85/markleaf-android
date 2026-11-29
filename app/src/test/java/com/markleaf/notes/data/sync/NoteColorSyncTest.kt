@@ -107,14 +107,14 @@ class NoteColorSyncTest {
 
     @Test
     fun aNewerColourReplacesTheOldOne() {
-        save(note(color = "#D0EBFF", updatedAt = 3_000))
+        save(note(color = "#D0EBFF", updatedAt = 10_000))
         val updated = import(listOf(note(color = "#FFF3B0"))).updated.single()
         assertEquals("#D0EBFF", updated.backgroundColor)
     }
 
     @Test
     fun removingTheColourOnOneDeviceRemovesItOnTheNext() {
-        save(note(color = null, updatedAt = 3_000))
+        save(note(color = null, updatedAt = 10_000))
         val updated = import(listOf(note(color = "#FFF3B0"))).updated.single()
         assertNull(updated.backgroundColor)
     }

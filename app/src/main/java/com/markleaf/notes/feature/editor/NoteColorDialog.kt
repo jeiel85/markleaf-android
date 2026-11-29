@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -62,7 +63,23 @@ internal fun noteColorScheme(base: ColorScheme, color: String?): ColorScheme {
     // readable on the page is readable on a menu or a dialog over it.
     val away = if (text == Color.Black) Color.White else Color.Black
     fun layer(amount: Float) = away.copy(alpha = amount).compositeOver(background)
+    // Accents are text too (headings, links, checkboxes and code in the editor
+    // and the preview), so each is moved towards the text colour until it reads
+    // on the page: the dark theme's light green link on a light green note was
+    // invisible (Codex on #628). An accent that already reads is left as it is.
+    val primary = readableOn(base.primary, background, text)
+    val secondary = readableOn(base.secondary, background, text)
+    val tertiary = readableOn(base.tertiary, background, text)
+    val error = readableOn(base.error, background, text)
     return base.copy(
+        primary = primary,
+        onPrimary = contentColorOn(primary),
+        secondary = secondary,
+        onSecondary = contentColorOn(secondary),
+        tertiary = tertiary,
+        onTertiary = contentColorOn(tertiary),
+        error = error,
+        onError = contentColorOn(error),
         background = background,
         onBackground = text,
         surface = background,
@@ -80,6 +97,26 @@ internal fun noteColorScheme(base: ColorScheme, color: String?): ColorScheme {
         outline = text.copy(alpha = 0.45f).compositeOver(background),
         outlineVariant = text.copy(alpha = 0.18f).compositeOver(background)
     )
+}
+
+/**
+ * [accent], or the nearest step from it towards [text] that reaches 4.5:1 on
+ * [background]. [text] itself reaches it (see [contentColorOn]), so this
+ * always ends readable, and keeps as much of the accent's hue as it can.
+ */
+internal fun readableOn(accent: Color, background: Color, text: Color): Color {
+    for (step in 0..20) {
+        val candidate = lerp(accent, text, step / 20f)
+        if (contrastRatio(candidate, background) >= 4.5f) return candidate
+    }
+    return text
+}
+
+/** WCAG contrast ratio of two opaque colours. */
+internal fun contrastRatio(a: Color, b: Color): Float {
+    val la = a.luminance() + 0.05f
+    val lb = b.luminance() + 0.05f
+    return maxOf(la, lb) / minOf(la, lb)
 }
 
 /** Black or white, whichever contrasts more with [background]: one always clears 4.5:1. */

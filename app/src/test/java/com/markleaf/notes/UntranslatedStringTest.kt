@@ -176,7 +176,9 @@ class UntranslatedStringTest {
                 "tag_note_count_format[one]",
                 "tag_note_count_format[other]",
                 "version_format",
-                "widget_color_saturation"
+                "widget_color_saturation",
+                // "Saturation", the note colour picker's slider (#618), as for the widget.
+                "note_color_saturation"
             ),
             // Typography terms kept in their English form. "Editor" is also the
             // Spanish word for the Settings category, and "Normal" for the

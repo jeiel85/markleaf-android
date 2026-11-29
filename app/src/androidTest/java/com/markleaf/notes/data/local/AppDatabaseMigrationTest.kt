@@ -33,7 +33,7 @@ class AppDatabaseMigrationTest {
             .build()
 
         db.openHelper.writableDatabase.query(
-            "SELECT id, title, sortOrder, lastImportedAt, locked, isConflictCopy, remoteSeenAt FROM notes WHERE id = '42'"
+            "SELECT id, title, sortOrder, lastImportedAt, locked, isConflictCopy, remoteSeenAt, backgroundColor FROM notes WHERE id = '42'"
         ).use { cursor ->
             assertTrue(cursor.moveToFirst())
             assertEquals("42", cursor.getString(0))
@@ -51,6 +51,9 @@ class AppDatabaseMigrationTest {
             // whole reconcile matrix answering exactly as it did before the
             // column existed.
             assertTrue(cursor.isNull(6))
+            // #618: v18→v19 adds `backgroundColor`, null for every existing
+            // note, which is the theme's background they always had.
+            assertTrue(cursor.isNull(7))
         }
 
         // #217: conflict copies created under the old scheme were recognised

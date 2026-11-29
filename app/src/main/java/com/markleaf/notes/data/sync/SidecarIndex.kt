@@ -1,5 +1,6 @@
 package com.markleaf.notes.data.sync
 
+import com.markleaf.notes.core.text.NoteColors
 import java.security.MessageDigest
 import org.json.JSONArray
 import org.json.JSONObject
@@ -97,6 +98,9 @@ object SidecarIndex {
                     put(KEY_CREATED, entry.createdAtMillis)
                     put(KEY_PINNED, entry.pinned)
                     put(KEY_ARCHIVED, entry.archived)
+                    // Only when set, so an index for notes without colours is
+                    // byte-for-byte what it was before (#618).
+                    entry.color?.let { put(KEY_COLOR, it) }
                 }
             )
         }
@@ -145,7 +149,8 @@ object SidecarIndex {
                         contentHash = hash,
                         createdAtMillis = obj.optLong(KEY_CREATED, 0L),
                         pinned = obj.optBoolean(KEY_PINNED, false),
-                        archived = obj.optBoolean(KEY_ARCHIVED, false)
+                        archived = obj.optBoolean(KEY_ARCHIVED, false),
+                        color = NoteColors.normalize(obj.optString(KEY_COLOR))
                     )
                 )
             }
@@ -201,6 +206,7 @@ object SidecarIndex {
     private const val KEY_CREATED = "created"
     private const val KEY_PINNED = "pinned"
     private const val KEY_ARCHIVED = "archived"
+    private const val KEY_COLOR = "color"
 }
 
 /**
@@ -307,7 +313,10 @@ data class SidecarEntry(
     val contentHash: String,
     val createdAtMillis: Long,
     val pinned: Boolean,
-    val archived: Boolean
+    val archived: Boolean,
+    /** The note's background colour, `#RRGGBB` (#618). Like [pinned], read when
+     *  the note first arrives on a device; see D089. */
+    val color: String? = null
 )
 
 /** One index file's contents. */

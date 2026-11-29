@@ -104,6 +104,15 @@
     <string name="record_audio">Audio aufnehmen</string>
     <string name="record_audio_unavailable">Keine Rekorder-App verfügbar.</string>
     <string name="attachment_open_failed">Anhang konnte nicht geöffnet werden. Er fehlt, oder keine App öffnet diesen Dateityp.</string>
+    <string name="note_color">Hintergrundfarbe</string>
+    <string name="note_color_sample">Deine Notiz auf dieser Farbe</string>
+    <string name="note_color_hue">Farbton</string>
+    <string name="note_color_saturation">Sättigung</string>
+    <string name="note_color_brightness">Helligkeit</string>
+    <string name="note_color_code">Farbcode</string>
+    <string name="note_color_code_invalid">Format #RRGGBB, zum Beispiel #FFF3B0</string>
+    <string name="note_color_apply">Übernehmen</string>
+    <string name="note_color_remove">Farbe entfernen</string>
     <string name="heading">Überschrift</string>
     <string name="bullet_list">Aufzählungsliste</string>
     <string name="ordered_list">Nummerierte Liste</string>

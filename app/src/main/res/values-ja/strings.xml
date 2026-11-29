@@ -104,6 +104,15 @@
     <string name="record_audio">録音</string>
     <string name="record_audio_unavailable">録音アプリが見つかりません。</string>
     <string name="attachment_open_failed">添付ファイルを開けませんでした。ファイルがないか、この形式を開けるアプリがありません。</string>
+    <string name="note_color">背景色</string>
+    <string name="note_color_sample">この色の上のノート</string>
+    <string name="note_color_hue">色相</string>
+    <string name="note_color_saturation">彩度</string>
+    <string name="note_color_brightness">明るさ</string>
+    <string name="note_color_code">カラーコード</string>
+    <string name="note_color_code_invalid">#RRGGBB の形式で入力してください（例: #FFF3B0）</string>
+    <string name="note_color_apply">適用</string>
+    <string name="note_color_remove">色を外す</string>
     <string name="heading">見出し</string>
     <string name="bullet_list">箇条書きリスト</string>
     <string name="ordered_list">番号付きリスト</string>

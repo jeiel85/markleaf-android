@@ -41,5 +41,9 @@ data class Note(
      *  A flag rather than a title suffix: detection used to be a `LIKE` match on
      *  a hardcoded Korean string, which meant every language saw a Korean title
      *  and the title could never be translated without breaking detection. */
-    val isConflictCopy: Boolean = false
+    val isConflictCopy: Boolean = false,
+    /** The note's own background colour (#618) as `#RRGGBB`, or null for the
+     *  theme's. Always in [com.markleaf.notes.core.text.NoteColors.normalize]'s
+     *  form; it travels with the note in its frontmatter or sidecar entry (D089). */
+    val backgroundColor: String? = null
 )

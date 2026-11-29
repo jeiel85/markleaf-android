@@ -33,6 +33,7 @@ import androidx.compose.material.icons.automirrored.filled.Toc
 import androidx.compose.material.icons.filled.CenterFocusStrong
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.EditNote
@@ -133,6 +134,7 @@ import com.markleaf.notes.util.ShareNoteUtil
 import com.markleaf.notes.widget.WidgetRefresh
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -229,9 +231,47 @@ private fun rememberAppSettingsRepository(): AppSettingsRepository {
     return remember(context) { AppSettingsRepository(context.applicationContext) }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * The editor, in the note's own background colour when it has one (#618).
+ *
+ * The colour is applied here, around the whole screen, rather than inside it:
+ * the screen's own menus, sheets and dialogs then take the same colours as the
+ * page they open over, instead of the app's text colour on the note's page or
+ * the other way round. It is read from the row, so a colour set in the screen
+ * or arriving from the folder shows as soon as it is stored.
+ */
 @Composable
 fun EditorScreen(
+    noteId: String? = null,
+    onBack: () -> Unit,
+    onNavigateToNote: (String) -> Unit = {},
+    settingsRepository: AppSettingsRepository = rememberAppSettingsRepository(),
+    hostScope: CoroutineScope = rememberCoroutineScope(),
+    openForAppend: Boolean = false,
+    initialFindQuery: String = ""
+) {
+    val context = LocalContext.current
+    val colorFlow = remember(noteId) {
+        noteId?.let { id -> LocalNoteRepository(AppDatabase.getInstance(context)).observeNote(id).map { it?.backgroundColor } }
+            ?: flowOf(null)
+    }
+    val color by colorFlow.collectAsState(initial = null)
+    NoteColorTheme(color) {
+        EditorScreenContent(
+            noteId = noteId,
+            onBack = onBack,
+            onNavigateToNote = onNavigateToNote,
+            settingsRepository = settingsRepository,
+            hostScope = hostScope,
+            openForAppend = openForAppend,
+            initialFindQuery = initialFindQuery
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EditorScreenContent(
     noteId: String? = null,
     onBack: () -> Unit,
     onNavigateToNote: (String) -> Unit = {},
@@ -310,6 +350,10 @@ fun EditorScreen(
     // the first line, even on the visit that created the note.
     var storedName by rememberSaveable(noteId) { mutableStateOf("") }
     var namedThisVisit by rememberSaveable(noteId) { mutableStateOf(false) }
+    // The note's own background colour (#618), kept in step with the row so a
+    // colour that arrived from the folder is what the picker opens on.
+    var noteColor by rememberSaveable(noteId) { mutableStateOf<String?>(null) }
+    var isPickingColor by rememberSaveable(noteId) { mutableStateOf(false) }
     // Renaming and the body's autosave each read the row and write it back
     // whole, so one running in the other's suspension (a slow SAF write, a
     // duplicate-name check) would write back a stale copy — the rename undoing
@@ -1074,6 +1118,7 @@ fun EditorScreen(
             syncedContent = content
             if (loadedNote != null && isJustCreated(loadedNote)) createdThisVisit = true
             storedName = loadedNote?.title.orEmpty()
+            noteColor = loadedNote?.backgroundColor
             // Where the note opens (#214). Read from the same persisted
             // snapshot as the preview setting above, for the same reason: the
             // collected state starts on the default, so using it here would
@@ -1201,7 +1246,10 @@ fun EditorScreen(
         repo.observeNote(noteId).distinctUntilChanged().collect { row ->
             // The name moves on its own row field: a rename made on the computer
             // arrives here without the body changing (D088).
-            if (row != null) storedName = row.title
+            if (row != null) {
+                storedName = row.title
+                noteColor = row.backgroundColor
+            }
             val incoming = editorLiveRefreshText(
                 storedText(editorState.text, seededThisVisit),
                 syncedContent,
@@ -1528,6 +1576,27 @@ fun EditorScreen(
         lastLeftPreviewAt = leavingAt
     }
 
+    // A colour change is an edit of the note (#618, D089): it moves `updatedAt`,
+    // so the mirror write that the autosave retries for a row newer than its
+    // last write carries the colour to the folder, and another device takes it
+    // as the newer version. Under the same lock as rename and autosave, which
+    // also read the row and write it back whole.
+    val setNoteColor: (String?) -> Unit = { color ->
+        val id = noteId
+        if (id != null) {
+            noteColor = color
+            coroutineScope.launch {
+                val changed = renameOrSaveLock.withLock {
+                    val row = repo.getNote(id) ?: return@withLock false
+                    if (row.backgroundColor == color) return@withLock false
+                    repo.updateNote(row.copy(backgroundColor = color, updatedAt = Instant.now()))
+                    true
+                }
+                if (changed) saver.requestSave()
+            }
+        }
+    }
+
     // The top bar's Preview / Edit button, and the row's Preview button (#614).
     val togglePreview: () -> Unit = {
         val returningToEdit = isPreviewMode
@@ -1691,6 +1760,14 @@ fun EditorScreen(
                                     )
                                     ExportPdf.export(context, live)
                                 }
+                            }
+                        )
+                        DropdownMenuItem(
+                            leadingIcon = { Icon(Icons.Default.Palette, contentDescription = null) },
+                            text = { Text(stringResource(R.string.note_color)) },
+                            onClick = {
+                                overflowExpanded = false
+                                isPickingColor = true
                             }
                         )
                         DropdownMenuItem(
@@ -2423,6 +2500,17 @@ fun EditorScreen(
                 }
             },
             onDismiss = { showDeleteConfirm = false }
+        )
+    }
+
+    if (isPickingColor) {
+        NoteColorDialog(
+            current = noteColor,
+            onPick = { color ->
+                isPickingColor = false
+                setNoteColor(color)
+            },
+            onDismiss = { isPickingColor = false }
         )
     }
 

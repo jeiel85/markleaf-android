@@ -104,6 +104,15 @@
     <string name="record_audio">녹음</string>
     <string name="record_audio_unavailable">녹음 앱을 찾을 수 없습니다.</string>
     <string name="attachment_open_failed">첨부 파일을 열 수 없습니다. 파일이 없거나 이 형식을 여는 앱이 없습니다.</string>
+    <string name="note_color">배경색</string>
+    <string name="note_color_sample">이 색 위의 노트</string>
+    <string name="note_color_hue">색조</string>
+    <string name="note_color_saturation">채도</string>
+    <string name="note_color_brightness">밝기</string>
+    <string name="note_color_code">색 코드</string>
+    <string name="note_color_code_invalid">#RRGGBB 형식으로 입력하세요(예: #FFF3B0)</string>
+    <string name="note_color_apply">적용</string>
+    <string name="note_color_remove">색 없애기</string>
     <string name="heading">제목</string>
     <string name="bullet_list">글머리 기호</string>
     <string name="ordered_list">번호 매기기</string>

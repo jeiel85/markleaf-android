@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -29,6 +30,12 @@ import com.markleaf.notes.data.settings.DateInsertStyle
 import com.markleaf.notes.feature.editor.formatCustom
 import com.markleaf.notes.feature.editor.formatInsertedDate
 import java.time.LocalDateTime
+
+/**
+ * The moment the Date format examples are written for. A screenshot test pins
+ * it, so the Settings golden doesn't change every day.
+ */
+internal val LocalDateExampleClock = staticCompositionLocalOf<() -> LocalDateTime> { { LocalDateTime.now() } }
 
 /**
  * Settings → Editor → Date format (#617). Each preset is shown as what it
@@ -48,7 +55,8 @@ internal fun DateFormatSetting(
     val locale = LocalConfiguration.current.locales[0]
     val is24Hour = DateFormat.is24HourFormat(context)
     // Fixed for the life of the page, so the examples don't tick under the finger.
-    val now = remember { LocalDateTime.now() }
+    val clock = LocalDateExampleClock.current
+    val now = remember(clock) { clock() }
     var draft by rememberSaveable { mutableStateOf(pattern) }
 
     Text(

@@ -153,6 +153,23 @@ class BackupManager(
         val canLock = settings.settings.first().lockPasscodeSet ||
             settings.backupHasPasscode(contents.settings)
         val importer = NoteImporter(database)
+        // With a folder linked, read it first, as linking a folder does. An
+        // edit made in the folder and not yet imported is then a row here with
+        // its own time, which the merge weighs against the backup, instead of
+        // a file the restore would overwrite unread (Codex on #630).
+        val beforeRestore = settings.settings.first()
+        beforeRestore.syncFolderUriOrNull()?.let { folder ->
+            NoteFolderMirror.importChanges(
+                context = context,
+                folderUri = folder,
+                existing = LocalNoteRepository(database).getAllNotes(),
+                applyUpdate = { updated -> importer.update(updated) },
+                applyCreate = { created -> importer.create(created) },
+                currentNote = { id -> importer.current(id) },
+                metadata = beforeRestore.mirrorMetadata(),
+                titleSource = beforeRestore.noteTitleSource
+            )
+        }
         var added = 0
         var replaced = 0
         var kept = 0
@@ -253,7 +270,7 @@ class BackupManager(
         for (id in noteIds) {
             val note = database.noteDao().getNoteById(id)?.toDomain() ?: continue
             if (note.trashed || note.archived || note.locked) continue
-            NoteFolderMirror.writeNoteAndStamp(
+            val wrote = NoteFolderMirror.writeNoteAndStamp(
                 context,
                 folder,
                 note,
@@ -261,6 +278,12 @@ class BackupManager(
                 metadata,
                 current.keepsFileNames
             ) { stamped -> notes.updateNote(stamped) }
+            // Its attachments too, as the editor's save does, or another
+            // device would get the note with broken links (Codex on #630).
+            if (wrote) {
+                val attachments = AttachmentManager.filesForNote(context, id)
+                if (attachments.isNotEmpty()) NoteFolderMirror.mirrorAttachments(context, folder, id, attachments)
+            }
         }
     }
 

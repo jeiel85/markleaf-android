@@ -419,7 +419,7 @@ internal object CommonMarkPreviewAdapter {
                 flush()
                 pieces += picture
             } else {
-                appendInlineNode(child, run, PreviewInlineType.TEXT)
+                appendInlineNode(child, run, PreviewInlineType.TEXT, null)
             }
             child = child.next
         }

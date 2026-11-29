@@ -114,11 +114,6 @@
     <string name="attachment_open_failed">Could not open the attachment. It may be missing, or no app opens this type of file.</string>
     <string name="note_color">Background colour</string>
     <string name="note_color_sample">Your note on this colour</string>
-    <string name="note_color_hue">Hue</string>
-    <string name="note_color_saturation">Saturation</string>
-    <string name="note_color_brightness">Brightness</string>
-    <string name="note_color_code">Colour code</string>
-    <string name="note_color_code_invalid">Use #RRGGBB, for example #FFF3B0</string>
     <string name="note_color_apply">Apply</string>
     <string name="note_color_remove">Remove colour</string>
     <string name="heading">Heading</string>

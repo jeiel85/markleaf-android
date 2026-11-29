@@ -107,11 +107,6 @@
     <string name="attachment_open_failed">Không thể mở tệp đính kèm. Tệp có thể không còn, hoặc không có ứng dụng nào mở được loại tệp này.</string>
     <string name="note_color">Màu nền</string>
     <string name="note_color_sample">Ghi chú của bạn trên màu này</string>
-    <string name="note_color_hue">Sắc độ</string>
-    <string name="note_color_saturation">Độ bão hòa</string>
-    <string name="note_color_brightness">Độ sáng</string>
-    <string name="note_color_code">Mã màu</string>
-    <string name="note_color_code_invalid">Dùng dạng #RRGGBB, ví dụ #FFF3B0</string>
     <string name="note_color_apply">Áp dụng</string>
     <string name="note_color_remove">Bỏ màu</string>
     <string name="heading">Tiêu đề mục</string>

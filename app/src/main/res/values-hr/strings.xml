@@ -114,11 +114,6 @@
     <string name="attachment_open_failed">Privitak nije moguće otvoriti. Možda nedostaje ili nijedna aplikacija ne otvara ovu vrstu datoteke.</string>
     <string name="note_color">Boja pozadine</string>
     <string name="note_color_sample">Vaša bilješka na ovoj boji</string>
-    <string name="note_color_hue">Nijansa</string>
-    <string name="note_color_saturation">Zasićenost</string>
-    <string name="note_color_brightness">Svjetlina</string>
-    <string name="note_color_code">Kôd boje</string>
-    <string name="note_color_code_invalid">Koristite #RRGGBB, na primjer #FFF3B0</string>
     <string name="note_color_apply">Primijeni</string>
     <string name="note_color_remove">Ukloni boju</string>
     <string name="heading">Naslov</string>

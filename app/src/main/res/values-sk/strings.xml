@@ -104,11 +104,6 @@
     <string name="attachment_open_failed">Prílohu sa nepodarilo otvoriť. Možno chýba alebo tento typ súboru neotvorí žiadna aplikácia.</string>
     <string name="note_color">Farba pozadia</string>
     <string name="note_color_sample">Vaša poznámka na tejto farbe</string>
-    <string name="note_color_hue">Odtieň</string>
-    <string name="note_color_saturation">Sýtosť</string>
-    <string name="note_color_brightness">Jas</string>
-    <string name="note_color_code">Kód farby</string>
-    <string name="note_color_code_invalid">Použite #RRGGBB, napríklad #FFF3B0</string>
     <string name="note_color_apply">Použiť</string>
     <string name="note_color_remove">Odstrániť farbu</string>
     <string name="heading">Nadpis</string>

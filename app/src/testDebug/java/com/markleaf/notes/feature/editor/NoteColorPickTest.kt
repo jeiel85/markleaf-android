@@ -13,8 +13,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.text.TextRange
@@ -32,22 +30,18 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Rule
-import org.junit.FixMethodOrder
 import org.junit.Test
-import org.junit.runners.MethodSorters
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * #618: picking a note's background colour from the editor stores it on the
- * note and leaves the editor as it was.
+ * #618: a note's background colour wraps the editor without rebuilding it.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [33], qualifiers = "w360dp-h640dp-mdpi")
-@FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class NoteColorPickTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -60,33 +54,6 @@ class NoteColorPickTest {
      * that only wraps when there is a colour moved the editor to another place
      * in the composition, which disposes it and resets its text, caret and Undo.
      */
-    /** The picker on its own: a swatch, then Apply, gives that colour back. */
-    @Test
-    fun a_theDialogGivesBackThePickedSwatch() {
-        var picked: String? = "unset"
-        composeRule.setContent {
-            NoteColorDialog(current = null, onPick = { picked = it }, onDismiss = {})
-        }
-        composeRule.waitForIdle()
-        composeRule.onNodeWithContentDescription("#D0EBFF").performClick()
-        composeRule.onNodeWithText(context.getString(R.string.note_color_apply)).performClick()
-        composeRule.waitForIdle()
-
-        assertEquals("#D0EBFF", picked)
-    }
-
-    @Test
-    fun a_theDialogRemovesTheColour() {
-        var picked: String? = "unset"
-        composeRule.setContent {
-            NoteColorDialog(current = "#FFF3B0", onPick = { picked = it }, onDismiss = {})
-        }
-        composeRule.onNodeWithText(context.getString(R.string.note_color_remove)).performClick()
-        composeRule.waitForIdle()
-
-        assertEquals(null, picked)
-    }
-
     @Test
     fun theFirstColourKeepsWhatIsUnderTheTheme() {
         var color by mutableStateOf<String?>(null)
@@ -107,8 +74,15 @@ class NoteColorPickTest {
         assertEquals(1, seen.distinct().size)
     }
 
+    /**
+     * A colour stored on the note, from the picker or from the synced folder,
+     * recolours the open editor and leaves its unsaved text alone. The picker
+     * itself is the widget colour dialog, which never goes idle under
+     * Robolectric (see `WidgetColorPickerTest`), so the colour is stored here
+     * the way the picker's Apply ends up storing it.
+     */
     @Test
-    fun b_aSwatchPickedInTheEditorIsStoredOnTheNote() {
+    fun aColourStoredOnTheNoteRecoloursTheOpenEditor() {
         val noteId = UUID.randomUUID().toString()
         runBlocking {
             repo.createNote(
@@ -131,25 +105,18 @@ class NoteColorPickTest {
         composeRule.waitUntil(timeoutMillis = 5_000) {
             composeRule.onAllNodesWithText("milk", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
-        // Typed text that the debounced save has not stored yet must survive the colour.
         val field = composeRule.onNodeWithContentDescription(context.getString(R.string.note_content))
         field.performTextInputSelection(TextRange("Groceries\nmilk".length))
         field.performTextInput(" and eggs")
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithContentDescription(context.getString(R.string.more_options)).performClick()
-        composeRule.onNodeWithText(context.getString(R.string.note_color)).performClick()
-        composeRule.onNodeWithContentDescription("#D0EBFF").performClick()
-        composeRule.onNodeWithText(context.getString(R.string.note_color_apply)).performClick()
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            runBlocking { repo.getNote(noteId)?.backgroundColor } == "#D0EBFF"
+        runBlocking {
+            val row = repo.getNote(noteId)!!
+            repo.updateNote(row.copy(backgroundColor = "#D0EBFF", updatedAt = Instant.now()))
         }
         composeRule.waitForIdle()
 
-        composeRule.onAllNodesWithText("milk and eggs", substring = true).fetchSemanticsNodes().let {
-            assertEquals("the text typed before picking the colour is still there", true, it.isNotEmpty())
-        }
-        val stored = runBlocking { repo.getNote(noteId)!! }
-        assertEquals("a colour change is an edit", true, stored.updatedAt.isAfter(Instant.ofEpochMilli(1_000)))
+        val texts = composeRule.onAllNodesWithText("milk and eggs", substring = true).fetchSemanticsNodes()
+        assertEquals("the text typed before the colour arrived is still there", true, texts.isNotEmpty())
     }
 }

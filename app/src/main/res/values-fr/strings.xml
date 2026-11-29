@@ -106,11 +106,6 @@
     <string name="attachment_open_failed">Impossible d\'ouvrir la pièce jointe. Elle est peut-être absente, ou aucune application n\'ouvre ce type de fichier.</string>
     <string name="note_color">Couleur de fond</string>
     <string name="note_color_sample">Votre note sur cette couleur</string>
-    <string name="note_color_hue">Teinte</string>
-    <string name="note_color_saturation">Saturation</string>
-    <string name="note_color_brightness">Luminosité</string>
-    <string name="note_color_code">Code couleur</string>
-    <string name="note_color_code_invalid">Utilisez #RRGGBB, par exemple #FFF3B0</string>
     <string name="note_color_apply">Appliquer</string>
     <string name="note_color_remove">Retirer la couleur</string>
     <string name="heading">Titre</string>

@@ -11,7 +11,7 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** A note's own background colour (#618): the code, the picker's maths and the theme it makes. */
+/** A note's own background colour (#618): the code and the theme it makes. */
 class NoteColorTest {
 
     @Test
@@ -29,14 +29,6 @@ class NoteColorTest {
         assertEquals(0xFFFFF3B0L, NoteColors.argb("#FFF3B0"))
         assertEquals("#FFF3B0", NoteColors.fromArgb(0xFFFFF3B0L))
         for (preset in NoteColors.presets) assertEquals(preset, NoteColors.fromArgb(NoteColors.argb(preset)))
-    }
-
-    @Test
-    fun theSlidersGiveBackTheColourTheyWereSetFrom() {
-        for (color in NoteColors.presets + listOf("#000000", "#FFFFFF", "#FF0000", "#00FF00", "#0000FF", "#123456")) {
-            val hsv = hsvOf(color)
-            assertEquals(color, colorOfHsv(hsv[0], hsv[1], hsv[2]))
-        }
     }
 
     @Test

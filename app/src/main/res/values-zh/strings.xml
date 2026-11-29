@@ -110,11 +110,6 @@
     <string name="attachment_open_failed">无法打开附件。文件可能不存在，或没有能打开此类文件的应用。</string>
     <string name="note_color">背景颜色</string>
     <string name="note_color_sample">此颜色上的笔记</string>
-    <string name="note_color_hue">色相</string>
-    <string name="note_color_saturation">饱和度</string>
-    <string name="note_color_brightness">亮度</string>
-    <string name="note_color_code">颜色代码</string>
-    <string name="note_color_code_invalid">请使用 #RRGGBB 格式，例如 #FFF3B0</string>
     <string name="note_color_apply">应用</string>
     <string name="note_color_remove">移除颜色</string>
     <string name="heading">标题</string>

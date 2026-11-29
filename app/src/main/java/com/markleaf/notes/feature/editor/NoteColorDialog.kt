@@ -1,55 +1,21 @@
 package com.markleaf.notes.feature.editor
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.unit.dp
 import com.markleaf.notes.R
 import com.markleaf.notes.core.text.NoteColors
+import com.markleaf.notes.feature.settings.ColorPickerDialog
 
 /**
  * The note's colours with its own background (#618): the page, every surface
  * on it (bars, menus, sheets, dialogs, each a step further from the page) and
- * the text on them. Accents and buttons keep the theme's colours. The text is
+ * the text on them, accents included. The text is
  * black or white, whichever reads better on the colour, so a note stays
  * readable whatever was picked and whichever theme the app is in; a menu in
  * the app's dark grey with that black text is what replacing only the page
@@ -147,37 +113,13 @@ internal fun NoteColorTheme(color: String?, content: @Composable () -> Unit) {
     )
 }
 
-/** Hue (0–360), saturation and brightness (0–1) of an opaque `#RRGGBB`. */
-internal fun hsvOf(color: String): FloatArray {
-    val argb = NoteColors.argb(color)
-    val r = ((argb shr 16) and 0xFF) / 255f
-    val g = ((argb shr 8) and 0xFF) / 255f
-    val b = (argb and 0xFF) / 255f
-    val max = maxOf(r, g, b)
-    val delta = max - minOf(r, g, b)
-    val hue = when {
-        delta == 0f -> 0f
-        max == r -> 60f * (((g - b) / delta) % 6f)
-        max == g -> 60f * ((b - r) / delta + 2f)
-        else -> 60f * ((r - g) / delta + 4f)
-    }.let { if (it < 0f) it + 360f else it }
-    return floatArrayOf(hue, if (max == 0f) 0f else delta / max, max)
-}
-
-/** `#RRGGBB` for a hue (0–360), saturation and brightness (0–1). */
-internal fun colorOfHsv(hue: Float, saturation: Float, brightness: Float): String {
-    val c = Color.hsv(hue.coerceIn(0f, 360f) % 360f, saturation.coerceIn(0f, 1f), brightness.coerceIn(0f, 1f))
-    fun channel(v: Float) = Math.round(v * 255f).toLong()
-    return NoteColors.fromArgb((channel(c.red) shl 16) or (channel(c.green) shl 8) or channel(c.blue))
-}
-
 /**
- * Pick the note's background colour (#618): a swatch, three sliders (hue,
- * saturation, brightness) or a colour code, as the reporter asked. [current]
- * is the note's colour, or null for the theme's; [onPick] gets the new one,
- * or null when the colour is removed.
+ * Pick the note's background colour (#618): a swatch, the hue, saturation and
+ * brightness sliders, or a colour code, as the reporter asked. The same picker
+ * as the widget colour, with the note's presets. [current] is the note's
+ * colour, or null for the theme's; [onPick] gets the new one, or null when the
+ * colour is removed.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun NoteColorDialog(
     current: String?,
@@ -185,128 +127,15 @@ internal fun NoteColorDialog(
     onDismiss: () -> Unit
 ) {
     val start = current ?: NoteColors.presets.first()
-    var picked by rememberSaveable { mutableStateOf(start) }
-    var code by rememberSaveable { mutableStateOf(start) }
-    val startHsv = hsvOf(start)
-    var hue by rememberSaveable { mutableFloatStateOf(startHsv[0]) }
-    var saturation by rememberSaveable { mutableFloatStateOf(startHsv[1]) }
-    var brightness by rememberSaveable { mutableFloatStateOf(startHsv[2]) }
-
-    fun takeColor(color: String, fromCode: Boolean = false) {
-        picked = color
-        if (!fromCode) code = color
-        val hsv = hsvOf(color)
-        // A grey has no hue of its own; keep the slider where it was.
-        if (hsv[1] > 0f) hue = hsv[0]
-        saturation = hsv[1]
-        brightness = hsv[2]
-    }
-
-    fun fromSliders() {
-        picked = colorOfHsv(hue, saturation, brightness)
-        code = picked
-    }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.note_color)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                val swatch = Color(NoteColors.argb(picked))
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp)
-                        .background(swatch, RoundedCornerShape(12.dp))
-                        .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
-                        .testTag("note_color_sample")
-                ) {
-                    Text(stringResource(R.string.note_color_sample), color = contentColorOn(swatch))
-                }
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.padding(vertical = 12.dp)
-                ) {
-                    NoteColors.presets.forEach { preset ->
-                        val selected = preset == picked
-                        Box(
-                            Modifier
-                                .size(36.dp)
-                                .background(Color(NoteColors.argb(preset)), CircleShape)
-                                .border(
-                                    if (selected) 3.dp else 1.dp,
-                                    if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                                    CircleShape
-                                )
-                                .clickable { takeColor(preset) }
-                                .semantics { contentDescription = preset }
-                        )
-                    }
-                }
-                SliderRow(stringResource(R.string.note_color_hue), hue, 0f..360f, "note_color_hue") {
-                    hue = it
-                    fromSliders()
-                }
-                SliderRow(stringResource(R.string.note_color_saturation), saturation, 0f..1f, "note_color_saturation") {
-                    saturation = it
-                    fromSliders()
-                }
-                SliderRow(stringResource(R.string.note_color_brightness), brightness, 0f..1f, "note_color_brightness") {
-                    brightness = it
-                    fromSliders()
-                }
-                val codeValid = NoteColors.normalize(code) != null
-                OutlinedTextField(
-                    value = code,
-                    onValueChange = { typed ->
-                        code = typed
-                        NoteColors.normalize(typed)?.let { takeColor(it, fromCode = true) }
-                    },
-                    label = { Text(stringResource(R.string.note_color_code)) },
-                    singleLine = true,
-                    isError = !codeValid,
-                    supportingText = if (codeValid) null else {
-                        { Text(stringResource(R.string.note_color_code_invalid)) }
-                    },
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp)
-                        .testTag("note_color_code")
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { onPick(picked) }) { Text(stringResource(R.string.note_color_apply)) }
-        },
-        dismissButton = {
-            Row {
-                if (current != null) {
-                    TextButton(onClick = { onPick(null) }) { Text(stringResource(R.string.note_color_remove)) }
-                }
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-            }
-        }
-    )
-}
-
-@Composable
-private fun SliderRow(
-    label: String,
-    value: Float,
-    range: ClosedFloatingPointRange<Float>,
-    tag: String,
-    onChange: (Float) -> Unit
-) {
-    Text(label, style = MaterialTheme.typography.labelMedium)
-    Slider(
-        value = value,
-        onValueChange = onChange,
-        valueRange = range,
-        modifier = Modifier
-            .testTag(tag)
-            .semantics { contentDescription = label }
+    ColorPickerDialog(
+        initial = NoteColors.argb(start).toInt(),
+        title = stringResource(R.string.note_color),
+        previewText = stringResource(R.string.note_color_sample),
+        applyLabel = stringResource(R.string.note_color_apply),
+        presets = NoteColors.presets.map { NoteColors.argb(it).toInt() },
+        removeLabel = stringResource(R.string.note_color_remove),
+        onRemove = if (current != null) ({ onPick(null) }) else null,
+        onDismiss = onDismiss,
+        onConfirm = { argb -> onPick(NoteColors.fromArgb(argb.toLong())) }
     )
 }

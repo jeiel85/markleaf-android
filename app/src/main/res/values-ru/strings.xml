@@ -114,11 +114,6 @@
     <string name="attachment_open_failed">Не удалось открыть вложение. Возможно, его нет или ни одно приложение не открывает такой тип файла.</string>
     <string name="note_color">Цвет фона</string>
     <string name="note_color_sample">Заметка на этом цвете</string>
-    <string name="note_color_hue">Оттенок</string>
-    <string name="note_color_saturation">Насыщенность</string>
-    <string name="note_color_brightness">Яркость</string>
-    <string name="note_color_code">Код цвета</string>
-    <string name="note_color_code_invalid">Формат #RRGGBB, например #FFF3B0</string>
     <string name="note_color_apply">Применить</string>
     <string name="note_color_remove">Убрать цвет</string>
     <string name="heading">Заголовок</string>

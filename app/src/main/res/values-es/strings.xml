@@ -106,11 +106,6 @@
     <string name="attachment_open_failed">No se pudo abrir el adjunto. Puede que falte o que ninguna app abra este tipo de archivo.</string>
     <string name="note_color">Color de fondo</string>
     <string name="note_color_sample">Tu nota sobre este color</string>
-    <string name="note_color_hue">Tono</string>
-    <string name="note_color_saturation">Saturación</string>
-    <string name="note_color_brightness">Brillo</string>
-    <string name="note_color_code">Código de color</string>
-    <string name="note_color_code_invalid">Usa #RRGGBB, por ejemplo #FFF3B0</string>
     <string name="note_color_apply">Aplicar</string>
     <string name="note_color_remove">Quitar color</string>
     <string name="heading">Encabezado</string>

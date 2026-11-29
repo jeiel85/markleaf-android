@@ -372,6 +372,59 @@ class EditorFormattingControlsTest {
         composeRule.onNodeWithText("NG").assertDoesNotExist()
     }
 
+    /** #625: the panel has its own way out, for when nothing in it was wanted. */
+    @Test
+    fun thePanelsCloseButtonClosesItWithoutAnAction() {
+        val expanded = mutableStateOf(true)
+        var picked: EditorFormattingAction? = null
+        render(
+            state = { EditorFormattingUiState(expanded = expanded.value) },
+            onExpandedChange = { expanded.value = it },
+            onAction = { picked = it }
+        )
+
+        composeRule.onNodeWithText("Inline").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Close").assertIsDisplayed().performClick()
+
+        assertEquals(false, expanded.value)
+        assertEquals(null, picked)
+        composeRule.onNodeWithText("Inline").assertDoesNotExist()
+    }
+
+    /** #624: panel actions the user put on the row, in their order, beside `Aa`. */
+    @Test
+    fun rowActionsShowOnTheEntryRowAndRunTheirAction() {
+        val picked = mutableListOf<EditorFormattingAction>()
+        render(
+            state = {
+                EditorFormattingUiState(
+                    rowActions = listOf(EditorFormattingAction.CHECKLIST, EditorFormattingAction.HEADING)
+                )
+            },
+            onAction = { picked += it }
+        )
+
+        composeRule.onNodeWithContentDescription("Checkbox").assertIsDisplayed().performClick()
+        composeRule.onNodeWithContentDescription("Heading").assertIsDisplayed().performClick()
+
+        assertEquals(listOf(EditorFormattingAction.CHECKLIST, EditorFormattingAction.HEADING), picked)
+    }
+
+    @Test
+    fun aRecordRowActionStaysHiddenWithoutARecorder() {
+        render(
+            state = {
+                EditorFormattingUiState(
+                    rowActions = listOf(EditorFormattingAction.RECORD_AUDIO, EditorFormattingAction.HEADING),
+                    canRecordAudio = false
+                )
+            }
+        )
+
+        composeRule.onNodeWithContentDescription("Heading").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Record audio").assertDoesNotExist()
+    }
+
     private fun render(
         state: () -> EditorFormattingUiState,
         onExpandedChange: (Boolean) -> Unit = {},

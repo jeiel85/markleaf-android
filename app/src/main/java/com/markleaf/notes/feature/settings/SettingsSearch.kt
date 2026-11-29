@@ -61,6 +61,10 @@ internal enum class SettingsItem(
     PREVIEW_BUTTON_IN_ROW(
         SettingsCategory.EDITOR, R.string.show_preview_button_in_row, R.string.show_preview_button_in_row_description
     ),
+    FORMATTING_HINTS(SettingsCategory.EDITOR, R.string.formatting_hints, R.string.formatting_hints_description),
+    ROW_FORMATTING_ACTIONS(
+        SettingsCategory.EDITOR, R.string.row_formatting_actions_label, R.string.row_formatting_actions_description
+    ),
     SNIPPET_BUTTONS(SettingsCategory.EDITOR, R.string.snippet_buttons_label, R.string.snippet_buttons_description),
     NOTE_PREVIEWS(SettingsCategory.NOTES, R.string.show_note_previews, R.string.show_note_previews_description),
     SECTION_HEADINGS(SettingsCategory.NOTES, R.string.show_section_headings, R.string.show_section_headings_description),
@@ -78,6 +82,9 @@ internal enum class SettingsItem(
     ),
     REOPEN_LAST_NOTE(SettingsCategory.NOTES, R.string.reopen_last_note, R.string.reopen_last_note_description),
     OPEN_IN_PREVIEW(SettingsCategory.NOTES, R.string.open_notes_in_preview, R.string.open_notes_in_preview_description),
+    DOUBLE_TAP_PREVIEW(
+        SettingsCategory.NOTES, R.string.double_tap_preview_to_edit, R.string.double_tap_preview_to_edit_description
+    ),
     OPEN_NOTES_AT(
         SettingsCategory.NOTES, R.string.open_notes_at, R.string.open_notes_at_description,
         listOf(R.string.open_notes_at_top, R.string.open_notes_at_bottom, R.string.open_notes_at_last_position)

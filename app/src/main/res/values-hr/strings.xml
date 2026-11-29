@@ -340,6 +340,14 @@
     <string name="show_move_line_buttons_description">Dodaje gumbe gore i dolje u redak iznad tipkovnice. Svaki dodir zamjenjuje redak s pokazivačem, ili sve odabrane retke, s retkom iznad ili ispod. Kad su uključeni, poništavanje i ponavljanje ostaju u tom retku.</string>
     <string name="show_preview_button_in_row">Prikaži gumb za pregled iznad tipkovnice</string>
     <string name="show_preview_button_in_row_description">Dodaje gumb za pregled u redak iznad tipkovnice, nakon Aa, da vidite kako bilješka izgleda bez posezanja za gornjom trakom. Gornja traka zadržava svoj gumb.</string>
+    <string name="formatting_hints">Prikaži primjere riječi kao savjet</string>
+    <string name="formatting_hints_description">Podebljano, kurziv, precrtano, umetnuti kod i poveznica bez odabira umeću samo oznake, a primjer riječi prikazuju sivo. Tipkanje ga zamjenjuje pa nema što brisati, a siva riječ nikad se ne sprema u bilješku.</string>
+    <string name="row_formatting_actions_label">Gumbi za formatiranje u traci</string>
+    <string name="row_formatting_actions_description">Stavlja gumbe s ploče za formatiranje u traku iznad tipkovnice, nakon Aa, redoslijedom koji odaberete. Pomiču se zajedno s gumbima isječaka.</string>
+    <string name="row_formatting_actions_add">Dodaj gumb</string>
+    <string name="row_formatting_actions_move_up">Pomakni %1$s gore</string>
+    <string name="row_formatting_actions_move_down">Pomakni %1$s dolje</string>
+    <string name="row_formatting_actions_remove">Ukloni %1$s</string>
     <string name="move_line_up">Pomakni redak gore</string>
     <string name="move_line_down">Pomakni redak dolje</string>
     <string name="snippet_buttons_label">Gumbi isječaka</string>
@@ -377,6 +385,8 @@
     <string name="shortcut_note_hidden_label">Nedostupno</string>
     <string name="open_notes_in_preview">Otvori bilješke u pretpregledu</string>
     <string name="open_notes_in_preview_description">Pri otvaranju prikazuje bilješke u pretpregledu umjesto u načinu za uređivanje. Nove bilješke će se i dalje otvarati u načinu za uređivanje. Savjet: dugo pritisnite ikonu pretpregleda/uređivanja u bilješci za promjenu ove postavke.</string>
+    <string name="double_tap_preview_to_edit">Dvaput dodirni pretpregled za uređivanje</string>
+    <string name="double_tap_preview_to_edit_description">Dvostruki dodir bilo gdje u pretpregledu bilješke prebacuje na uređivanje. Zadano je isključeno jer dvostruki dodir teksta u pretpregledu odabire riječ.</string>
     <string name="open_notes_at">Otvori bilješke u položaju</string>
     <string name="open_notes_at_top">na vrhu</string>
     <string name="open_notes_at_bottom">na dnu</string>

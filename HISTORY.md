@@ -1,3 +1,12 @@
+## 2026-11-30 — Crash at the start of a note, and four editor requests (#622, #624–#627)
+
+- **Why.** @nichousha123 opened six more issues on 2026-11-29. #626 is a crash with a LogFox log; retraced against the v2.75.0 store mapping it is `StringIndexOutOfBoundsException` in `MarkdownEditActions.wrapSelection` (Strikethrough). The attached note starts with an empty line, and the caret sits at 0 when a note opens. #622, #624, #625 and #627 are editor requests that break no rule, so they are built, behind options off by default where they change behaviour (#625 only adds a button). #623 (encrypted full backup) is a separate, larger piece of work.
+- **What.** #626: `currentLine()` used `lastIndexOf('
+', (cursor - 1).coerceAtLeast(0))`, which at caret 0 of `"
+…"` found the newline at 0 and put the line start after the caret; it now passes `cursor - 1` (a negative start finds nothing). That also fixes Heading and Checkbox acting on the second line there. #625: an ✕ pinned over the panel's first heading. #624: `rowFormattingActions` (names, comma-joined, unknown names kept), settings list with up/down/remove and an Add dialog over the panel's own actions; the buttons ride on the entry row before the snippets and keep undo/redo on the row. #627: `FormattingHints` turns the example path of Bold/Italic/Strike/Code/Link into bare markers plus hints tied to the markers around them; `HintVisualTransformation` draws them and maps offsets around them. A hint is carried across later edits by diffing against the text it was made for, and dropped when its slot fills or a marker goes. #622: `onPreviewDoubleTap` watches the initial pass without consuming, since the preview's `SelectionContainer` takes taps over text. 10 strings × 11 locales.
+- **Checks.** New `FormattingHintsTest` (9), `AppSettingsRepositoryEditorRowTest` (3), `PreviewDoubleTapTest` (4, Compose), three `EditorFormattingControlsTest` cases, and two #626 cases in `MarkdownEditActionsTest`. CI only: host RAM was at 1.9 GB with another Gradle daemon holding 3 GB.
+- **Not done.** Not checked on a device. The hint's grey colour on a coloured note, and the double tap on a real touchscreen, are unverified. A hardware-keyboard shortcut (Ctrl+B) goes through the same path, so it hints too.
+
 ## 2026-11-29 — A background colour per note (#618)
 
 - **Why.** #618 asked for a colour per note, picked with a slider or a colour code. It changes what is stored for each note and what goes into the synced folder, so the format went through D089 first.

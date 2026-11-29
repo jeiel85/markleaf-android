@@ -190,6 +190,19 @@ internal fun NotesSettings(
         }
     )
     Spacer(Modifier.height(12.dp))
+    SettingsSwitchRow(
+        title = stringResource(R.string.double_tap_preview_to_edit),
+        titleModifier = anchors.item(SettingsItem.DOUBLE_TAP_PREVIEW),
+        description = stringResource(R.string.double_tap_preview_to_edit_description),
+        checked = appSettings.doubleTapPreviewToEdit,
+        onCheckedChange = { checked ->
+            HapticFeedback.light(context)
+            scope.launch {
+                settingsRepository.setDoubleTapPreviewToEdit(checked)
+            }
+        }
+    )
+    Spacer(Modifier.height(12.dp))
     Text(
         text = stringResource(R.string.open_notes_at),
         modifier = anchors.item(SettingsItem.OPEN_NOTES_AT),

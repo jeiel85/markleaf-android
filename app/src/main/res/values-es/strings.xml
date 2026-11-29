@@ -320,6 +320,14 @@
     <string name="show_move_line_buttons_description">Añade botones de subir y bajar a la fila sobre el teclado. Cada toque intercambia la línea del cursor, o todas las líneas seleccionadas, con la línea de arriba o de abajo. Con ellos activados, deshacer y rehacer se quedan en esa fila.</string>
     <string name="show_preview_button_in_row">Mostrar el botón de vista previa sobre el teclado</string>
     <string name="show_preview_button_in_row_description">Añade un botón de vista previa a la fila sobre el teclado, después de Aa, para ver cómo queda la nota sin estirarte hasta la barra superior. La barra superior conserva su botón.</string>
+    <string name="formatting_hints">Mostrar las palabras de ejemplo como sugerencia</string>
+    <string name="formatting_hints_description">Negrita, cursiva, tachado, código en línea y enlace sin nada seleccionado insertan solo las marcas y muestran la palabra de ejemplo en gris. Al escribir la sustituyes, así que no hay nada que borrar, y la palabra gris nunca se guarda en la nota.</string>
+    <string name="row_formatting_actions_label">Botones de formato en la barra</string>
+    <string name="row_formatting_actions_description">Coloca botones del panel de formato en la barra sobre el teclado, después de Aa, en el orden que elijas. Se desplazan junto con los botones de fragmentos.</string>
+    <string name="row_formatting_actions_add">Añadir botón</string>
+    <string name="row_formatting_actions_move_up">Subir %1$s</string>
+    <string name="row_formatting_actions_move_down">Bajar %1$s</string>
+    <string name="row_formatting_actions_remove">Quitar %1$s</string>
     <string name="move_line_up">Subir línea</string>
     <string name="move_line_down">Bajar línea</string>
     <string name="snippet_buttons_label">Botones de fragmentos</string>
@@ -357,6 +365,8 @@
     <string name="shortcut_note_hidden_label">No disponible</string>
     <string name="open_notes_in_preview">Abrir notas en vista previa</string>
     <string name="open_notes_in_preview_description">Muestra la vista previa renderizada al abrir una nota en lugar de la vista de edición. Las notas nuevas se abren para editar. Consejo: mantén pulsado el icono de vista previa/editar en una nota para cambiarlo.</string>
+    <string name="double_tap_preview_to_edit">Tocar dos veces la vista previa para editar</string>
+    <string name="double_tap_preview_to_edit_description">Tocar dos veces en cualquier parte de la vista previa de una nota pasa a editarla. Desactivado por defecto, porque tocar dos veces un texto de la vista previa selecciona una palabra.</string>
     <string name="open_notes_at">Abrir notas en</string>
     <string name="open_notes_at_top">Principio</string>
     <string name="open_notes_at_bottom">Final</string>

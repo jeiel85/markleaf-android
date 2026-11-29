@@ -80,6 +80,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -90,6 +91,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.markleaf.notes.R
 import com.markleaf.notes.core.markdown.CheckedItemOrder
+import com.markleaf.notes.core.markdown.FormattingHints
+import com.markleaf.notes.core.markdown.HintVisualTransformation
 import com.markleaf.notes.core.markdown.MarkdownEditActions
 import com.markleaf.notes.core.markdown.MarkdownSyntaxVisualTransformation
 import com.markleaf.notes.core.markdown.PreviewLineType
@@ -677,6 +680,9 @@ private fun EditorScreenContent(
         undoHistory.beginNewStep()
         editorState = next
     }
+    // Grey example words in empty markers (#627); see [FormattingHints]. They
+    // follow the text on their own, so no edit path has to clear them.
+    var formattingHints by remember(noteId) { mutableStateOf<FormattingHints?>(null) }
     val editorFocusRequester = remember(noteId) { FocusRequester() }
     // Saveable, unlike the rest of this screen's transient state: rotating the
     // phone recreates the activity, and a note that was in Preview came back in
@@ -945,7 +951,15 @@ private fun EditorScreenContent(
                 } else {
                     null
                 }
-                applyEdit(moved ?: result.value)
+                // "Formatting hints" (#627): an example word becomes a grey hint
+                // drawn between empty markers, so there is nothing to delete.
+                val hinted = if (moved == null && appSettings.formattingHints) {
+                    FormattingHints.fromPlaceholderEdit(editorState, result.value)
+                } else {
+                    null
+                }
+                applyEdit(hinted?.first ?: moved ?: result.value)
+                if (hinted != null) formattingHints = hinted.second
                 shouldRequestEditorFocus = true
                 if (isLoaded) saver.requestSave()
             }
@@ -1497,6 +1511,15 @@ private fun EditorScreenContent(
     // added snippets wants the snippets.
     val rowSnippets =
         if (isFormattingPreempted || !editorState.selection.collapsed) emptyList() else appSettings.snippetButtons
+    // The panel actions the user put on the row (#624) follow the snippets.
+    // A name this version doesn't know is skipped, not dropped from the setting.
+    val configuredRowActions = remember(appSettings.rowFormattingActions) {
+        appSettings.rowFormattingActions.mapNotNull { name ->
+            EditorFormattingAction.entries.firstOrNull { it.name == name }
+        }.filter { canRecordAudio || it != EditorFormattingAction.RECORD_AUDIO }
+    }
+    val rowActions =
+        if (isFormattingPreempted || !editorState.selection.collapsed) emptyList() else configuredRowActions
     // The move buttons (#588) stand down with the formatting controls: with
     // Find open the selection is the current match, not lines the user chose.
     val showsMoveLine = appSettings.showMoveLineButtons && !isFormattingPreempted
@@ -1508,7 +1531,8 @@ private fun EditorScreenContent(
     // between the bars as it opens and closes.
     val undoInTopBar = !isPreviewMode && !isFocusMode &&
         !appSettings.showFormattingButton && appSettings.snippetButtons.isEmpty() &&
-        !appSettings.showMoveLineButtons && !appSettings.showPreviewButtonInRow
+        !appSettings.showMoveLineButtons && !appSettings.showPreviewButtonInRow &&
+        configuredRowActions.isEmpty()
     // The Preview button on the row (#614) rides on the entry row like the
     // snippets: gone while something else owns the row or text is selected.
     val showsRowPreview = appSettings.showPreviewButtonInRow &&
@@ -1857,6 +1881,11 @@ private fun EditorScreenContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f)
+                            // "Double-tap the preview to edit" (#622): the same
+                            // switch as the top bar's Edit button.
+                            .onPreviewDoubleTap(appSettings.doubleTapPreviewToEdit && isPreviewMode) {
+                                if (isPreviewMode) togglePreview()
+                            }
                     ) {
                         CompositionLocalProvider(
                             LocalPreviewStrikeCheckedTasks provides appSettings.strikeCheckedItems
@@ -2140,7 +2169,7 @@ private fun EditorScreenContent(
                     // Re-key only when the colours, body face, visibility, or text
                     // scale actually change.
                     val monospaceBody = MaterialTheme.typography.bodyLarge.fontFamily == FontFamily.Monospace
-                    val markdownVisualTransformation =
+                    val syntaxVisualTransformation =
                         remember(colorScheme, monospaceBody, markdownSyntaxVisible, editorFontScale) {
                             if (markdownSyntaxVisible) {
                                 MarkdownSyntaxVisualTransformation(
@@ -2151,6 +2180,20 @@ private fun EditorScreenContent(
                                 VisualTransformation.None
                             }
                         }
+                    val liveHints = remember(editorState.text, formattingHints) {
+                        formattingHints?.at(editorState.text).orEmpty()
+                    }
+                    val markdownVisualTransformation = remember(syntaxVisualTransformation, liveHints, colorScheme) {
+                        if (liveHints.isEmpty()) {
+                            syntaxVisualTransformation
+                        } else {
+                            HintVisualTransformation(
+                                syntaxVisualTransformation,
+                                liveHints,
+                                SpanStyle(color = colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
+                            )
+                        }
+                    }
                     val onQuickInsertPick: (QuickInsertCommand) -> Unit = pick@{ command ->
                         val query = detectQuickInsertQuery(editorState) ?: return@pick
                         HapticFeedback.light(context)
@@ -2422,7 +2465,7 @@ private fun EditorScreenContent(
                         !isEditorRowPreempted &&
                         (
                             showsFormattingEntry || showsSelectionActions || undoAvailable ||
-                                rowSnippets.isNotEmpty() || showsMoveLine || showsRowPreview
+                                rowSnippets.isNotEmpty() || rowActions.isNotEmpty() || showsMoveLine || showsRowPreview
                             )
                     ) {
                         EditorFormattingControls(
@@ -2441,7 +2484,8 @@ private fun EditorScreenContent(
                                 canMoveLineDown = showsMoveLine &&
                                     MarkdownEditActions.canMoveLines(editorState, up = false),
                                 showPreview = showsRowPreview,
-                                canRecordAudio = canRecordAudio
+                                canRecordAudio = canRecordAudio,
+                                rowActions = rowActions
                             ),
                             onExpandedChange = { expanded ->
                                 isFormattingExpanded = expanded

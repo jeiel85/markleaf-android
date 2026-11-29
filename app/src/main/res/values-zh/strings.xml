@@ -316,6 +316,14 @@
     <string name="show_move_line_buttons_description">在键盘上方的行中添加上移和下移按钮。每点按一次，光标所在的行或选中的所有行就会与上一行或下一行互换位置。开启后，撤销和重做也会留在这一行。</string>
     <string name="show_preview_button_in_row">在键盘上方显示预览按钮</string>
     <string name="show_preview_button_in_row_description">在键盘上方那一行的 Aa 后面添加预览按钮，无需伸手到顶栏就能查看笔记的效果。顶栏的按钮也会保留。</string>
+    <string name="formatting_hints">将示例文字显示为提示</string>
+    <string name="formatting_hints_description">未选中文字时插入粗体、斜体、删除线、行内代码或链接，只会插入标记，示例文字以灰色显示。直接输入即可替换，无需删除，灰色文字也不会保存到笔记中。</string>
+    <string name="row_formatting_actions_label">键盘上方的格式按钮</string>
+    <string name="row_formatting_actions_description">把格式面板中的按钮按你选择的顺序放到键盘上方一行的 Aa 之后。它们会和片段按钮一起左右滚动。</string>
+    <string name="row_formatting_actions_add">添加按钮</string>
+    <string name="row_formatting_actions_move_up">将 %1$s 上移</string>
+    <string name="row_formatting_actions_move_down">将 %1$s 下移</string>
+    <string name="row_formatting_actions_remove">移除 %1$s</string>
     <string name="move_line_up">将行上移</string>
     <string name="move_line_down">将行下移</string>
     <string name="snippet_buttons_label">片段按钮</string>
@@ -353,6 +361,8 @@
     <string name="shortcut_note_hidden_label">不可用</string>
     <string name="open_notes_in_preview">以预览模式打开笔记</string>
     <string name="open_notes_in_preview_description">打开笔记时显示渲染后的预览，而不是编辑视图。新笔记仍会在编辑视图中打开。提示：长按笔记中的预览/编辑图标可切换此设置。</string>
+    <string name="double_tap_preview_to_edit">双击预览进入编辑</string>
+    <string name="double_tap_preview_to_edit_description">在笔记预览的任意位置双击即可切换到编辑。默认关闭，因为在预览中双击文字会选中一个词。</string>
     <string name="open_notes_at">打开笔记时定位到</string>
     <string name="open_notes_at_top">顶部</string>
     <string name="open_notes_at_bottom">底部</string>

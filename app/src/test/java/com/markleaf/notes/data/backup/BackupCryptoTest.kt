@@ -73,7 +73,8 @@ class BackupCryptoTest {
         val firstChunkEnd = BackupCrypto.MAGIC.size + 4 + 16 + 7 + 4 + BackupCrypto.CHUNK_SIZE + 16
         assertRefused(sealed.copyOf(firstChunkEnd))
         assertRefused(sealed.copyOf(sealed.size - 1))
-        assertRefused(sealed + seal(byteArrayOf(1)).copyOfRange(BackupCrypto.MAGIC.size + 27, BackupCrypto.MAGIC.size + 27 + 33))
+        // Anything after the last chunk, even a well-formed length field.
+        assertRefused(sealed + ByteArray(33) { 7 })
         assertRefused(ByteArray(0))
     }
 

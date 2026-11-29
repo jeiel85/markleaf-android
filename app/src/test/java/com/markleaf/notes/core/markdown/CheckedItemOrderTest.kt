@@ -99,11 +99,37 @@ class CheckedItemOrderTest {
         )
     }
 
+    /**
+     * A blank line between items doesn't end a CommonMark list, it makes it
+     * loose; the blank lines stay between the same positions.
+     */
     @Test
-    fun aBlankLineEndsTheList() {
+    fun blankLinesBetweenItemsStayBetweenItems() {
         assertEquals(
-            "- [ ] b\n- [x] a\n\n- [ ] c",
+            "- [ ] b\n- [ ] c\n\n- [x] a",
             move("- [x] a\n- [ ] b\n\n- [ ] c", 0)!!.text
+        )
+    }
+
+    /** Codex on #621: an HTML block after a list ends it; the item mustn't land inside it. */
+    @Test
+    fun anHtmlBlockAfterTheListStaysAfterIt() {
+        assertEquals(
+            "- [ ] b\n- [x] a\n<div>outside</div>",
+            move("- [x] a\n- [ ] b\n<div>outside</div>", 0)!!.text
+        )
+    }
+
+    @Test
+    fun aTaskLineInsideACodeBlockIsNotMoved() {
+        assertNull(move("```\n- [x] a\n- [ ] b\n```", 1))
+    }
+
+    @Test
+    fun frontMatterIsNotMistakenForTheList() {
+        assertEquals(
+            "---\ntags: [x]\n---\n- [ ] b\n- [x] a",
+            move("---\ntags: [x]\n---\n- [x] a\n- [ ] b", 3)!!.text
         )
     }
 

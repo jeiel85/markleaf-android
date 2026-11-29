@@ -171,14 +171,16 @@ class HardcodedStringTest {
 
         /**
          * Literals that render as-is in every language: Markdown syntax the
-         * preview falls back to showing, a tag's `#` form, and the conventional
-         * typographic symbol for text size.
+         * preview falls back to showing, a tag's `#` form, the conventional
+         * typographic symbol for text size, and the Date format field's example
+         * pattern, which is java.time pattern syntax rather than words (#617).
          */
         val LITERAL_IN_UI = setOf(
             "com/markleaf/notes/core/markdown/preview/MarkdownPreviewList.kt" to
                 "[^\${line.extra}]",
             "com/markleaf/notes/feature/editor/EditorFormattingControls.kt" to "Aa",
             "com/markleaf/notes/feature/editor/EditorSuggestions.kt" to "#\$tag",
+            "com/markleaf/notes/feature/settings/DateFormatSetting.kt" to "MMMM d, yyyy, EEEE, HH:mm",
             "com/markleaf/notes/feature/notes/NotesListScreen.kt" to "#\$tag",
             "com/markleaf/notes/feature/settings/OpenListOnSetting.kt" to "#\${option.name}"
         )

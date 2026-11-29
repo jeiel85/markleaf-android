@@ -32,7 +32,9 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Rule
+import org.junit.FixMethodOrder
 import org.junit.Test
+import org.junit.runners.MethodSorters
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -45,6 +47,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [33], qualifiers = "w360dp-h640dp-mdpi")
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
 class NoteColorPickTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -57,6 +60,33 @@ class NoteColorPickTest {
      * that only wraps when there is a colour moved the editor to another place
      * in the composition, which disposes it and resets its text, caret and Undo.
      */
+    /** The picker on its own: a swatch, then Apply, gives that colour back. */
+    @Test
+    fun a_theDialogGivesBackThePickedSwatch() {
+        var picked: String? = "unset"
+        composeRule.setContent {
+            NoteColorDialog(current = null, onPick = { picked = it }, onDismiss = {})
+        }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithContentDescription("#D0EBFF").performClick()
+        composeRule.onNodeWithText(context.getString(R.string.note_color_apply)).performClick()
+        composeRule.waitForIdle()
+
+        assertEquals("#D0EBFF", picked)
+    }
+
+    @Test
+    fun a_theDialogRemovesTheColour() {
+        var picked: String? = "unset"
+        composeRule.setContent {
+            NoteColorDialog(current = "#FFF3B0", onPick = { picked = it }, onDismiss = {})
+        }
+        composeRule.onNodeWithText(context.getString(R.string.note_color_remove)).performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(null, picked)
+    }
+
     @Test
     fun theFirstColourKeepsWhatIsUnderTheTheme() {
         var color by mutableStateOf<String?>(null)
@@ -78,7 +108,7 @@ class NoteColorPickTest {
     }
 
     @Test
-    fun aSwatchPickedInTheEditorIsStoredOnTheNote() {
+    fun b_aSwatchPickedInTheEditorIsStoredOnTheNote() {
         val noteId = UUID.randomUUID().toString()
         runBlocking {
             repo.createNote(

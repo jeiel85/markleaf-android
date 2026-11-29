@@ -224,7 +224,8 @@ class EditorFormattingControlsTest {
             .assertIsFocused()
             .performKeyInput { pressKey(Key.DirectionUp) }
 
-        composeRule.onNodeWithText("Insert image").assertIsFocused()
+        // The last row: Attach file since #620 (Record audio is left out with no recorder).
+        composeRule.onNodeWithText("Attach file").assertIsFocused()
     }
 
     @Test

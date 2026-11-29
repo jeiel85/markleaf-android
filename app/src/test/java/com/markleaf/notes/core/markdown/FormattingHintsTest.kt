@@ -68,6 +68,20 @@ class FormattingHintsTest {
         assertTrue(hints.at("See [Docs](https://x)").isEmpty())
     }
 
+    /** Codex on #629: two edits on either side of the target's slot. */
+    @Test
+    fun rebasedAfterEachEditTheTargetHintOutlivesTheLabelAndTextAfterTheLink() {
+        val (value, hints) = hinted("", 0, MarkdownEditActions::markdownLink)!!
+        var live: FormattingHints? = hints
+        for (text in listOf("[D]()", "[Docs]()", "[Docs]() ", "[Docs]() more")) {
+            live = live?.rebasedTo(text)
+        }
+
+        assertEquals("[]()", value.text)
+        assertEquals(listOf(FormattingHint(7, "target", "](", ")")), live!!.at("[Docs]() more"))
+        assertNull(live.rebasedTo("[Docs](x) more"))
+    }
+
     @Test
     fun anEditElsewhereMovesTheHintWithItsMarks() {
         val (value, hints) = hinted("a b ", 4, MarkdownEditActions::bold)!!

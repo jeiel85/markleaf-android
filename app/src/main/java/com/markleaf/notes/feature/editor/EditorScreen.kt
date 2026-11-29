@@ -683,6 +683,11 @@ private fun EditorScreenContent(
     // Grey example words in empty markers (#627); see [FormattingHints]. They
     // follow the text on their own, so no edit path has to clear them.
     var formattingHints by remember(noteId) { mutableStateOf<FormattingHints?>(null) }
+    LaunchedEffect(noteId) {
+        snapshotFlow { editorState.text }.collect { text ->
+            formattingHints = formattingHints?.rebasedTo(text)
+        }
+    }
     val editorFocusRequester = remember(noteId) { FocusRequester() }
     // Saveable, unlike the rest of this screen's transient state: rotating the
     // phone recreates the activity, and a note that was in Preview came back in

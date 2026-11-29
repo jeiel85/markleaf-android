@@ -59,6 +59,18 @@ class FormattingHints(private val base: String, private val hints: List<Formatti
         }.filter { it.fits(current) }
     }
 
+    /**
+     * The hints that survive [current], now measured from it; null when none
+     * do. The editor rebases after every change, so each diff covers one edit:
+     * measured from the first text instead, typing a link's label and then
+     * writing after its `)` read as one change spanning the target's slot and
+     * dropped that hint (Codex on #629).
+     */
+    fun rebasedTo(current: String): FormattingHints? {
+        if (current == base) return this
+        return at(current).takeIf { it.isNotEmpty() }?.let { FormattingHints(current, it) }
+    }
+
     private fun FormattingHint.fits(text: String): Boolean =
         offset >= before.length && offset <= text.length &&
             text.regionMatches(offset - before.length, before, 0, before.length) &&

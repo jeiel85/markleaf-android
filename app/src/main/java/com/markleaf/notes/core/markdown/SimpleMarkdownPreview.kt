@@ -94,7 +94,12 @@ data class PreviewInlineSegment(
     val text: String,
     val type: PreviewInlineType,
     /** Only meaningful for [PreviewInlineType.LINK] — the URL the user tapped. */
-    val href: String? = null
+    val href: String? = null,
+    /**
+     * Only meaningful for [PreviewInlineType.HIGHLIGHT]: the highlight's own
+     * colour as ARGB (#608), or null for the theme's highlight.
+     */
+    val highlightColor: Long? = null
 )
 
 data class PreviewLine(

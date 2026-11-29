@@ -3,6 +3,7 @@ package com.markleaf.notes.core.markdown
 import org.commonmark.node.AbstractVisitor
 import org.commonmark.node.CustomNode
 import org.commonmark.node.HardLineBreak
+import org.commonmark.node.HtmlInline
 import org.commonmark.node.Node
 import org.commonmark.node.Nodes
 import org.commonmark.node.Paragraph
@@ -20,8 +21,12 @@ import org.commonmark.renderer.NodeRenderer
 import org.commonmark.renderer.html.HtmlNodeRendererContext
 import org.commonmark.renderer.html.HtmlRenderer
 
-/** `==highlighted text==` (#608, the Obsidian form). Its children are the highlighted inlines. */
-internal class HighlightNode : CustomNode()
+/**
+ * `==highlighted text==` (#608, the Obsidian form), or `<mark>text</mark>`.
+ * Its children are the highlighted inlines. [color] is the highlight's own
+ * colour as ARGB, from [HighlightColors], or null for the theme's highlight.
+ */
+internal class HighlightNode(var color: Long? = null) : CustomNode()
 
 /** A `%%comment%%` (#608). Removed again before the tree leaves the parser. */
 private class CommentNode : CustomNode()
@@ -49,6 +54,7 @@ internal object ObsidianInlineExtension : Parser.ParserExtension, HtmlRenderer.H
         parserBuilder.customDelimiterProcessor(HighlightDelimiterProcessor)
         parserBuilder.customInlineContentParserFactory(CommentParserFactory)
         parserBuilder.postProcessor(CommentRemover)
+        parserBuilder.postProcessor(ColoredHighlights)
     }
 
     override fun extend(rendererBuilder: HtmlRenderer.Builder) {
@@ -131,7 +137,10 @@ private class HighlightHtmlRenderer(private val context: HtmlNodeRendererContext
 
     override fun render(node: Node) {
         val html = context.writer
-        html.tag("mark")
+        // The colour as parsed, never the attribute as written: a pasted
+        // `<mark onclick=…>` reaches the PDF as a plain highlight.
+        val color = (node as HighlightNode).color
+        if (color == null) html.tag("mark") else html.tag("mark", mapOf("style" to "background: ${HighlightColors.css(color)}"))
         var child = node.firstChild
         while (child != null) {
             val next = child.next
@@ -139,5 +148,131 @@ private class HighlightHtmlRenderer(private val context: HtmlNodeRendererContext
             child = next
         }
         html.tag("/mark")
+    }
+}
+
+/**
+ * Coloured highlights (#608). Obsidian itself has one highlight colour; notes
+ * written with its plugins and themes carry a colour in one of two ways, and
+ * both are read here:
+ *
+ * - `<mark style="background: #FFB8EBA6;">text</mark>`, the HTML that the
+ *   highlighter plugins write. The pair of tags becomes a [HighlightNode], so
+ *   the text inside is drawn, as it was before, now with its colour. Only the
+ *   tags' colour is kept; other attributes are dropped, and a `<mark>` without
+ *   an opener and a closer in the same paragraph stays raw HTML (not drawn).
+ * - `==🔴 text==`, a highlight that starts with a coloured circle. The circle
+ *   is the note's text and stays visible; it only picks the colour.
+ */
+private object ColoredHighlights : PostProcessor {
+    private val markOpen = Regex("""^<mark(?:\s[^>]*)?>$""", RegexOption.IGNORE_CASE)
+    private val markClose = Regex("""^</mark\s*>$""", RegexOption.IGNORE_CASE)
+    private val styleAttribute = Regex("""\sstyle\s*=\s*(?:"([^"]*)"|'([^']*)')""", RegexOption.IGNORE_CASE)
+
+    override fun process(node: Node): Node {
+        val openers = mutableListOf<HtmlInline>()
+        val highlights = mutableListOf<HighlightNode>()
+        node.accept(object : AbstractVisitor() {
+            override fun visit(htmlInline: HtmlInline) {
+                if (markOpen.matches(htmlInline.literal.trim())) openers += htmlInline
+            }
+
+            override fun visit(customNode: CustomNode) {
+                if (customNode is HighlightNode) highlights += customNode
+                visitChildren(customNode)
+            }
+        })
+        for (opener in openers) {
+            // An opener already folded into an earlier pair's highlight is
+            // still linked, inside it; one whose pair was taken is not.
+            if (opener.parent == null) continue
+            val closer = generateSequence(opener.next) { it.next }
+                .firstOrNull { it is HtmlInline && markClose.matches(it.literal.trim()) }
+                ?: continue
+            val style = styleAttribute.find(opener.literal)?.let { it.groupValues[1].ifEmpty { it.groupValues[2] } }
+            val highlight = HighlightNode(style?.let(HighlightColors::fromStyle))
+            for (inner in Nodes.between(opener, closer)) highlight.appendChild(inner)
+            opener.insertAfter(highlight)
+            opener.unlink()
+            closer.unlink()
+            highlights += highlight
+        }
+        for (highlight in highlights) {
+            if (highlight.color != null) continue
+            val first = highlight.firstChild as? Text ?: continue
+            highlight.color = HighlightColors.fromEmoji(first.literal)
+        }
+        return node
+    }
+}
+
+/** The colours a highlight can carry (#608), as ARGB. */
+internal object HighlightColors {
+
+    /**
+     * `==🔴 text==`. Each is the circle's own hue at 40 %, so the band reads as
+     * that colour over a light or a dark note and the text stays legible.
+     */
+    private val byEmoji = linkedMapOf(
+        "🔴" to 0x66E53935L,
+        "🟠" to 0x66FB8C00L,
+        "🟡" to 0x66FDD835L,
+        "🟢" to 0x6643A047L,
+        "🔵" to 0x661E88E5L,
+        "🟣" to 0x668E24AAL,
+        "🟤" to 0x66795548L
+    )
+
+    private val backgroundDeclaration =
+        Regex("""(?:^|;)\s*background(?:-color)?\s*:\s*([^;]+)""", RegexOption.IGNORE_CASE)
+    private val hex = Regex("""^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$""", RegexOption.IGNORE_CASE)
+    private val rgb = Regex("""^rgba?\(([^)]*)\)$""", RegexOption.IGNORE_CASE)
+
+    fun fromEmoji(text: String): Long? =
+        byEmoji.entries.firstOrNull { text.startsWith(it.key) }?.value
+
+    /**
+     * The background colour in a `style` attribute: `#RGB`, `#RGBA`,
+     * `#RRGGBB`, `#RRGGBBAA`, `rgb(…)` or `rgba(…)`. Null for anything else,
+     * a colour name included, which then shows as the theme's highlight.
+     */
+    fun fromStyle(style: String): Long? {
+        val value = backgroundDeclaration.find(style)?.groupValues?.get(1)
+            ?.replace("!important", "", ignoreCase = true)?.trim()
+            ?: return null
+        hex.find(value)?.let { return fromHex(it.groupValues[1]) }
+        rgb.find(value)?.let { return fromRgb(it.groupValues[1]) }
+        return null
+    }
+
+    /** [argb] as a CSS colour, for the PDF export. */
+    fun css(argb: Long): String {
+        val alpha = ((argb shr 24) and 0xFF) / 255.0
+        return "rgba(${(argb shr 16) and 0xFF}, ${(argb shr 8) and 0xFF}, ${argb and 0xFF}, ${"%.3f".format(java.util.Locale.ROOT, alpha)})"
+    }
+
+    private fun fromHex(digits: String): Long {
+        val full = if (digits.length <= 4) digits.map { "$it$it" }.joinToString("") else digits
+        val rgbPart = full.substring(0, 6).toLong(16)
+        val alpha = if (full.length == 8) full.substring(6, 8).toLong(16) else 0xFFL
+        return (alpha shl 24) or rgbPart
+    }
+
+    private fun fromRgb(arguments: String): Long? {
+        val parts = arguments.split(',', '/', ' ').map { it.trim() }.filter { it.isNotEmpty() }
+        if (parts.size !in 3..4) return null
+        val channels = parts.take(3).map { channel(it, 255.0) ?: return null }
+        val alpha = parts.getOrNull(3)?.let { channel(it, 1.0) ?: return null } ?: 255L
+        return (alpha shl 24) or (channels[0] shl 16) or (channels[1] shl 8) or channels[2]
+    }
+
+    /** One `rgb()` argument, 0..[scale] or a percentage, as 0..255. */
+    private fun channel(text: String, scale: Double): Long? {
+        val number = if (text.endsWith('%')) {
+            text.dropLast(1).toDoubleOrNull()?.div(100.0)
+        } else {
+            text.toDoubleOrNull()?.div(scale)
+        } ?: return null
+        return Math.round(number.coerceIn(0.0, 1.0) * 255.0)
     }
 }

@@ -247,6 +247,35 @@ class BackupManagerTest {
         assertFalse(after.notesShowPreview)
     }
 
+    /** Codex on #630: a setting left at its default isn't stored, yet it is the backup's choice too. */
+    @Test
+    fun aSettingAtItsDefaultInTheBackupResetsTheOneHere() = runTest {
+        settingsB.setNotesLayout(NotesLayout.GRID)
+        settingsB.setSyncFolderUri("content://phone-b/folder")
+
+        restoreInto(backupOf())
+
+        assertEquals(NotesLayout.LIST, settingsB.settings.first().notesLayout)
+        assertEquals("content://phone-b/folder", settingsB.settings.first().syncFolderUri)
+    }
+
+    /** Codex on #630: a different title rule re-derives the titles, as choosing it in Settings does. */
+    @Test
+    fun aDifferentTitleRuleStartsARetitlePass() = runTest {
+        settingsA.beginRetitle(com.markleaf.notes.core.text.NoteTitleSource.FIRST_LINE)
+        settingsA.setRetitlePending(false)
+
+        restoreInto(backupOf())
+
+        val after = settingsB.settings.first()
+        assertEquals(com.markleaf.notes.core.text.NoteTitleSource.FIRST_LINE, after.noteTitleSource)
+        assertTrue(after.retitlePending)
+
+        settingsB.setRetitlePending(false)
+        restoreInto(backupOf())
+        assertFalse(settingsB.settings.first().retitlePending)
+    }
+
     @Test
     fun aFileThatIsNotABackupChangesNothing() = runTest {
         phoneB.noteDao().insertNote(note("mine", "keep me").toEntity())

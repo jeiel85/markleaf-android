@@ -146,8 +146,12 @@ class BackupManager(
         }
 
     private suspend fun apply(contents: BackupArchive.Contents, staging: File): RestoreResult {
-        settings.restoreBackupSettings(contents.settings)
-        val canLock = settings.settings.first().lockPasscodeSet
+        // Notes go in before the settings: a different title rule in the
+        // backup starts a retitle pass, which must see every restored note
+        // rather than race the import. The passcode that the settings will
+        // bring counts already for whether a locked note can stay locked.
+        val canLock = settings.settings.first().lockPasscodeSet ||
+            settings.backupHasPasscode(contents.settings)
         val importer = NoteImporter(database)
         var added = 0
         var replaced = 0
@@ -206,6 +210,7 @@ class BackupManager(
                 )
             }
         }
+        settings.restoreBackupSettings(contents.settings)
         mirror(toMirror, newlyLocked)
         return RestoreResult(added, replaced, kept, files)
     }

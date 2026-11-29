@@ -659,9 +659,25 @@ class AppSettingsRepository internal constructor(
      * if its type matches what this device already stores under that name, and
      * the settings still read with it.
      */
+    /** Whether a backup's settings carry a lock passcode. */
+    fun backupHasPasscode(json: JSONObject): Boolean =
+        json.has(LOCK_PASSCODE_HASH.name) && json.has(LOCK_PASSCODE_SALT.name)
+
     suspend fun restoreBackupSettings(json: JSONObject) {
         persist { preferences ->
             val hasPasscode = preferences[LOCK_PASSCODE_HASH] != null
+            val titleRuleBefore = preferences[NOTE_TITLE_SOURCE] ?: NoteTitleSource.FIRST_HEADING.name
+            // A setting the backed-up phone never changed isn't stored there,
+            // so it isn't in the file either. "Replace these settings" means
+            // that one goes back to its default here too (Codex on #630). A
+            // custom font stays: its file is on this phone, not in the backup.
+            val inBackup = json.keys().asSequence().toSet()
+            preferences.asMap().keys
+                .filter { key ->
+                    key.name !in inBackup && key.name !in DEVICE_ONLY_KEYS && key.name !in PASSCODE_KEYS &&
+                        !(key.name == EDITOR_FONT.name && preferences[EDITOR_FONT] == EditorFont.CUSTOM.name)
+                }
+                .forEach { preferences.remove(it) }
             for (name in json.keys()) {
                 if (name in DEVICE_ONLY_KEYS) continue
                 if (name in PASSCODE_KEYS && hasPasscode) continue
@@ -689,6 +705,12 @@ class AppSettingsRepository internal constructor(
                 if (runCatching { read(preferences) }.isFailure) {
                     if (before == null) preferences.remove(typedKey) else preferences[typedKey] = before
                 }
+            }
+            // A different title rule needs the titles re-derived, as choosing
+            // it in Settings does; the pending flag starts that pass and
+            // resumes it after a process death (Codex on #630).
+            if ((preferences[NOTE_TITLE_SOURCE] ?: NoteTitleSource.FIRST_HEADING.name) != titleRuleBefore) {
+                preferences[RETITLE_PENDING] = true
             }
             // A backup's passcode only makes sense as a pair.
             if (!hasPasscode && (preferences[LOCK_PASSCODE_HASH] == null) != (preferences[LOCK_PASSCODE_SALT] == null)) {

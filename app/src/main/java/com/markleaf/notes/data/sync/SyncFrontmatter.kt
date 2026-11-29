@@ -1,5 +1,6 @@
 package com.markleaf.notes.data.sync
 
+import com.markleaf.notes.core.text.NoteColors
 import com.markleaf.notes.domain.model.Note
 import java.time.Instant
 import java.time.format.DateTimeFormatter
@@ -48,8 +49,18 @@ object SyncFrontmatter {
 
     /** Keys we own and emit explicitly — never echoed back from [Parsed.unknownEntries]. */
     private val RESERVED_KEYS = setOf(
-        "markleaf_id", "created_at", "updated_at", "pinned", "archived", "body_sha256"
+        "markleaf_id", "created_at", "updated_at", "pinned", "archived", "body_sha256", COLOR_KEY
     )
+
+    /**
+     * The note's background colour (#618, D089). Prefixed like `markleaf_id`
+     * because it is ours alone: a bare `color` is a key other tools and
+     * people already use for their own purposes, and claiming it would read
+     * their value as a background and drop it when the colour is removed.
+     * Written only when the note has a colour, so a file for a note without
+     * one is byte-for-byte what it was before the key existed.
+     */
+    const val COLOR_KEY = "markleaf_color"
 
     private val isoFormatter: DateTimeFormatter = DateTimeFormatter.ISO_INSTANT
 
@@ -92,7 +103,14 @@ object SyncFrontmatter {
          * is only a claim, and the whole value of it is in whether the body
          * still matches it (#434).
          */
-        val bodySha256: String? = null
+        val bodySha256: String? = null,
+        /**
+         * `markleaf_color`, normalised to `#RRGGBB`; null when the file has
+         * none or its value is not a colour (#618). An unreadable value is
+         * dropped rather than kept: the key is ours, and the next write
+         * states what the note really has.
+         */
+        val color: String? = null
     )
 
     /**
@@ -165,6 +183,11 @@ object SyncFrontmatter {
         // indistinguishable from the header's own timestamp, and getting them
         // confused is what turns an unfinished upload into a conflict copy.
         sb.append("body_sha256: ").append(bodyDigest(note.contentMarkdown)).append('\n')
+        note.backgroundColor?.let { NoteColors.normalize(it) }?.let { color ->
+            // Quoted: an unquoted `#` starts a YAML comment, and Obsidian and
+            // other readers would see an empty value.
+            sb.append(COLOR_KEY).append(": \"").append(color).append("\"\n")
+        }
         extraEntries.forEach { entry ->
             val key = topLevelKeyOf(entry.lineSequence().firstOrNull().orEmpty())
             // A null key is a comment or a line we can't read as `key: value`;
@@ -235,6 +258,7 @@ object SyncFrontmatter {
         var pinned: Boolean? = null
         var archived: Boolean? = null
         var bodySha256: String? = null
+        var color: String? = null
         val unknownEntries = mutableListOf<String>()
 
         groupEntries(frontmatterLines).forEach { entry ->
@@ -253,12 +277,13 @@ object SyncFrontmatter {
                 "pinned" -> pinned = value.equals("true", ignoreCase = true)
                 "archived" -> archived = value.equals("true", ignoreCase = true)
                 "body_sha256" -> bodySha256 = value.takeIf { it.isNotEmpty() }
+                COLOR_KEY -> color = NoteColors.normalize(value)
             }
         }
 
         return Parsed(
             markleafId, createdAt, updatedAt, pinned, archived, body, unknownEntries,
-            hasFrontmatter = true, blockClosed = true, bodySha256 = bodySha256
+            hasFrontmatter = true, blockClosed = true, bodySha256 = bodySha256, color = color
         )
     }
 

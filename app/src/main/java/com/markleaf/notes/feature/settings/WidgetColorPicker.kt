@@ -107,8 +107,11 @@ internal fun WidgetColorSetting(
     )
 
     if (picking) {
-        WidgetColorPickerDialog(
+        ColorPickerDialog(
             initial = customColor ?: DEFAULT_PICKER_COLOR,
+            title = stringResource(R.string.widget_color_label),
+            previewText = stringResource(R.string.widget_color_preview),
+            applyLabel = stringResource(R.string.widget_color_apply),
             onDismiss = { picking = false },
             onConfirm = { color ->
                 picking = false
@@ -120,16 +123,24 @@ internal fun WidgetColorSetting(
 
 /**
  * Hue / saturation / brightness sliders, a hex field and a few presets, with a
- * preview card drawn the way the widgets will draw it — including the text
- * colour [readableTextColorOn] will choose, so what you confirm is what the
- * home screen shows.
+ * preview card drawn in the colour — including the text colour
+ * [readableTextColorOn] will choose, so what you confirm is what the home
+ * screen or the note shows. Shared by the widget colour (#469) and a note's
+ * background colour (#618); [onRemove], when given, adds a button that takes
+ * the colour away.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun WidgetColorPickerDialog(
+internal fun ColorPickerDialog(
     initial: Int,
+    title: String,
+    previewText: String,
+    applyLabel: String,
     onDismiss: () -> Unit,
-    onConfirm: (Int) -> Unit
+    onConfirm: (Int) -> Unit,
+    presets: List<Int> = PRESETS,
+    removeLabel: String? = null,
+    onRemove: (() -> Unit)? = null
 ) {
     val start = remember { FloatArray(3).also { android.graphics.Color.colorToHSV(initial, it) } }
     var hue by remember { mutableFloatStateOf(start[0]) }
@@ -154,7 +165,7 @@ private fun WidgetColorPickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.widget_color_label)) },
+        title = { Text(title) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Box(
@@ -166,13 +177,13 @@ private fun WidgetColorPickerDialog(
                     contentAlignment = Alignment.CenterStart
                 ) {
                     Text(
-                        text = stringResource(R.string.widget_color_preview),
+                        text = previewText,
                         style = MaterialTheme.typography.titleMedium,
                         color = Color(readableTextColorOn(color))
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                PresetSwatches(selectedColor = color, onPick = ::setFrom)
+                PresetSwatches(selectedColor = color, onPick = ::setFrom, presets = presets)
                 Spacer(Modifier.height(12.dp))
                 LabeledSlider(R.string.widget_color_hue, hue, 0f..360f) { hue = it; onSlider() }
                 LabeledSlider(R.string.widget_color_saturation, saturation, 0f..1f) {
@@ -210,11 +221,16 @@ private fun WidgetColorPickerDialog(
                 onClick = { confirmed?.let(onConfirm) },
                 enabled = confirmed != null
             ) {
-                Text(stringResource(R.string.widget_color_apply))
+                Text(applyLabel)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+            Row {
+                if (onRemove != null && removeLabel != null) {
+                    TextButton(onClick = onRemove) { Text(removeLabel) }
+                }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+            }
         }
     )
 }
@@ -241,13 +257,13 @@ private fun LabeledSlider(
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun PresetSwatches(selectedColor: Int, onPick: (Int) -> Unit) {
+internal fun PresetSwatches(selectedColor: Int, onPick: (Int) -> Unit, presets: List<Int> = PRESETS) {
     FlowRow(
         modifier = Modifier.selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        PRESETS.forEach { preset ->
+        presets.forEach { preset ->
             val label = formatHexColor(preset)
             val selected = preset == selectedColor
             Swatch(

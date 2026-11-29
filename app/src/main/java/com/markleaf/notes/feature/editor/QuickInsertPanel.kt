@@ -23,7 +23,9 @@ import androidx.compose.material.icons.filled.DataObject
 import androidx.compose.material.icons.filled.FormatListNumbered
 import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.material.icons.filled.HorizontalRule
+import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.TableChart
@@ -69,6 +71,8 @@ internal fun quickInsertDisplayItems(
     QuickInsertDisplayItem(QuickInsertCommand.CALLOUT, stringResource(R.string.quick_insert_callout), "> [!NOTE]"),
     QuickInsertDisplayItem(QuickInsertCommand.WIKILINK, stringResource(R.string.quick_insert_wikilink), "[[ ]]"),
     QuickInsertDisplayItem(QuickInsertCommand.IMAGE, stringResource(R.string.quick_insert_image), "![]()"),
+    QuickInsertDisplayItem(QuickInsertCommand.FILE, stringResource(R.string.attach_file), "[]()"),
+    QuickInsertDisplayItem(QuickInsertCommand.RECORD, stringResource(R.string.record_audio), "🎙"),
     QuickInsertDisplayItem(QuickInsertCommand.DATE, stringResource(R.string.quick_insert_date), dateExample),
     QuickInsertDisplayItem(QuickInsertCommand.PICK_DATE, stringResource(R.string.quick_insert_pick_date), "…")
 )
@@ -171,6 +175,8 @@ private fun iconFor(command: QuickInsertCommand): ImageVector = when (command) {
     QuickInsertCommand.CALLOUT -> Icons.Default.Info
     QuickInsertCommand.WIKILINK -> Icons.Default.Link
     QuickInsertCommand.IMAGE -> Icons.Default.Image
+    QuickInsertCommand.FILE -> Icons.Default.AttachFile
+    QuickInsertCommand.RECORD -> Icons.Default.Mic
     QuickInsertCommand.DATE -> Icons.Default.CalendarMonth
     QuickInsertCommand.PICK_DATE -> Icons.Default.EditCalendar
 }

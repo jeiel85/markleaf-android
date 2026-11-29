@@ -94,6 +94,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.input.pointer.util.addPointerInputChange
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
@@ -1350,10 +1352,7 @@ private fun inlineAnnotatedString(
                 // container/on-container pair keeps the text readable on it in
                 // both themes and under Material You.
                 PreviewInlineType.HIGHLIGHT -> withStyle(
-                    SpanStyle(
-                        background = MaterialTheme.colorScheme.tertiaryContainer,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer
-                    )
+                    highlightStyle(segment.highlightColor, MaterialTheme.colorScheme)
                 ) {
                     append(segment.text)
                 }
@@ -1427,9 +1426,17 @@ private fun inlineAnnotatedString(
                             ),
                             linkInteractionListener = {
                                 val localName = LocalMarkdownLink.fileName(href)
+                                val attachment = AttachmentManager.relativePathOf(href)
                                 if (href.startsWith("#")) {
                                     // In-note anchor: never a web address.
                                     onAnchorClick?.invoke(href.substring(1))
+                                } else if (attachment != null) {
+                                    // A file attached to the note (#620): the system
+                                    // asks which app opens it. Before, this went to
+                                    // the browser as `https://attachments/…`.
+                                    if (!AttachmentManager.open(context, attachment)) {
+                                        Toast.makeText(context, R.string.attachment_open_failed, Toast.LENGTH_LONG).show()
+                                    }
                                 } else if (localName != null && onLocalLinkClick != null) {
                                     onLocalLinkClick(localName)
                                 } else {
@@ -1961,6 +1968,25 @@ internal fun extractHeadings(lines: List<PreviewLine>): List<TocHeading> =
             )
         }
     }
+
+/**
+ * A highlight's band and text colour (#608). With no colour of its own it is
+ * the theme's container/on-container pair, which keeps the text readable in
+ * both themes and under Material You. A coloured one is laid over the page
+ * first, so a translucent colour (`#FFB8EBA6`, `==🔴 …==`) shows the way it
+ * does in Obsidian, and the text is black or white, whichever stands out more
+ * on what the band became: one of the two always clears 4.5:1.
+ */
+internal fun highlightStyle(color: Long?, colors: androidx.compose.material3.ColorScheme): SpanStyle {
+    if (color == null) {
+        return SpanStyle(background = colors.tertiaryContainer, color = colors.onTertiaryContainer)
+    }
+    val band = Color(color).compositeOver(colors.background)
+    // Black's contrast is (L + 0.05) / 0.05 and white's 1.05 / (L + 0.05);
+    // they are equal where (L + 0.05)² = 0.0525.
+    val light = (band.luminance() + 0.05f).let { it * it } > 0.0525f
+    return SpanStyle(background = band, color = if (light) Color.Black else Color.White)
+}
 
 /**
  * Launch the system browser (or whatever else handles the URI scheme) for an

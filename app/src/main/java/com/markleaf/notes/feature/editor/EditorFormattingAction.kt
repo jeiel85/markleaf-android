@@ -29,6 +29,10 @@ internal enum class EditorFormattingAction {
     CALLOUT,
     DIVIDER,
     IMAGE,
+    /** Attach any file (#620): the editor opens the document picker. */
+    ATTACH_FILE,
+    /** Record audio in the phone's recorder app and attach the clip (#619). */
+    RECORD_AUDIO,
     DATE,
     PICK_DATE
 }
@@ -36,6 +40,12 @@ internal enum class EditorFormattingAction {
 internal sealed interface EditorFormattingResult {
     data class Edited(val value: TextFieldValue) : EditorFormattingResult
     data object PickImage : EditorFormattingResult
+
+    /** Attach a file (#620): the editor opens the document picker for any type. */
+    data object PickFile : EditorFormattingResult
+
+    /** Record audio (#619): the editor hands off to the recorder app. */
+    data object RecordAudio : EditorFormattingResult
 
     /** Pick a date (#617): the editor opens the date picker and inserts what it returns. */
     data object PickDate : EditorFormattingResult
@@ -111,6 +121,8 @@ internal fun EditorFormattingAction.applyTo(
     }
     EditorFormattingAction.DIVIDER -> EditorFormattingResult.Edited(MarkdownEditActions.horizontalRule(value))
     EditorFormattingAction.IMAGE -> EditorFormattingResult.PickImage
+    EditorFormattingAction.ATTACH_FILE -> EditorFormattingResult.PickFile
+    EditorFormattingAction.RECORD_AUDIO -> EditorFormattingResult.RecordAudio
     EditorFormattingAction.DATE -> EditorFormattingResult.Edited(MarkdownEditActions.insertDate(value, dateText))
     EditorFormattingAction.PICK_DATE -> EditorFormattingResult.PickDate
 }

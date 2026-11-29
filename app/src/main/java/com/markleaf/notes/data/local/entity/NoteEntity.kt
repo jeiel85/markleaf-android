@@ -41,7 +41,9 @@ data class NoteEntity(
     /** When true this note is the remote side of a sync conflict, kept next to
      *  the local note for manual merge. Replaces the old detection-by-title-
      *  substring, which pinned the label to one hardcoded language. */
-    val isConflictCopy: Boolean = false
+    val isConflictCopy: Boolean = false,
+    /** `#RRGGBB`, or null for the theme's background (#618, D089). */
+    val backgroundColor: String? = null
 )
 
 fun NoteEntity.toDomain(): Note {
@@ -61,7 +63,8 @@ fun NoteEntity.toDomain(): Note {
         lastImportedAt = lastImportedAt?.let { Instant.ofEpochMilli(it) },
         remoteSeenAt = remoteSeenAt?.let { Instant.ofEpochMilli(it) },
         locked = locked,
-        isConflictCopy = isConflictCopy
+        isConflictCopy = isConflictCopy,
+        backgroundColor = backgroundColor
     )
 }
 
@@ -81,6 +84,7 @@ fun Note.toEntity(): NoteEntity {
         lastImportedAt = lastImportedAt?.toEpochMilli(),
         remoteSeenAt = remoteSeenAt?.toEpochMilli(),
         locked = locked,
-        isConflictCopy = isConflictCopy
+        isConflictCopy = isConflictCopy,
+        backgroundColor = backgroundColor
     )
 }

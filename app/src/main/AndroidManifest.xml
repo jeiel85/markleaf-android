@@ -3,6 +3,17 @@
 
     <uses-permission android:name="android.permission.VIBRATE" />
 
+    <!-- "Record audio" (#619) hands off to the phone's recorder app rather than
+         record itself: Markleaf has no microphone permission (spec 6.3). From
+         Android 11 an app sees only the apps it declares an interest in, so
+         without this the editor could not tell whether a recorder is there to
+         take the request, and would offer a row that does nothing. -->
+    <queries>
+        <intent>
+            <action android:name="android.provider.MediaStore.RECORD_SOUND" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="false"
         android:enableOnBackInvokedCallback="true"

@@ -38,7 +38,9 @@ import androidx.compose.material.icons.filled.FormatListNumbered
 import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.material.icons.filled.FormatStrikethrough
 import androidx.compose.material.icons.filled.HorizontalRule
+import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Image
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.MoreHoriz
@@ -127,7 +129,9 @@ internal data class EditorFormattingUiState(
     val showMoveLine: Boolean = false,
     val canMoveLineUp: Boolean = false,
     val canMoveLineDown: Boolean = false,
-    val showPreview: Boolean = false
+    val showPreview: Boolean = false,
+    // Whether a recorder app takes the hand-off (#619); without one the row is left out.
+    val canRecordAudio: Boolean = false
 )
 
 private data class FormattingItem(
@@ -200,7 +204,7 @@ internal fun EditorFormattingControls(
         Column(modifier = Modifier.fillMaxWidth()) {
             if (state.expanded) {
                 FormattingPanel(
-                    groups = formattingGroups(),
+                    groups = formattingGroups(state.canRecordAudio),
                     onAction = { action ->
                         onExpandedChange(false)
                         onAction(action)
@@ -740,7 +744,9 @@ private val formattingPanelSpec: List<FormattingGroupSpec> = listOf(
             FormattingItemSpec(EditorFormattingAction.TABLE, R.string.quick_insert_table, Icons.Default.TableChart),
             FormattingItemSpec(EditorFormattingAction.CALLOUT, R.string.quick_insert_callout, Icons.Default.Info),
             FormattingItemSpec(EditorFormattingAction.DIVIDER, R.string.horizontal_rule, Icons.Default.HorizontalRule),
-            FormattingItemSpec(EditorFormattingAction.IMAGE, R.string.insert_image, Icons.Default.Image)
+            FormattingItemSpec(EditorFormattingAction.IMAGE, R.string.insert_image, Icons.Default.Image),
+            FormattingItemSpec(EditorFormattingAction.ATTACH_FILE, R.string.attach_file, Icons.Default.AttachFile),
+            FormattingItemSpec(EditorFormattingAction.RECORD_AUDIO, R.string.record_audio, Icons.Default.Mic)
         )
     )
 )
@@ -750,10 +756,10 @@ internal val formattingPanelActions: List<EditorFormattingAction>
     get() = formattingPanelSpec.flatMap { group -> group.items.map { it.action } }
 
 @Composable
-private fun formattingGroups(): List<FormattingGroup> = formattingPanelSpec.map { group ->
+private fun formattingGroups(canRecordAudio: Boolean): List<FormattingGroup> = formattingPanelSpec.map { group ->
     FormattingGroup(
         label = stringResource(group.labelRes),
-        items = group.items.map { item ->
+        items = group.items.filter { canRecordAudio || it.action != EditorFormattingAction.RECORD_AUDIO }.map { item ->
             FormattingItem(item.action, stringResource(item.labelRes), item.icon)
         }
     )

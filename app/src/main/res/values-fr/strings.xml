@@ -99,7 +99,15 @@
     <string name="checkbox">Case à cocher</string>
     <string name="markdown_link">Lien Markdown</string>
     <string name="insert_image">Insérer une image</string>
-    <string name="attachment_failed">Impossible d\'attacher l\'image.</string>
+    <string name="attachment_failed">Impossible de joindre le fichier.</string>
+    <string name="attach_file">Joindre un fichier</string>
+    <string name="record_audio">Enregistrer un audio</string>
+    <string name="record_audio_unavailable">Aucune application d\'enregistrement disponible.</string>
+    <string name="attachment_open_failed">Impossible d\'ouvrir la pièce jointe. Elle est peut-être absente, ou aucune application n\'ouvre ce type de fichier.</string>
+    <string name="note_color">Couleur de fond</string>
+    <string name="note_color_sample">Votre note sur cette couleur</string>
+    <string name="note_color_apply">Appliquer</string>
+    <string name="note_color_remove">Retirer la couleur</string>
     <string name="heading">Titre</string>
     <string name="bullet_list">Liste à puces</string>
     <string name="ordered_list">Liste numérotée</string>

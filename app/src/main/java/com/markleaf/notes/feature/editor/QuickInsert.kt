@@ -22,6 +22,8 @@ internal enum class QuickInsertCommand(
     CALLOUT(listOf("callout", "note", "notice")),
     WIKILINK(listOf("wiki", "wikilink", "note", "link")),
     IMAGE(listOf("image", "photo", "picture", "attachment")),
+    FILE(listOf("file", "attach", "attachment", "document", "pdf", "video")),
+    RECORD(listOf("record", "audio", "voice", "recording")),
     DATE(listOf("date", "today")),
     PICK_DATE(listOf("pick", "calendar", "time", "datetime"))
 }
@@ -57,6 +59,8 @@ internal fun QuickInsertCommand.panelEquivalent(): EditorFormattingAction = when
     QuickInsertCommand.CALLOUT -> EditorFormattingAction.CALLOUT
     QuickInsertCommand.WIKILINK -> EditorFormattingAction.WIKILINK
     QuickInsertCommand.IMAGE -> EditorFormattingAction.IMAGE
+    QuickInsertCommand.FILE -> EditorFormattingAction.ATTACH_FILE
+    QuickInsertCommand.RECORD -> EditorFormattingAction.RECORD_AUDIO
     QuickInsertCommand.DATE -> EditorFormattingAction.DATE
     QuickInsertCommand.PICK_DATE -> EditorFormattingAction.PICK_DATE
 }
@@ -174,6 +178,9 @@ private fun insertionFor(
         caretOffset = MarkdownEditActions.WIKILINK_CARET_OFFSET
     )
     QuickInsertCommand.IMAGE -> QuickInsertion("")
+    // Like IMAGE: the `/` query goes, and the editor opens the picker or the recorder.
+    QuickInsertCommand.FILE -> QuickInsertion("")
+    QuickInsertCommand.RECORD -> QuickInsertion("")
     QuickInsertCommand.DATE -> QuickInsertion(dateText)
     // Like IMAGE: the `/` query goes, and the editor opens the picker.
     QuickInsertCommand.PICK_DATE -> QuickInsertion("")

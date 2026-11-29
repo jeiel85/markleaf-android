@@ -182,6 +182,7 @@ internal object MirrorImport {
                             updatedAt = parsed.updatedAt ?: now,
                             pinned = parsed.pinned ?: false,
                             archived = parsed.archived ?: false,
+                            backgroundColor = parsed.color,
                             lastImportedAt = parsed.updatedAt ?: now,
                             remoteSeenAt = parsed.updatedAt ?: now
                         )
@@ -237,6 +238,12 @@ internal object MirrorImport {
                             updatedAt = fileTs,
                             pinned = parsed.pinned ?: note.pinned,
                             archived = parsed.archived ?: note.archived,
+                            // Unlike `pinned`, the colour is written only when
+                            // set, so a missing key in a header of ours means
+                            // "no colour": that is how removing it on one
+                            // device reaches the next. A file without our
+                            // header says nothing about it (#618, D089).
+                            backgroundColor = if (parsed.markleafId != null) parsed.color else note.backgroundColor,
                             lastImportedAt = fileTs,
                             remoteSeenAt = fileTs
                         )
@@ -397,6 +404,7 @@ internal object MirrorImport {
                             updatedAt = now,
                             pinned = entry?.pinned ?: parsed.pinned ?: false,
                             archived = entry?.archived ?: parsed.archived ?: false,
+                            backgroundColor = entry?.color ?: parsed.color,
                             lastImportedAt = now,
                             remoteSeenAt = now
                         )
@@ -411,7 +419,8 @@ internal object MirrorImport {
                             contentHash = hash,
                             createdAtMillis = createdAt.toEpochMilli(),
                             pinned = newNote.pinned,
-                            archived = newNote.archived
+                            archived = newNote.archived,
+                            color = newNote.backgroundColor
                         )
                     }
                     NoteFolderMirror.Reconcile.Conflict -> {
@@ -440,7 +449,8 @@ internal object MirrorImport {
                             contentHash = hash,
                             createdAtMillis = note.createdAt.toEpochMilli(),
                             pinned = note.pinned,
-                            archived = note.archived
+                            archived = note.archived,
+                            color = note.backgroundColor
                         )
                         conflicts++
                     }
@@ -464,7 +474,8 @@ internal object MirrorImport {
                             contentHash = hash,
                             createdAtMillis = note.createdAt.toEpochMilli(),
                             pinned = note.pinned,
-                            archived = note.archived
+                            archived = note.archived,
+                            color = note.backgroundColor
                         )
                     }
                 }

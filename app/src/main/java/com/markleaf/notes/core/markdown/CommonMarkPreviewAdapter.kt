@@ -419,7 +419,7 @@ internal object CommonMarkPreviewAdapter {
                 flush()
                 pieces += picture
             } else {
-                appendInlineNode(child, run, PreviewInlineType.TEXT)
+                appendInlineNode(child, run, PreviewInlineType.TEXT, null)
             }
             child = child.next
         }
@@ -1054,11 +1054,12 @@ internal object CommonMarkPreviewAdapter {
     private fun appendInlineSegments(
         node: Node,
         out: MutableList<PreviewInlineSegment>,
-        default: PreviewInlineType
+        default: PreviewInlineType,
+        highlightColor: Long? = null
     ) {
         var child: Node? = node.firstChild
         while (child != null) {
-            appendInlineNode(child, out, default)
+            appendInlineNode(child, out, default, highlightColor)
             child = child.next
         }
     }
@@ -1066,10 +1067,17 @@ internal object CommonMarkPreviewAdapter {
     private fun appendInlineNode(
         child: Node,
         out: MutableList<PreviewInlineSegment>,
-        default: PreviewInlineType
+        default: PreviewInlineType,
+        highlightColor: Long?
     ) {
+        // A run of the surrounding style; inside a highlight it keeps its colour.
+        fun run(text: String) = PreviewInlineSegment(
+            text,
+            default,
+            highlightColor = highlightColor.takeIf { default == PreviewInlineType.HIGHLIGHT }
+        )
         when (child) {
-            is Text -> out += PreviewInlineSegment(child.literal, default)
+            is Text -> out += run(child.literal)
             // Found by WikilinkExtension before autolinks run; see Wikilinks.kt.
             is WikilinkNode -> out += PreviewInlineSegment(
                 child.label,
@@ -1082,13 +1090,13 @@ internal object CommonMarkPreviewAdapter {
             // together ("l1<br>l2" read as "l1l2"). Any other tag is left
             // out and the text around it stays, as before.
             is HtmlInline -> if (HTML_BR_TAG_REGEX.matches(child.literal.trim())) {
-                out += PreviewInlineSegment("\n", default)
+                out += run("\n")
             }
             // The segment model holds one style per run, so emphasis inside a
             // highlight (`==**a**==`) shows as emphasis, the rest highlighted.
-            is HighlightNode -> appendInlineSegments(child, out, PreviewInlineType.HIGHLIGHT)
-            is StrongEmphasis -> appendInlineSegments(child, out, mergeBold(default))
-            is Emphasis -> appendInlineSegments(child, out, mergeItalic(default))
+            is HighlightNode -> appendInlineSegments(child, out, PreviewInlineType.HIGHLIGHT, child.color)
+            is StrongEmphasis -> appendInlineSegments(child, out, mergeBold(default), highlightColor)
+            is Emphasis -> appendInlineSegments(child, out, mergeItalic(default), highlightColor)
             is Strikethrough -> appendInlineSegments(child, out, PreviewInlineType.STRIKETHROUGH)
             is Code -> out += PreviewInlineSegment(child.literal, PreviewInlineType.INLINE_CODE)
             is FootnoteReference -> out += PreviewInlineSegment(child.label, PreviewInlineType.FOOTNOTE_REF)
@@ -1123,10 +1131,10 @@ internal object CommonMarkPreviewAdapter {
             // line since they were added (`CalloutBox` splits on "\n"), so
             // this brings the rest of the preview to what that half of it
             // already did.
-            is SoftLineBreak -> out += PreviewInlineSegment("\n", default)
-            is HardLineBreak -> out += PreviewInlineSegment("\n", default)
+            is SoftLineBreak -> out += run("\n")
+            is HardLineBreak -> out += run("\n")
             is TaskListItemMarker -> { /* checkbox marker styled at line level */ }
-            else -> appendInlineSegments(child, out, default)
+            else -> appendInlineSegments(child, out, default, highlightColor)
         }
     }
 
@@ -1146,13 +1154,12 @@ internal object CommonMarkPreviewAdapter {
         val result = mutableListOf<PreviewInlineSegment>()
         for (segment in this) {
             val last = result.lastOrNull()
-            // Same type AND same href (links to different URLs must not merge).
-            if (last != null && last.type == segment.type && last.href == segment.href) {
-                result[result.lastIndex] = PreviewInlineSegment(
-                    text = last.text + segment.text,
-                    type = last.type,
-                    href = last.href
-                )
+            // Same type, href and colour (links to different URLs, and
+            // highlights in different colours, must not merge).
+            if (last != null && last.type == segment.type && last.href == segment.href &&
+                last.highlightColor == segment.highlightColor
+            ) {
+                result[result.lastIndex] = last.copy(text = last.text + segment.text)
             } else {
                 result += segment
             }

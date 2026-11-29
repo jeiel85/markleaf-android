@@ -97,7 +97,15 @@
     <string name="checkbox">Začiarkavacie políčko</string>
     <string name="markdown_link">Odkaz v Markdown</string>
     <string name="insert_image">Vložiť obrázok</string>
-    <string name="attachment_failed">Nepodarilo sa pridať obrázok.</string>
+    <string name="attachment_failed">Súbor sa nepodarilo priložiť.</string>
+    <string name="attach_file">Priložiť súbor</string>
+    <string name="record_audio">Nahrať zvuk</string>
+    <string name="record_audio_unavailable">Nie je k dispozícii žiadna aplikácia na nahrávanie.</string>
+    <string name="attachment_open_failed">Prílohu sa nepodarilo otvoriť. Možno chýba alebo tento typ súboru neotvorí žiadna aplikácia.</string>
+    <string name="note_color">Farba pozadia</string>
+    <string name="note_color_sample">Vaša poznámka na tejto farbe</string>
+    <string name="note_color_apply">Použiť</string>
+    <string name="note_color_remove">Odstrániť farbu</string>
     <string name="heading">Nadpis</string>
     <string name="bullet_list">Zoznam s odrážkami</string>
     <string name="ordered_list">Číslovaný zoznam</string>

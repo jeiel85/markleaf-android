@@ -1999,3 +1999,39 @@ Implications:
   not today.
 - A name that collides with another file in the folder still gets ` (2)` from `uniqueName`, and
   that suffixed name then becomes the title on import.
+
+### D089 - A Note's Background Colour Is A Row Column And A `markleaf_color` Frontmatter Key
+
+Date: 2026-11-29. Request: #618.
+
+Decision:
+- A note may have its own background colour, stored as text `#RRGGBB` (opaque, capitals) in a new
+  nullable `notes.backgroundColor` column (Room v18 → v19, no backfill). Null is the theme's
+  background, which is what every existing note keeps.
+- In the synced folder it travels with the note: frontmatter key `markleaf_color: "#RRGGBB"`, and in
+  sidecar mode a `color` field on the note's index entry. Both are written only when the note has a
+  colour, so the files and index of notes without one are byte-for-byte what they were.
+- Reading: a header of ours (one with `markleaf_id`) without the key means "no colour", so removing
+  the colour on one device reaches the next. A file without our header says nothing and leaves the
+  local colour as it is. A value that is not a colour is dropped, not kept as an unknown entry.
+- Changing the colour is an edit: it moves `updatedAt`, and the editor's existing mirror retry (row
+  newer than its last write) writes the file, so the other device takes it as the newer version.
+- The colour is applied around the whole editor screen: page, bars, menus, sheets and dialogs get
+  the colour or a step away from it, text is black or white by contrast, accents keep the theme.
+
+Why:
+- `markleaf_`-prefixed rather than `color`: a bare `color` is a key people and other tools already
+  use. Claiming it would read their value as a background and delete it when the colour is removed.
+- Text rather than an ARGB integer: it is what a person reading the frontmatter or the index
+  recognises, and what the picker's colour-code field shows.
+- Opaque only: a translucent colour would look different over the light and the dark theme, which
+  is not the colour picked.
+- Written only when set: a format change no one opted into should not touch every file in a folder.
+
+Implications:
+- In sidecar mode, as with pinned and archived, the colour is read when a note first arrives on a
+  device; later changes travel with the next body change only, because sidecar reconcile is by
+  content hash. Frontmatter mode carries every change.
+- A device on an older version does not show the colour, but keeps the key: to it `markleaf_color`
+  is someone else's entry, which it writes back out unchanged (#226). The colour survives its edits.
+- The notes list does not show the colour yet; only the opened note does.

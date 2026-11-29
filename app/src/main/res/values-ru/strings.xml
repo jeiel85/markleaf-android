@@ -107,7 +107,15 @@
     <string name="checkbox">Флажок</string>
     <string name="markdown_link">Ссылка Markdown</string>
     <string name="insert_image">Вставить изображение</string>
-    <string name="attachment_failed">Не удалось прикрепить изображение.</string>
+    <string name="attachment_failed">Не удалось прикрепить файл.</string>
+    <string name="attach_file">Прикрепить файл</string>
+    <string name="record_audio">Записать звук</string>
+    <string name="record_audio_unavailable">Нет приложения для записи звука.</string>
+    <string name="attachment_open_failed">Не удалось открыть вложение. Возможно, его нет или ни одно приложение не открывает такой тип файла.</string>
+    <string name="note_color">Цвет фона</string>
+    <string name="note_color_sample">Заметка на этом цвете</string>
+    <string name="note_color_apply">Применить</string>
+    <string name="note_color_remove">Убрать цвет</string>
     <string name="heading">Заголовок</string>
     <string name="bullet_list">Маркированный список</string>
     <string name="ordered_list">Нумерованный список</string>

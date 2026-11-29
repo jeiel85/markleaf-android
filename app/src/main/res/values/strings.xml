@@ -107,7 +107,15 @@
     <string name="checkbox">Checkbox</string>
     <string name="markdown_link">Markdown link</string>
     <string name="insert_image">Insert image</string>
-    <string name="attachment_failed">Could not attach image.</string>
+    <string name="attachment_failed">Could not attach the file.</string>
+    <string name="attach_file">Attach file</string>
+    <string name="record_audio">Record audio</string>
+    <string name="record_audio_unavailable">No recorder app is available.</string>
+    <string name="attachment_open_failed">Could not open the attachment. It may be missing, or no app opens this type of file.</string>
+    <string name="note_color">Background colour</string>
+    <string name="note_color_sample">Your note on this colour</string>
+    <string name="note_color_apply">Apply</string>
+    <string name="note_color_remove">Remove colour</string>
     <string name="heading">Heading</string>
     <string name="bullet_list">Bullet list</string>
     <string name="ordered_list">Numbered list</string>

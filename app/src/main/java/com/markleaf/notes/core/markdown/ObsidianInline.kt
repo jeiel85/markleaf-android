@@ -189,20 +189,38 @@ private object ColoredHighlights : PostProcessor {
                 visitChildren(customNode)
             }
         })
-        for (opener in openers) {
-            // An opener already folded into an earlier pair's highlight is
-            // still linked, inside it; one whose pair was taken is not.
-            if (opener.parent == null) continue
-            val closer = generateSequence(opener.next) { it.next }
-                .firstOrNull { it is HtmlInline && markClose.matches(it.literal.trim()) }
-                ?: continue
-            val style = styleAttribute.find(opener.literal)?.let { it.groupValues[1].ifEmpty { it.groupValues[2] } }
-            val highlight = HighlightNode(style?.let(HighlightColors::fromStyle))
-            for (inner in Nodes.between(opener, closer)) highlight.appendChild(inner)
-            opener.insertAfter(highlight)
-            opener.unlink()
-            closer.unlink()
-            highlights += highlight
+        // One walk over each paragraph (or other parent) that holds an opener:
+        // an opener takes the next closer after it, and an opener met while
+        // one is waiting for its closer is just inside that pair. Scanning
+        // ahead from every opener instead was quadratic for a paragraph of
+        // many unclosed `<mark>`s (Codex on #628).
+        val parents = LinkedHashSet<Node>()
+        for (opener in openers) opener.parent?.let(parents::add)
+        for (parent in parents) {
+            val pairs = mutableListOf<Pair<HtmlInline, Node>>()
+            var waiting: HtmlInline? = null
+            var child = parent.firstChild
+            while (child != null) {
+                if (child is HtmlInline) {
+                    val literal = child.literal.trim()
+                    if (waiting == null && markOpen.matches(literal)) {
+                        waiting = child
+                    } else if (waiting != null && markClose.matches(literal)) {
+                        pairs += waiting to child
+                        waiting = null
+                    }
+                }
+                child = child.next
+            }
+            for ((opener, closer) in pairs) {
+                val style = styleAttribute.find(opener.literal)?.let { it.groupValues[1].ifEmpty { it.groupValues[2] } }
+                val highlight = HighlightNode(style?.let(HighlightColors::fromStyle))
+                for (inner in Nodes.between(opener, closer)) highlight.appendChild(inner)
+                opener.insertAfter(highlight)
+                opener.unlink()
+                closer.unlink()
+                highlights += highlight
+            }
         }
         for (highlight in highlights) {
             if (highlight.color != null) continue

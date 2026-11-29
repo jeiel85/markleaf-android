@@ -127,6 +127,24 @@ class ColoredHighlightTest {
         assertTrue(html, !html.contains("onclick"))
     }
 
+    /** Codex on #628: every unclosed opener used to scan the rest of the paragraph. */
+    @Test
+    fun manyUnclosedMarkTagsParseQuickly() {
+        val text = "word <mark> ".repeat(20_000)
+        val started = System.nanoTime()
+        SimpleMarkdownPreview.parse(text)
+        val millis = (System.nanoTime() - started) / 1_000_000
+
+        assertTrue("took $millis ms", millis < 3_000)
+    }
+
+    @Test
+    fun aMarkTagInsideAPairStaysInsideItAndTheRestStillPairs() {
+        val segments = highlights("<mark>a <mark>b</mark> c <mark>d</mark>")
+
+        assertEquals(listOf("a b", "d"), segments.map { it.text })
+    }
+
     /** Codex on #628: a dark band kept `<mark>`'s black text in the PDF. */
     @Test
     fun thePdfTextOnADarkBandIsWhite() {

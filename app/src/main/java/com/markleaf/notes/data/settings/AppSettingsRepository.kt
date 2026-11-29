@@ -86,6 +86,7 @@ class AppSettingsRepository internal constructor(
             notesSectionHeadings = preferences[NOTES_SECTION_HEADINGS] ?: true,
             showFormattingButton = preferences[SHOW_FORMATTING_BUTTON] ?: true,
             showMoveLineButtons = preferences[SHOW_MOVE_LINE_BUTTONS] ?: false,
+            showPreviewButtonInRow = preferences[SHOW_PREVIEW_BUTTON_IN_ROW] ?: false,
             snippetButtons = SnippetButtonsCodec.decode(preferences[SNIPPET_BUTTONS]),
             snippetButtonsUnreadable = SnippetButtonsCodec.isUnreadable(preferences[SNIPPET_BUTTONS]),
             reopenLastNote = preferences[REOPEN_LAST_NOTE] ?: false,
@@ -107,6 +108,10 @@ class AppSettingsRepository internal constructor(
                 ?.let { value -> enumValueOrDefault(value, TrashRetention.NEVER) }
                 ?: TrashRetention.NEVER,
             indentParagraphs = preferences[INDENT_PARAGRAPHS] ?: false,
+            strikeCheckedItems = preferences[STRIKE_CHECKED_ITEMS] ?: false,
+            moveCheckedItemsToBottom = preferences[MOVE_CHECKED_ITEMS_TO_BOTTOM] ?: false,
+            dateInsertStyle = DateInsertStyle.fromStored(preferences[DATE_INSERT_STYLE]),
+            dateInsertPattern = preferences[DATE_INSERT_PATTERN] ?: "",
             retitlePending = preferences[RETITLE_PENDING] ?: false,
             searchTitlesOnly = preferences[SEARCH_TITLES_ONLY] ?: false,
             lastOpenedNoteId = preferences[LAST_OPENED_NOTE_ID],
@@ -348,6 +353,12 @@ class AppSettingsRepository internal constructor(
         }
     }
 
+    suspend fun setShowPreviewButtonInRow(show: Boolean) {
+        persist { preferences ->
+            preferences[SHOW_PREVIEW_BUTTON_IN_ROW] = show
+        }
+    }
+
     /** Replaces the whole list; an empty one removes the key, back to the default (#436). */
     suspend fun setSnippetButtons(buttons: List<SnippetButton>) {
         persist { preferences ->
@@ -431,6 +442,30 @@ class AppSettingsRepository internal constructor(
     suspend fun setIndentParagraphs(enabled: Boolean) {
         persist { preferences ->
             preferences[INDENT_PARAGRAPHS] = enabled
+        }
+    }
+
+    suspend fun setStrikeCheckedItems(enabled: Boolean) {
+        persist { preferences ->
+            preferences[STRIKE_CHECKED_ITEMS] = enabled
+        }
+    }
+
+    suspend fun setMoveCheckedItemsToBottom(enabled: Boolean) {
+        persist { preferences ->
+            preferences[MOVE_CHECKED_ITEMS_TO_BOTTOM] = enabled
+        }
+    }
+
+    suspend fun setDateInsertStyle(style: DateInsertStyle) {
+        persist { preferences ->
+            preferences[DATE_INSERT_STYLE] = style.name
+        }
+    }
+
+    suspend fun setDateInsertPattern(pattern: String) {
+        persist { preferences ->
+            preferences[DATE_INSERT_PATTERN] = pattern
         }
     }
 
@@ -585,6 +620,7 @@ class AppSettingsRepository internal constructor(
         val NOTES_SECTION_HEADINGS = booleanPreferencesKey("notes_section_headings")
         val SHOW_FORMATTING_BUTTON = booleanPreferencesKey("show_formatting_button")
         val SHOW_MOVE_LINE_BUTTONS = booleanPreferencesKey("show_move_line_buttons")
+        val SHOW_PREVIEW_BUTTON_IN_ROW = booleanPreferencesKey("show_preview_button_in_row")
         val SNIPPET_BUTTONS = stringPreferencesKey("snippet_buttons")
         val REOPEN_LAST_NOTE = booleanPreferencesKey("reopen_last_note")
         val RECENT_NOTES_IN_SHORTCUTS = booleanPreferencesKey("recent_notes_in_shortcuts")
@@ -595,6 +631,10 @@ class AppSettingsRepository internal constructor(
         val NEW_NOTES_START_WITH_HEADING = booleanPreferencesKey("new_notes_start_with_heading")
         val TRASH_RETENTION = stringPreferencesKey("trash_retention")
         val INDENT_PARAGRAPHS = booleanPreferencesKey("indent_paragraphs")
+        val STRIKE_CHECKED_ITEMS = booleanPreferencesKey("strike_checked_items")
+        val MOVE_CHECKED_ITEMS_TO_BOTTOM = booleanPreferencesKey("move_checked_items_to_bottom")
+        val DATE_INSERT_STYLE = stringPreferencesKey("date_insert_style")
+        val DATE_INSERT_PATTERN = stringPreferencesKey("date_insert_pattern")
         val RETITLE_PENDING = booleanPreferencesKey("retitle_pending")
         val SEARCH_TITLES_ONLY = booleanPreferencesKey("search_titles_only")
         val LAST_OPENED_NOTE_ID = stringPreferencesKey("last_opened_note_id")

@@ -3,6 +3,7 @@ package com.markleaf.notes.feature.settings
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.hasClickAction
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.markleaf.notes.ui.theme.MarkleafTheme
+import java.time.LocalDateTime
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -90,14 +92,18 @@ class SettingsScreenSnapshotTest {
         twoPane: Boolean = false
     ) {
         composeRule.setContent {
-            MarkleafTheme(dynamicColor = false) {
-                Surface(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .testTag("settingsScreenSurface"),
-                    color = MaterialTheme.colorScheme.background
-                ) {
-                    SettingsScreen(onBack = {}, twoPane = twoPane)
+            // The Date format examples are written for "now"; pinned so the
+            // golden is the same on every day it runs (#617).
+            CompositionLocalProvider(LocalDateExampleClock provides { LocalDateTime.of(2026, 11, 28, 13, 12) }) {
+                MarkleafTheme(dynamicColor = false) {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .testTag("settingsScreenSurface"),
+                        color = MaterialTheme.colorScheme.background
+                    ) {
+                        SettingsScreen(onBack = {}, twoPane = twoPane)
+                    }
                 }
             }
         }

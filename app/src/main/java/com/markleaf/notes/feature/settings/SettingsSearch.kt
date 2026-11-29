@@ -51,8 +51,16 @@ internal enum class SettingsItem(
     ),
     MARKDOWN_SYNTAX(SettingsCategory.EDITOR, R.string.show_markdown_syntax, R.string.show_markdown_syntax_description),
     INDENT_PARAGRAPHS(SettingsCategory.EDITOR, R.string.indent_paragraphs, R.string.indent_paragraphs_description),
+    STRIKE_CHECKED_ITEMS(SettingsCategory.EDITOR, R.string.strike_checked_items, R.string.strike_checked_items_description),
+    MOVE_CHECKED_TO_BOTTOM(
+        SettingsCategory.EDITOR, R.string.move_checked_items_to_bottom, R.string.move_checked_items_to_bottom_description
+    ),
+    DATE_FORMAT(SettingsCategory.EDITOR, R.string.date_format_label, R.string.date_format_description),
     FORMATTING_BUTTON(SettingsCategory.EDITOR, R.string.show_formatting_button, R.string.show_formatting_button_description),
     MOVE_LINE_BUTTONS(SettingsCategory.EDITOR, R.string.show_move_line_buttons, R.string.show_move_line_buttons_description),
+    PREVIEW_BUTTON_IN_ROW(
+        SettingsCategory.EDITOR, R.string.show_preview_button_in_row, R.string.show_preview_button_in_row_description
+    ),
     SNIPPET_BUTTONS(SettingsCategory.EDITOR, R.string.snippet_buttons_label, R.string.snippet_buttons_description),
     NOTE_PREVIEWS(SettingsCategory.NOTES, R.string.show_note_previews, R.string.show_note_previews_description),
     SECTION_HEADINGS(SettingsCategory.NOTES, R.string.show_section_headings, R.string.show_section_headings_description),

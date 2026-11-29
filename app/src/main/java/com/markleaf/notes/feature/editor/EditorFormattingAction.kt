@@ -29,12 +29,16 @@ internal enum class EditorFormattingAction {
     CALLOUT,
     DIVIDER,
     IMAGE,
-    DATE
+    DATE,
+    PICK_DATE
 }
 
 internal sealed interface EditorFormattingResult {
     data class Edited(val value: TextFieldValue) : EditorFormattingResult
     data object PickImage : EditorFormattingResult
+
+    /** Pick a date (#617): the editor opens the date picker and inserts what it returns. */
+    data object PickDate : EditorFormattingResult
 
     /**
      * The action declined on purpose and the text is unchanged; [message]
@@ -80,7 +84,10 @@ internal fun KeyEvent.toFormattingAction(): EditorFormattingAction? =
 internal fun EditorFormattingAction.applyTo(
     value: TextFieldValue,
     today: LocalDate = LocalDate.now(),
-    tableHeaders: MarkdownEditActions.TableHeaders = MarkdownEditActions.TableHeaders.ENGLISH
+    tableHeaders: MarkdownEditActions.TableHeaders = MarkdownEditActions.TableHeaders.ENGLISH,
+    // The date as the user's Date format writes it (#617); the editor passes it,
+    // and a test that only cares about the ISO default can leave it.
+    dateText: String = today.toString()
 ): EditorFormattingResult = when (this) {
     EditorFormattingAction.BOLD -> EditorFormattingResult.Edited(MarkdownEditActions.bold(value))
     EditorFormattingAction.ITALIC -> EditorFormattingResult.Edited(MarkdownEditActions.italic(value))
@@ -104,5 +111,6 @@ internal fun EditorFormattingAction.applyTo(
     }
     EditorFormattingAction.DIVIDER -> EditorFormattingResult.Edited(MarkdownEditActions.horizontalRule(value))
     EditorFormattingAction.IMAGE -> EditorFormattingResult.PickImage
-    EditorFormattingAction.DATE -> EditorFormattingResult.Edited(MarkdownEditActions.date(value, today))
+    EditorFormattingAction.DATE -> EditorFormattingResult.Edited(MarkdownEditActions.insertDate(value, dateText))
+    EditorFormattingAction.PICK_DATE -> EditorFormattingResult.PickDate
 }

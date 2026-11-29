@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.DataObject
+import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.FormatBold
 import androidx.compose.material.icons.filled.FormatItalic
 import androidx.compose.material.icons.filled.FormatListNumbered
@@ -43,6 +44,7 @@ import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.material.icons.filled.Title
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -107,6 +109,11 @@ import com.markleaf.notes.data.settings.SnippetButton
  * settings (#588). Unlike the snippets they stay when text is selected, since
  * moving several lines at once is done by selecting them, and they sit in the
  * same place on both rows so a run of taps doesn't chase them.
+ *
+ * [showPreview] puts a Preview button right after `Aa`, opted into in the
+ * settings for people who switch to the preview while typing and find the top
+ * bar a long reach (#614). It rides on the entry row only: with text selected
+ * the row is for acting on the selection.
  */
 internal data class EditorFormattingUiState(
     val selectionActive: Boolean = false,
@@ -119,7 +126,8 @@ internal data class EditorFormattingUiState(
     val showUndo: Boolean = true,
     val showMoveLine: Boolean = false,
     val canMoveLineUp: Boolean = false,
-    val canMoveLineDown: Boolean = false
+    val canMoveLineDown: Boolean = false,
+    val showPreview: Boolean = false
 )
 
 private data class FormattingItem(
@@ -162,7 +170,8 @@ internal fun EditorFormattingControls(
     onUndo: () -> Unit = {},
     onRedo: () -> Unit = {},
     onSnippet: (SnippetButton) -> Unit = {},
-    onMoveLine: (up: Boolean) -> Unit = {}
+    onMoveLine: (up: Boolean) -> Unit = {},
+    onPreview: () -> Unit = {}
 ) {
     val triggerFocusRequester = remember { FocusRequester() }
     val firstActionFocusRequester = remember { FocusRequester() }
@@ -248,6 +257,10 @@ internal fun EditorFormattingControls(
                         if (state.expanded) onExpandedChange(false)
                         onSnippet(snippet)
                     },
+                    onPreview = {
+                        if (state.expanded) onExpandedChange(false)
+                        onPreview()
+                    },
                     undoActions = {
                         UndoActions(state = state, onUndo = onUndo, onRedo = onRedo)
                         MoveLineActions(state = state, onMoveLine = onMoveLine)
@@ -266,6 +279,7 @@ private fun FormattingEntryRow(
     onKeyboardOpen: () -> Unit,
     onExpandedChange: (Boolean) -> Unit,
     onSnippet: (SnippetButton) -> Unit,
+    onPreview: () -> Unit,
     undoActions: @Composable () -> Unit
 ) {
     val label = stringResource(R.string.formatting)
@@ -309,6 +323,14 @@ private fun FormattingEntryRow(
                     }
                 }
             }
+        }
+        if (state.showPreview) {
+            UndoActionButton(
+                icon = Icons.Filled.Visibility,
+                labelRes = R.string.preview,
+                enabled = state.enabled,
+                onClick = onPreview
+            )
         }
         if (state.snippets.isNotEmpty()) {
             // The snippets scroll among themselves so undo, redo and `Aa` stay
@@ -689,7 +711,8 @@ private val formattingPanelSpec: List<FormattingGroupSpec> = listOf(
             // callouts: one construct must not have two names depending on
             // which door you came through.
             FormattingItemSpec(EditorFormattingAction.WIKILINK, R.string.quick_insert_wikilink, Icons.Default.AddLink),
-            FormattingItemSpec(EditorFormattingAction.DATE, R.string.quick_insert_date, Icons.Default.CalendarToday)
+            FormattingItemSpec(EditorFormattingAction.DATE, R.string.quick_insert_date, Icons.Default.CalendarToday),
+            FormattingItemSpec(EditorFormattingAction.PICK_DATE, R.string.quick_insert_pick_date, Icons.Default.EditCalendar)
         )
     ),
     FormattingGroupSpec(

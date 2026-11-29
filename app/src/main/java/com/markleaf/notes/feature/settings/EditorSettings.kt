@@ -250,6 +250,45 @@ internal fun EditorSettings(
     )
     Spacer(Modifier.height(12.dp))
     SettingsSwitchRow(
+        title = stringResource(R.string.strike_checked_items),
+        titleModifier = anchors.item(SettingsItem.STRIKE_CHECKED_ITEMS),
+        description = stringResource(R.string.strike_checked_items_description),
+        checked = appSettings.strikeCheckedItems,
+        onCheckedChange = { checked ->
+            HapticFeedback.light(context)
+            scope.launch {
+                settingsRepository.setStrikeCheckedItems(checked)
+            }
+        }
+    )
+    Spacer(Modifier.height(12.dp))
+    SettingsSwitchRow(
+        title = stringResource(R.string.move_checked_items_to_bottom),
+        titleModifier = anchors.item(SettingsItem.MOVE_CHECKED_TO_BOTTOM),
+        description = stringResource(R.string.move_checked_items_to_bottom_description),
+        checked = appSettings.moveCheckedItemsToBottom,
+        onCheckedChange = { checked ->
+            HapticFeedback.light(context)
+            scope.launch {
+                settingsRepository.setMoveCheckedItemsToBottom(checked)
+            }
+        }
+    )
+    Spacer(Modifier.height(12.dp))
+    DateFormatSetting(
+        style = appSettings.dateInsertStyle,
+        pattern = appSettings.dateInsertPattern,
+        titleModifier = anchors.item(SettingsItem.DATE_FORMAT),
+        onStyleChange = { style ->
+            HapticFeedback.light(context)
+            scope.launch { settingsRepository.setDateInsertStyle(style) }
+        },
+        onPatternChange = { pattern ->
+            scope.launch { settingsRepository.setDateInsertPattern(pattern) }
+        }
+    )
+    Spacer(Modifier.height(12.dp))
+    SettingsSwitchRow(
         title = stringResource(R.string.show_formatting_button),
         titleModifier = anchors.item(SettingsItem.FORMATTING_BUTTON),
         description = stringResource(R.string.show_formatting_button_description),
@@ -271,6 +310,19 @@ internal fun EditorSettings(
             HapticFeedback.light(context)
             scope.launch {
                 settingsRepository.setShowMoveLineButtons(checked)
+            }
+        }
+    )
+    Spacer(Modifier.height(12.dp))
+    SettingsSwitchRow(
+        title = stringResource(R.string.show_preview_button_in_row),
+        titleModifier = anchors.item(SettingsItem.PREVIEW_BUTTON_IN_ROW),
+        description = stringResource(R.string.show_preview_button_in_row_description),
+        checked = appSettings.showPreviewButtonInRow,
+        onCheckedChange = { checked ->
+            HapticFeedback.light(context)
+            scope.launch {
+                settingsRepository.setShowPreviewButtonInRow(checked)
             }
         }
     )

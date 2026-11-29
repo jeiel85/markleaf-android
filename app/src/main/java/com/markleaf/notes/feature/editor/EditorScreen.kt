@@ -1,5 +1,6 @@
 package com.markleaf.notes.feature.editor
 
+import android.text.format.DateFormat
 import android.util.Log
 import android.widget.Toast
 import com.markleaf.notes.BuildConfig
@@ -42,6 +43,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -71,6 +73,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -85,11 +88,13 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.markleaf.notes.R
+import com.markleaf.notes.core.markdown.CheckedItemOrder
 import com.markleaf.notes.core.markdown.MarkdownEditActions
 import com.markleaf.notes.core.markdown.MarkdownSyntaxVisualTransformation
 import com.markleaf.notes.core.markdown.PreviewLineType
 import com.markleaf.notes.core.markdown.SimpleMarkdownPreview
 import com.markleaf.notes.core.markdown.markdownSyntaxColors
+import com.markleaf.notes.core.markdown.preview.LocalPreviewStrikeCheckedTasks
 import com.markleaf.notes.core.markdown.preview.MarkdownPreviewList
 import com.markleaf.notes.core.markdown.preview.TocHeading
 import com.markleaf.notes.core.markdown.preview.expandSectionsFor
@@ -140,6 +145,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Instant
+import java.time.LocalDateTime
 
 internal fun editorSaveTime(
     persistedContent: String,
@@ -795,7 +801,19 @@ fun EditorScreen(
     val quickInsertQuery by remember {
         derivedStateOf { detectQuickInsertQuery(editorState) }
     }
-    val allQuickInsertItems = quickInsertDisplayItems()
+    // The date as the user's Date format writes it (#617), read at the moment of
+    // inserting so a note kept open past midnight gets the new day.
+    val appLocale = LocalConfiguration.current.locales[0]
+    val formatDate: (LocalDateTime) -> String = { dateTime ->
+        formatInsertedDate(
+            dateTime = dateTime,
+            style = appSettings.dateInsertStyle,
+            customPattern = appSettings.dateInsertPattern,
+            locale = appLocale,
+            is24Hour = DateFormat.is24HourFormat(context)
+        )
+    }
+    val allQuickInsertItems = quickInsertDisplayItems(dateExample = formatDate(LocalDateTime.now()))
     val quickInsertItems = remember(quickInsertQuery, allQuickInsertItems) {
         val query = quickInsertQuery ?: return@remember emptyList()
         val filtered = filterQuickInsertCommands(
@@ -815,6 +833,7 @@ fun EditorScreen(
     var overflowExpanded by remember(noteId) { mutableStateOf(false) }
     var pendingExport by remember(noteId) { mutableStateOf<Note?>(null) }
     var imageAltEditing by remember(noteId) { mutableStateOf<Pair<String, String>?>(null) }
+    var isPickingDate by rememberSaveable(noteId) { mutableStateOf(false) }
     val imagePickerLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -858,14 +877,24 @@ fun EditorScreen(
     )
     val applyFormattingAction: (EditorFormattingAction) -> Unit = { action ->
         HapticFeedback.light(context)
-        when (val result = action.applyTo(editorState, tableHeaders = tableHeaders)) {
+        when (val result = action.applyTo(editorState, tableHeaders = tableHeaders, dateText = formatDate(LocalDateTime.now()))) {
             is EditorFormattingResult.Edited -> {
-                applyEdit(result.value)
+                // Checking the caret's task with "Move checked items to the
+                // bottom" on sends it to the end of its list, caret and all (#616).
+                val moved = if (action == EditorFormattingAction.CHECKLIST && appSettings.moveCheckedItemsToBottom) {
+                    CheckedItemOrder.moveCaretItemToListEnd(result.value)
+                } else {
+                    null
+                }
+                applyEdit(moved ?: result.value)
                 shouldRequestEditorFocus = true
                 if (isLoaded) saver.requestSave()
             }
             EditorFormattingResult.PickImage -> {
                 imagePickerLauncher.launch(arrayOf("image/*"))
+            }
+            EditorFormattingResult.PickDate -> {
+                isPickingDate = true
             }
             is EditorFormattingResult.Refused -> {
                 Toast.makeText(context, result.message, Toast.LENGTH_SHORT).show()
@@ -1410,7 +1439,11 @@ fun EditorScreen(
     // between the bars as it opens and closes.
     val undoInTopBar = !isPreviewMode && !isFocusMode &&
         !appSettings.showFormattingButton && appSettings.snippetButtons.isEmpty() &&
-        !appSettings.showMoveLineButtons
+        !appSettings.showMoveLineButtons && !appSettings.showPreviewButtonInRow
+    // The Preview button on the row (#614) rides on the entry row like the
+    // snippets: gone while something else owns the row or text is selected.
+    val showsRowPreview = appSettings.showPreviewButtonInRow &&
+        !isFormattingPreempted && editorState.selection.collapsed
     LaunchedEffect(isFormattingPreempted, isFormattingIdle) {
         if (isFormattingPreempted || isFormattingIdle) isFormattingExpanded = false
     }
@@ -1474,6 +1507,14 @@ fun EditorScreen(
         lastLeftPreviewAt = leavingAt
     }
 
+    // The top bar's Preview / Edit button, and the row's Preview button (#614).
+    val togglePreview: () -> Unit = {
+        val returningToEdit = isPreviewMode
+        if (returningToEdit) leavePreview()
+        isPreviewMode = !isPreviewMode
+        if (returningToEdit) shouldRequestEditorFocus = true
+    }
+
     Scaffold(
         topBar = topBar@{
             if (showOutline) {
@@ -1492,12 +1533,7 @@ fun EditorScreen(
                 showMore = !isPreviewMode || noteId != null,
                 moreExpanded = overflowExpanded,
                 onBack = onBack,
-                onTogglePreview = {
-                    val returningToEdit = isPreviewMode
-                    if (returningToEdit) leavePreview()
-                    isPreviewMode = !isPreviewMode
-                    if (returningToEdit) shouldRequestEditorFocus = true
-                },
+                onTogglePreview = togglePreview,
                 isViewModeLocked = appSettings.openNotesInPreview,
                 onToggleLock = {
                     // Long-press flips the persistent lock and mirrors it onto
@@ -1724,140 +1760,152 @@ fun EditorScreen(
                             .fillMaxWidth()
                             .weight(1f)
                     ) {
-                        MarkdownPreviewList(
-                            lines = previewLines,
-                            modifier = Modifier.fillMaxSize(),
-                            findQuery = if (isPreviewSearchActive) findQuery else "",
-                            currentFindMatch = previewFindMatches.getOrNull(findIndex),
-                            findRevealKey = findRevealKey,
-                            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-                            listState = previewListState,
-                            // Tapping a checkbox in the preview flips it in the
-                            // source (#219). The preview is rebuilt from the text,
-                            // so the row redraws on its own; a null result means the
-                            // line stopped being a task item since this preview was
-                            // built, and the tap is dropped rather than guessed at.
-                            onToggleTask = { sourceLine ->
-                                MarkdownEditActions.toggleTaskAtLine(editorState.text, sourceLine)
-                                    ?.let { updated ->
-                                        applyEdit(editorState.copy(text = updated))
-                                        if (isLoaded) saver.requestSave()
-                                    }
-                            },
-                            onWikilinkClick = { linkTarget ->
-                                coroutineScope.launch {
-                                    // `[[Note#Heading]]` opens "Note" (#608) — unless a note
-                                    // is titled with the `#` in it ("C# basics"), which the
-                                    // whole target still reaches first.
-                                    val title = wikilinkNoteTarget(linkTarget) { candidate ->
-                                        db.noteDao().getNoteByTitle(candidate) != null ||
-                                            db.noteDao().countLockedNotesWithTitle(candidate) > 0 ||
-                                            wikilinkTitleMatch(candidate, db.noteDao().getLinkableNoteTitles()) != null
-                                    }
-                                    if (title.isEmpty()) return@launch
-                                    val localName = LocalMarkdownLink.fileName(title)
-                                    val mirroredId = if (localName != null) {
-                                        appSettings.syncFolderUriOrNull()?.let { uri ->
-                                            withContext(Dispatchers.IO) {
-                                                NoteFolderMirror.noteIdForFileName(
-                                                    context, uri, localName, appSettings.mirrorMetadata()
-                                                )
-                                            }
-                                        }
-                                    } else null
-                                    val existing = mirroredId?.let { db.noteDao().getNoteById(it) }
-                                        ?: db.noteDao().getNoteByTitle(title)
-                                    if (existing != null) {
-                                        // The same verdict a `[text](file.md)` tap gets, so the two
-                                        // link kinds cannot disagree about one note: trashed or
-                                        // archived reads as "not found" before locked is asked,
-                                        // as countLockedNotesWithTitle below already assumes (#262).
-                                        when (val verdict = localNoteLinkVerdict(existing)) {
-                                            is LocalNoteLinkResult.Open -> onNavigateToNote(verdict.noteId)
-                                            LocalNoteLinkResult.Locked ->
-                                                Toast.makeText(context, R.string.wikilink_target_locked, Toast.LENGTH_SHORT).show()
-                                            LocalNoteLinkResult.NotFound ->
-                                                Toast.makeText(context, R.string.quick_switcher_no_results, Toast.LENGTH_SHORT).show()
-                                        }
-                                    } else if (db.noteDao().countLockedNotesWithTitle(title) > 0) {
-                                        // The note exists but lives in the Locked space.
-                                        // Opening it here would bypass the passcode, and
-                                        // creating a new one would leave two notes sharing
-                                        // a title, so say where it is instead (#156). The
-                                        // title is already visible in this note's body, so
-                                        // naming its whereabouts leaks nothing new.
-                                        Toast.makeText(
-                                            context,
-                                            R.string.wikilink_target_locked,
-                                            Toast.LENGTH_SHORT
-                                        ).show()
-                                    } else if (localName != null) {
-                                        Toast.makeText(context, R.string.quick_switcher_no_results, Toast.LENGTH_SHORT).show()
-                                    } else {
-                                        // No exact title: compare the way backlinks do, so
-                                        // `[[project brief]]` opens "Project Brief" — the note
-                                        // already listing this one under Linked from — rather
-                                        // than creating a second note beside it (#602).
-                                        val match = wikilinkTitleMatch(title, db.noteDao().getLinkableNoteTitles())
-                                        if (match != null) {
-                                            if (match.locked) {
-                                                Toast.makeText(context, R.string.wikilink_target_locked, Toast.LENGTH_SHORT).show()
+                        CompositionLocalProvider(
+                            LocalPreviewStrikeCheckedTasks provides appSettings.strikeCheckedItems
+                        ) {
+                            MarkdownPreviewList(
+                                lines = previewLines,
+                                modifier = Modifier.fillMaxSize(),
+                                findQuery = if (isPreviewSearchActive) findQuery else "",
+                                currentFindMatch = previewFindMatches.getOrNull(findIndex),
+                                findRevealKey = findRevealKey,
+                                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+                                listState = previewListState,
+                                // Tapping a checkbox in the preview flips it in the
+                                // source (#219). The preview is rebuilt from the text,
+                                // so the row redraws on its own; a null result means the
+                                // line stopped being a task item since this preview was
+                                // built, and the tap is dropped rather than guessed at.
+                                onToggleTask = { sourceLine ->
+                                    MarkdownEditActions.toggleTaskAtLine(editorState.text, sourceLine)
+                                        ?.let { updated ->
+                                            // "Move checked items to the bottom" (#616):
+                                            // the move rides in the same edit, so one
+                                            // undo puts the item back unchecked.
+                                            val placed = if (appSettings.moveCheckedItemsToBottom) {
+                                                CheckedItemOrder.moveToListEnd(updated, sourceLine)?.text ?: updated
                                             } else {
-                                                onNavigateToNote(match.id)
+                                                updated
                                             }
-                                            return@launch
+                                            applyEdit(editorState.copy(text = placed))
+                                            if (isLoaded) saver.requestSave()
                                         }
+                                },
+                                onWikilinkClick = { linkTarget ->
+                                    coroutineScope.launch {
+                                        // `[[Note#Heading]]` opens "Note" (#608) — unless a note
+                                        // is titled with the `#` in it ("C# basics"), which the
+                                        // whole target still reaches first.
+                                        val title = wikilinkNoteTarget(linkTarget) { candidate ->
+                                            db.noteDao().getNoteByTitle(candidate) != null ||
+                                                db.noteDao().countLockedNotesWithTitle(candidate) > 0 ||
+                                                wikilinkTitleMatch(candidate, db.noteDao().getLinkableNoteTitles()) != null
+                                        }
+                                        if (title.isEmpty()) return@launch
+                                        val localName = LocalMarkdownLink.fileName(title)
+                                        val mirroredId = if (localName != null) {
+                                            appSettings.syncFolderUriOrNull()?.let { uri ->
+                                                withContext(Dispatchers.IO) {
+                                                    NoteFolderMirror.noteIdForFileName(
+                                                        context, uri, localName, appSettings.mirrorMetadata()
+                                                    )
+                                                }
+                                            }
+                                        } else null
+                                        val existing = mirroredId?.let { db.noteDao().getNoteById(it) }
+                                            ?: db.noteDao().getNoteByTitle(title)
+                                        if (existing != null) {
+                                            // The same verdict a `[text](file.md)` tap gets, so the two
+                                            // link kinds cannot disagree about one note: trashed or
+                                            // archived reads as "not found" before locked is asked,
+                                            // as countLockedNotesWithTitle below already assumes (#262).
+                                            when (val verdict = localNoteLinkVerdict(existing)) {
+                                                is LocalNoteLinkResult.Open -> onNavigateToNote(verdict.noteId)
+                                                LocalNoteLinkResult.Locked ->
+                                                    Toast.makeText(context, R.string.wikilink_target_locked, Toast.LENGTH_SHORT).show()
+                                                LocalNoteLinkResult.NotFound ->
+                                                    Toast.makeText(context, R.string.quick_switcher_no_results, Toast.LENGTH_SHORT).show()
+                                            }
+                                        } else if (db.noteDao().countLockedNotesWithTitle(title) > 0) {
+                                            // The note exists but lives in the Locked space.
+                                            // Opening it here would bypass the passcode, and
+                                            // creating a new one would leave two notes sharing
+                                            // a title, so say where it is instead (#156). The
+                                            // title is already visible in this note's body, so
+                                            // naming its whereabouts leaks nothing new.
+                                            Toast.makeText(
+                                                context,
+                                                R.string.wikilink_target_locked,
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        } else if (localName != null) {
+                                            Toast.makeText(context, R.string.quick_switcher_no_results, Toast.LENGTH_SHORT).show()
+                                        } else {
+                                            // No exact title: compare the way backlinks do, so
+                                            // `[[project brief]]` opens "Project Brief" — the note
+                                            // already listing this one under Linked from — rather
+                                            // than creating a second note beside it (#602).
+                                            val match = wikilinkTitleMatch(title, db.noteDao().getLinkableNoteTitles())
+                                            if (match != null) {
+                                                if (match.locked) {
+                                                    Toast.makeText(context, R.string.wikilink_target_locked, Toast.LENGTH_SHORT).show()
+                                                } else {
+                                                    onNavigateToNote(match.id)
+                                                }
+                                                return@launch
+                                            }
 
-                                        val seed = "# $title\n\n"
-                                        val newNote = com.markleaf.notes.domain.model.Note(
-                                            id = java.util.UUID.randomUUID().toString(),
-                                            title = title,
-                                            contentMarkdown = seed,
-                                            excerpt = "",
-                                            createdAt = java.time.Instant.now(),
-                                            updatedAt = java.time.Instant.now()
-                                        )
-                                        repo.createNote(newNote)
-                                        onNavigateToNote(newNote.id)
-                                    }
-                                }
-                            },
-                            onLocalLinkClick = { fileName ->
-                                coroutineScope.launch {
-                                    val result = resolveLocalNoteLink(context, db, appSettings, fileName)
-                                    // resolveLocalNoteLink suspends into Room, which resumes
-                                    // its continuation on its own executor rather than
-                                    // hopping back to Main (see MarkleafNavHost's
-                                    // navigateOnMain doc and #235) — onNavigateToNote may be
-                                    // a NavController.navigate call, which requires Main.
-                                    withContext(Dispatchers.Main.immediate) {
-                                        when (result) {
-                                            is LocalNoteLinkResult.Open -> onNavigateToNote(result.noteId)
-                                            LocalNoteLinkResult.Locked ->
-                                                Toast.makeText(context, R.string.wikilink_target_locked, Toast.LENGTH_SHORT).show()
-                                            LocalNoteLinkResult.NotFound ->
-                                                Toast.makeText(context, R.string.quick_switcher_no_results, Toast.LENGTH_SHORT).show()
+                                            val seed = "# $title\n\n"
+                                            val newNote = com.markleaf.notes.domain.model.Note(
+                                                id = java.util.UUID.randomUUID().toString(),
+                                                title = title,
+                                                contentMarkdown = seed,
+                                                excerpt = "",
+                                                createdAt = java.time.Instant.now(),
+                                                updatedAt = java.time.Instant.now()
+                                            )
+                                            repo.createNote(newNote)
+                                            onNavigateToNote(newNote.id)
                                         }
                                     }
+                                },
+                                onLocalLinkClick = { fileName ->
+                                    coroutineScope.launch {
+                                        val result = resolveLocalNoteLink(context, db, appSettings, fileName)
+                                        // resolveLocalNoteLink suspends into Room, which resumes
+                                        // its continuation on its own executor rather than
+                                        // hopping back to Main (see MarkleafNavHost's
+                                        // navigateOnMain doc and #235) — onNavigateToNote may be
+                                        // a NavController.navigate call, which requires Main.
+                                        withContext(Dispatchers.Main.immediate) {
+                                            when (result) {
+                                                is LocalNoteLinkResult.Open -> onNavigateToNote(result.noteId)
+                                                LocalNoteLinkResult.Locked ->
+                                                    Toast.makeText(context, R.string.wikilink_target_locked, Toast.LENGTH_SHORT).show()
+                                                LocalNoteLinkResult.NotFound ->
+                                                    Toast.makeText(context, R.string.quick_switcher_no_results, Toast.LENGTH_SHORT).show()
+                                            }
+                                        }
+                                    }
+                                },
+                                onImageLongPress = { path, currentAlt ->
+                                    imageAltEditing = path to currentAlt
+                                },
+                                // Same scale as the editor (#346): the preview is the
+                                // rendered form of the same text, and growing it grows
+                                // the checkbox glyphs and link tap targets too.
+                                fontScale = appSettings.editorFontSize.scale,
+                                lineSpacing = appSettings.editorLineSpacing.factor,
+                                toggledSectionIds = toggledSectionIds,
+                                onToggleSection = { id ->
+                                    toggledSectionIds = if (id in toggledSectionIds) {
+                                        toggledSectionIds - id
+                                    } else {
+                                        toggledSectionIds + id
+                                    }
                                 }
-                            },
-                            onImageLongPress = { path, currentAlt ->
-                                imageAltEditing = path to currentAlt
-                            },
-                            // Same scale as the editor (#346): the preview is the
-                            // rendered form of the same text, and growing it grows
-                            // the checkbox glyphs and link tap targets too.
-                            fontScale = appSettings.editorFontSize.scale,
-                            lineSpacing = appSettings.editorLineSpacing.factor,
-                            toggledSectionIds = toggledSectionIds,
-                            onToggleSection = { id ->
-                                toggledSectionIds = if (id in toggledSectionIds) {
-                                    toggledSectionIds - id
-                                } else {
-                                    toggledSectionIds + id
-                                }
-                            }
-                        )
+                            )
+                        }
     
                         // The same jump control as the editor (#214). Here the
                         // scroll position is known outright, so the direction is
@@ -2008,12 +2056,23 @@ fun EditorScreen(
                     val onQuickInsertPick: (QuickInsertCommand) -> Unit = pick@{ command ->
                         val query = detectQuickInsertQuery(editorState) ?: return@pick
                         HapticFeedback.light(context)
-                        applyEdit(applyQuickInsertCommand(editorState, query, command, tableHeaders = tableHeaders))
+                        applyEdit(
+                            applyQuickInsertCommand(
+                                editorState,
+                                query,
+                                command,
+                                tableHeaders = tableHeaders,
+                                dateText = formatDate(LocalDateTime.now())
+                            )
+                        )
                         quickInsertSelectedIndex = 0
                         shouldRequestEditorFocus = true
                         if (isLoaded) saver.requestSave()
                         if (command == QuickInsertCommand.IMAGE) {
                             imagePickerLauncher.launch(arrayOf("image/*"))
+                        }
+                        if (command == QuickInsertCommand.PICK_DATE) {
+                            isPickingDate = true
                         }
                     }
                     if (titleSource.isNamedByHand && noteId != null && !isFocusMode) {
@@ -2259,7 +2318,7 @@ fun EditorScreen(
                         !isEditorRowPreempted &&
                         (
                             showsFormattingEntry || showsSelectionActions || undoAvailable ||
-                                rowSnippets.isNotEmpty() || showsMoveLine
+                                rowSnippets.isNotEmpty() || showsMoveLine || showsRowPreview
                             )
                     ) {
                         EditorFormattingControls(
@@ -2276,7 +2335,8 @@ fun EditorScreen(
                                 canMoveLineUp = showsMoveLine &&
                                     MarkdownEditActions.canMoveLines(editorState, up = true),
                                 canMoveLineDown = showsMoveLine &&
-                                    MarkdownEditActions.canMoveLines(editorState, up = false)
+                                    MarkdownEditActions.canMoveLines(editorState, up = false),
+                                showPreview = showsRowPreview
                             ),
                             onExpandedChange = { expanded ->
                                 isFormattingExpanded = expanded
@@ -2287,12 +2347,29 @@ fun EditorScreen(
                             onUndo = performUndo,
                             onRedo = performRedo,
                             onSnippet = applySnippet,
-                            onMoveLine = moveLine
+                            onMoveLine = moveLine,
+                            onPreview = togglePreview
                         )
                     }
                 }
             }
         }
+    }
+
+    if (isPickingDate) {
+        DateTimePickDialog(
+            withTime = appSettings.dateInsertStyle.writesTime(appSettings.dateInsertPattern),
+            onDismiss = {
+                isPickingDate = false
+                shouldRequestEditorFocus = true
+            },
+            onPick = { picked ->
+                isPickingDate = false
+                applyEdit(MarkdownEditActions.insertDate(editorState, formatDate(picked)))
+                shouldRequestEditorFocus = true
+                if (isLoaded) saver.requestSave()
+            }
+        )
     }
 
     imageAltEditing?.let { (path, currentAlt) ->

@@ -854,6 +854,14 @@ fun PreviewLineRenderer(
 private val LocalPreviewBodyColor = compositionLocalOf { Color.Unspecified }
 
 /**
+ * "Strike through checked items" (#616): a checked task's text gets a line
+ * through it as well as the muted colour. A local rather than a parameter
+ * because only the editor's preview offers the setting; the file viewer and
+ * every other caller keep the plain muted row.
+ */
+val LocalPreviewStrikeCheckedTasks = compositionLocalOf { false }
+
+/**
  * [default] outside a callout; inside one, the box's own content colour.
  * Headings, completed tasks, links, inline code, footnote labels, a
  * `<details>` summary and a missing image's fallback text pick their own accent
@@ -945,7 +953,8 @@ private fun PreviewLineContent(
             color = previewAccent(MaterialTheme.colorScheme.onSurfaceVariant),
             onWikilinkClick = onWikilinkClick,
             onFootnoteRefClick = onFootnoteRefClick,
-            onMarkerClick = toggle
+            onMarkerClick = toggle,
+            strikeText = LocalPreviewStrikeCheckedTasks.current
         )
         PreviewLineType.CHECKBOX_TODO -> InlineMarkdownText(
             line = line,
@@ -1085,7 +1094,10 @@ internal fun InlineMarkdownText(
      * so the row lays out exactly as before — the checklist goldens must not
      * move for a change that only adds an interaction (#219).
      */
-    onMarkerClick: (() -> Unit)? = null
+    onMarkerClick: (() -> Unit)? = null,
+    /** A line through the text, not the marker: a checked task with "Strike
+     *  through checked items" on (#616). */
+    strikeText: Boolean = false
 ) {
     // Some line types (and the legacy hand-rolled parser) can leave segments
     // empty even when text is present — fall back to the raw text so we never
@@ -1114,7 +1126,12 @@ internal fun InlineMarkdownText(
         onFootnoteRefClick = onFootnoteRefClick,
         onMarkerClick = onMarkerClick,
         fontScale = line.fontScale
-    )
+    ).let { text ->
+        if (!strikeText || text.length <= leadingMarker.length) text
+        else AnnotatedString.Builder(text).apply {
+            addStyle(SpanStyle(textDecoration = TextDecoration.LineThrough), leadingMarker.length, text.length)
+        }.toAnnotatedString()
+    }
     val highlight = LocalPreviewFindHighlight.current
     val baseStyle = MaterialTheme.typography.bodyLarge
     val textStyle = (

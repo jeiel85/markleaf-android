@@ -195,18 +195,27 @@ internal object CommonMarkPreviewAdapter {
             .filter { it.isNotBlank() }
             .map { PreviewLine(text = it.trimEnd(), type = PreviewLineType.BODY) }
 
-    private fun parseStructured(markdown: String): List<PreviewLine> {
+    /**
+     * The block tree the preview reads for [markdown], block source spans
+     * included: the same parser, extensions and front-matter choice. A caller
+     * that reasons about blocks — "Move checked items to the bottom" (#616) —
+     * then sees exactly the lists, tables and code blocks the preview draws.
+     *
+     * Null when the parse is refused: commonmark 0.30 aborts a table past a
+     * million cells rather than spend memory on it. Only the parse is guarded,
+     * so an IllegalArgumentException from this file's own code still fails
+     * loudly (D082).
+     */
+    internal fun parseBlocks(markdown: String): Document? = try {
+        (if (opensUnclosedFrontMatter(markdown)) parserWithoutFrontMatter else parser)
+            .parse(markdown) as Document
+    } catch (tooManyCells: IllegalArgumentException) {
+        null
+    }
 
-        val document = try {
-            (if (opensUnclosedFrontMatter(markdown)) parserWithoutFrontMatter else parser)
-                .parse(markdown) as Document
-        } catch (tooManyCells: IllegalArgumentException) {
-            // commonmark 0.30 aborts a table past a million cells rather than
-            // spend memory on it. Only the parse is guarded, so an
-            // IllegalArgumentException from this file's own code still fails
-            // loudly; the note itself is shown as its lines (D082).
-            return plainTextRows(markdown)
-        }
+    private fun parseStructured(markdown: String): List<PreviewLine> {
+        // A refused parse shows the note as its lines (D082).
+        val document = parseBlocks(markdown) ?: return plainTextRows(markdown)
         val out = mutableListOf<PreviewLine>()
         val frontmatter = collectFrontmatter(document)
         if (frontmatter != null) {

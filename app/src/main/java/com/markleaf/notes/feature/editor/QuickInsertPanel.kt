@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.DataObject
 import androidx.compose.material.icons.filled.FormatListNumbered
@@ -51,7 +52,10 @@ internal data class QuickInsertDisplayItem(
 )
 
 @Composable
-internal fun quickInsertDisplayItems(): List<QuickInsertDisplayItem> = listOf(
+internal fun quickInsertDisplayItems(
+    // What Today's date would insert in the user's Date format (#617).
+    dateExample: String = "yyyy-MM-dd"
+): List<QuickInsertDisplayItem> = listOf(
     QuickInsertDisplayItem(QuickInsertCommand.HEADING_1, stringResource(R.string.quick_insert_heading_1), "#"),
     QuickInsertDisplayItem(QuickInsertCommand.HEADING_2, stringResource(R.string.quick_insert_heading_2), "##"),
     QuickInsertDisplayItem(QuickInsertCommand.HEADING_3, stringResource(R.string.quick_insert_heading_3), "###"),
@@ -65,7 +69,8 @@ internal fun quickInsertDisplayItems(): List<QuickInsertDisplayItem> = listOf(
     QuickInsertDisplayItem(QuickInsertCommand.CALLOUT, stringResource(R.string.quick_insert_callout), "> [!NOTE]"),
     QuickInsertDisplayItem(QuickInsertCommand.WIKILINK, stringResource(R.string.quick_insert_wikilink), "[[ ]]"),
     QuickInsertDisplayItem(QuickInsertCommand.IMAGE, stringResource(R.string.quick_insert_image), "![]()"),
-    QuickInsertDisplayItem(QuickInsertCommand.DATE, stringResource(R.string.quick_insert_date), "yyyy-MM-dd")
+    QuickInsertDisplayItem(QuickInsertCommand.DATE, stringResource(R.string.quick_insert_date), dateExample),
+    QuickInsertDisplayItem(QuickInsertCommand.PICK_DATE, stringResource(R.string.quick_insert_pick_date), "…")
 )
 
 @Composable
@@ -167,4 +172,5 @@ private fun iconFor(command: QuickInsertCommand): ImageVector = when (command) {
     QuickInsertCommand.WIKILINK -> Icons.Default.Link
     QuickInsertCommand.IMAGE -> Icons.Default.Image
     QuickInsertCommand.DATE -> Icons.Default.CalendarMonth
+    QuickInsertCommand.PICK_DATE -> Icons.Default.EditCalendar
 }

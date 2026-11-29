@@ -158,18 +158,24 @@ class BackupManager(
         // its own time, which the merge weighs against the backup, instead of
         // a file the restore would overwrite unread (Codex on #630).
         val beforeRestore = settings.settings.first()
-        beforeRestore.syncFolderUriOrNull()?.let { folder ->
-            NoteFolderMirror.importChanges(
-                context = context,
-                folderUri = folder,
-                existing = LocalNoteRepository(database).getAllNotes(),
-                applyUpdate = { updated -> importer.update(updated) },
-                applyCreate = { created -> importer.create(created) },
-                currentNote = { id -> importer.current(id) },
-                metadata = beforeRestore.mirrorMetadata(),
-                titleSource = beforeRestore.noteTitleSource
-            )
-        }
+        // A folder that can't be read (grant gone, card removed) isn't written
+        // either: the notes reach it on their next edit, after an import.
+        val folderRead = beforeRestore.syncFolderUriOrNull()?.let { folder ->
+            runCatching {
+                NoteFolderMirror.importChanges(
+                    context = context,
+                    folderUri = folder,
+                    existing = LocalNoteRepository(database).getAllNotes(),
+                    applyUpdate = { updated -> importer.update(updated) },
+                    applyCreate = { created -> importer.create(created) },
+                    currentNote = { id -> importer.current(id) },
+                    metadata = beforeRestore.mirrorMetadata(),
+                    titleSource = beforeRestore.noteTitleSource
+                )
+            }.getOrNull()
+                // No folder object at all comes back as one error and nothing else.
+                ?.takeUnless { it.updated == 0 && it.created == 0 && it.skipped == 0 && it.errors > 0 }
+        } != null
         // Attachment files go in first. A file with no note yet is harmless,
         // and a failure here stops the restore before any note has changed,
         // rather than reporting success with attachments missing (Codex on #630).
@@ -238,7 +244,7 @@ class BackupManager(
             }
         }
         settings.restoreBackupSettings(contents.settings)
-        mirror(toMirror, newlyLocked)
+        if (folderRead) mirror(toMirror, newlyLocked)
         return RestoreResult(added, replaced, kept, files)
     }
 

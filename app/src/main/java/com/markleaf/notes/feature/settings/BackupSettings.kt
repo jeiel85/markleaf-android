@@ -38,6 +38,7 @@ import com.markleaf.notes.R
 import com.markleaf.notes.data.backup.BackupArchive
 import com.markleaf.notes.data.backup.BackupCrypto
 import com.markleaf.notes.data.backup.BackupManager
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 /**
@@ -91,7 +92,11 @@ internal fun BackupSettings(anchors: SectionAnchors) {
             busy = null
             result.onSuccess { done ->
                 toast(context.getString(R.string.backup_done_format, done.notes, done.attachments))
-            }.onFailure {
+            }.onFailure { error ->
+                // The screen went away (a rotation) while the backup, which
+                // isn't cancellable, finished writing: the file is complete
+                // and stays (Codex on #630).
+                if (error is CancellationException) throw error
                 runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }
                 toast(context.getString(R.string.backup_failed))
             }

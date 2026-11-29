@@ -20,9 +20,11 @@ import java.io.OutputStream
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 
 /**
@@ -111,8 +113,8 @@ class BackupManager(
      */
     suspend fun restore(input: InputStream, password: CharArray?): RestoreResult =
         withContext(Dispatchers.IO + NonCancellable) {
-            val staging = File(context.cacheDir, STAGING_DIR)
-            staging.deleteRecursively()
+            val staging = File(context.cacheDir, "$STAGING_DIR/${UUID.randomUUID()}")
+            restoreLock.lock()
             try {
                 BufferedInputStream(input).use { buffered ->
                     val source = if (isEncrypted(buffered)) {
@@ -142,6 +144,7 @@ class BackupManager(
                 }
             } finally {
                 staging.deleteRecursively()
+                restoreLock.unlock()
             }
         }
 
@@ -310,6 +313,12 @@ class BackupManager(
 
     companion object {
         private const val STAGING_DIR = "backup-restore"
+
+        // One restore at a time across screens: a rotation leaves the first
+        // running (it is not cancellable) while the new screen can start
+        // another, and two merges at once would race on the same rows. Each
+        // also stages in a folder of its own (Codex on #630).
+        private val restoreLock = Mutex()
 
         /**
          * What a restore does with one note. A copy from the backup replaces

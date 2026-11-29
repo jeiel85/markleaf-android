@@ -1,0 +1,244 @@
+package com.markleaf.notes.data.backup
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.markleaf.notes.data.local.AppDatabase
+import com.markleaf.notes.data.local.entity.AttachmentEntity
+import com.markleaf.notes.data.local.entity.toDomain
+import com.markleaf.notes.data.local.entity.toEntity
+import com.markleaf.notes.data.settings.AppSettingsRepository
+import com.markleaf.notes.data.settings.InMemoryPreferencesDataStore
+import com.markleaf.notes.data.settings.NotesLayout
+import com.markleaf.notes.domain.model.Note
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.time.Instant
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+/**
+ * Backing up and restoring everything (#623, D090), between two "phones":
+ * two databases and two settings stores sharing this test's files directory.
+ */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [33])
+class BackupManagerTest {
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private lateinit var phoneA: AppDatabase
+    private lateinit var phoneB: AppDatabase
+    private val settingsA = AppSettingsRepository(InMemoryPreferencesDataStore())
+    private val settingsB = AppSettingsRepository(InMemoryPreferencesDataStore())
+
+    @Before
+    fun setUp() {
+        phoneA = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
+        phoneB = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).allowMainThreadQueries().build()
+        File(context.filesDir, "attachments").deleteRecursively()
+    }
+
+    @After
+    fun tearDown() {
+        phoneA.close()
+        phoneB.close()
+        File(context.filesDir, "attachments").deleteRecursively()
+    }
+
+    private fun note(id: String, body: String, updated: Long = 1_000, locked: Boolean = false) = Note(
+        id = id,
+        title = body.lineSequence().first(),
+        contentMarkdown = body,
+        excerpt = body,
+        createdAt = Instant.ofEpochMilli(500),
+        updatedAt = Instant.ofEpochMilli(updated),
+        locked = locked
+    )
+
+    private suspend fun backupOf(password: String? = null): ByteArray {
+        val out = ByteArrayOutputStream()
+        BackupManager(context, phoneA, settingsA).backup(out, password?.toCharArray())
+        return out.toByteArray()
+    }
+
+    private suspend fun restoreInto(bytes: ByteArray, password: String? = null) =
+        BackupManager(context, phoneB, settingsB).restore(ByteArrayInputStream(bytes), password?.toCharArray())
+
+    @Test
+    fun everythingComesBackOnAnotherPhone() = runTest {
+        phoneA.noteDao().insertNote(note("a", "# Groceries\n#shopping milk").toEntity())
+        phoneA.noteDao().insertNote(note("b", "Old idea").toEntity().copy(trashed = true, deletedAt = 900))
+        phoneA.noteDao().insertNote(note("c", "Pink").toEntity().copy(archived = true, backgroundColor = "#FFC0CB"))
+        val dir = File(context.filesDir, "attachments/a").apply { mkdirs() }
+        File(dir, "f1.pdf").writeBytes(byteArrayOf(1, 2, 3))
+        phoneA.attachmentDao().insert(AttachmentEntity("f1", "a", "f1.pdf", "application/pdf", 700))
+        settingsA.setNotesLayout(NotesLayout.GRID)
+        settingsA.setSyncFolderUri("content://phone-a/folder")
+
+        val bytes = backupOf()
+        File(context.filesDir, "attachments").deleteRecursively()
+        val result = restoreInto(bytes)
+
+        assertEquals(BackupManager.RestoreResult(added = 3, replaced = 0, kept = 0, files = 1), result)
+        val restored = phoneB.noteDao().getAllNotes().associateBy { it.id }
+        assertEquals("# Groceries\n#shopping milk", restored.getValue("a").contentMarkdown)
+        assertTrue(restored.getValue("b").trashed)
+        assertEquals("#FFC0CB", restored.getValue("c").backgroundColor)
+        // Tags are rebuilt from the text, attachments come back with their row.
+        assertEquals(listOf("shopping"), phoneB.tagDao().getAllTagsList().map { it.name })
+        assertTrue(File(context.filesDir, "attachments/a/f1.pdf").readBytes().contentEquals(byteArrayOf(1, 2, 3)))
+        assertEquals("application/pdf", phoneB.attachmentDao().forNote("a").single().mimeType)
+        // Settings travel; the synced folder belongs to phone A.
+        assertEquals(NotesLayout.GRID, settingsB.settings.first().notesLayout)
+        assertNull(settingsB.settings.first().syncFolderUri)
+    }
+
+    @Test
+    fun aRestoreMergesAndNeverDeletes() = runTest {
+        phoneA.noteDao().insertNote(note("same-old", "backup is older", updated = 1_000).toEntity())
+        phoneA.noteDao().insertNote(note("same-new", "backup is newer", updated = 5_000).toEntity())
+        phoneA.noteDao().insertNote(note("new", "only in the backup").toEntity())
+        phoneB.noteDao().insertNote(note("same-old", "phone is newer", updated = 3_000).toEntity())
+        phoneB.noteDao().insertNote(note("same-new", "phone is older", updated = 2_000).toEntity())
+        phoneB.noteDao().insertNote(note("mine", "only on the phone").toEntity())
+
+        val result = restoreInto(backupOf())
+
+        assertEquals(BackupManager.RestoreResult(added = 1, replaced = 1, kept = 1, files = 0), result)
+        val after = phoneB.noteDao().getAllNotes().associate { it.id to it.contentMarkdown }
+        assertEquals(
+            mapOf(
+                "same-old" to "phone is newer",
+                "same-new" to "backup is newer",
+                "new" to "only in the backup",
+                "mine" to "only on the phone"
+            ),
+            after
+        )
+    }
+
+    @Test
+    fun withoutAPasswordLockedNotesStayHome() = runTest {
+        phoneA.noteDao().insertNote(note("open", "visible").toEntity())
+        phoneA.noteDao().insertNote(note("secret", "diary", locked = true).toEntity())
+        settingsA.setLockPasscode("1234")
+
+        val bytes = backupOf()
+
+        assertFalse(String(bytes, Charsets.ISO_8859_1).contains("diary"))
+        restoreInto(bytes)
+        assertEquals(listOf("open"), phoneB.noteDao().getAllNotes().map { it.id })
+        assertFalse(settingsB.settings.first().lockPasscodeSet)
+    }
+
+    @Test
+    fun withAPasswordEverythingIsSealedAndLockedNotesComeWithTheirPasscode() = runTest {
+        phoneA.noteDao().insertNote(note("secret", "diary entry", locked = true).toEntity())
+        settingsA.setLockPasscode("1234")
+
+        val bytes = backupOf(password = "pass word")
+
+        assertTrue(BackupCrypto.isEncrypted(bytes))
+        assertFalse(String(bytes, Charsets.ISO_8859_1).contains("diary"))
+        try {
+            restoreInto(bytes)
+            fail("restored without a password")
+        } catch (expected: BackupManager.PasswordNeeded) {
+        }
+        try {
+            restoreInto(bytes, password = "password")
+            fail("restored with a wrong password")
+        } catch (expected: BackupCrypto.WrongPasswordOrDamaged) {
+        }
+        assertTrue(phoneB.noteDao().getAllNotes().isEmpty())
+
+        restoreInto(bytes, password = "pass word")
+
+        val secret = phoneB.noteDao().getNoteById("secret")!!.toDomain()
+        assertTrue(secret.locked)
+        assertEquals("diary entry", secret.contentMarkdown)
+        assertTrue(settingsB.settings.first().lockPasscodeSet)
+    }
+
+    @Test
+    fun anEntryThatPointsOutsideTheAttachmentsIsIgnored() = runTest {
+        phoneA.noteDao().insertNote(note("a", "text").toEntity())
+        val plain = backupOf()
+        // Rebuild the archive with two hostile entries after the real ones.
+        val out = ByteArrayOutputStream()
+        ZipOutputStream(out).use { zip ->
+            java.util.zip.ZipInputStream(ByteArrayInputStream(plain)).use { source ->
+                while (true) {
+                    val entry = source.nextEntry ?: break
+                    zip.putNextEntry(ZipEntry(entry.name))
+                    source.copyTo(zip)
+                    zip.closeEntry()
+                }
+            }
+            for (name in listOf("files/attachments/a/../../evil.txt", "files/attachments/other/x.bin")) {
+                zip.putNextEntry(ZipEntry(name))
+                zip.write(byteArrayOf(9))
+                zip.closeEntry()
+            }
+        }
+
+        val result = restoreInto(out.toByteArray())
+
+        assertEquals(0, result.files)
+        assertFalse(File(context.filesDir, "evil.txt").exists())
+        assertFalse(File(context.filesDir, "attachments/other").exists())
+    }
+
+    @Test
+    fun aFileThatIsNotABackupChangesNothing() = runTest {
+        phoneB.noteDao().insertNote(note("mine", "keep me").toEntity())
+        val out = ByteArrayOutputStream()
+        ZipOutputStream(out).use { zip ->
+            zip.putNextEntry(ZipEntry("readme.txt"))
+            zip.write("hello".toByteArray())
+            zip.closeEntry()
+        }
+        try {
+            restoreInto(out.toByteArray())
+            fail("restored")
+        } catch (expected: BackupArchive.Unreadable.NotABackup) {
+        }
+        assertEquals(listOf("mine"), phoneB.noteDao().getAllNotes().map { it.id })
+    }
+
+    @Test
+    fun aBackupFromANewerFormatSaysSo() = runTest {
+        val out = ByteArrayOutputStream()
+        ZipOutputStream(out).use { zip ->
+            zip.putNextEntry(ZipEntry("manifest.json"))
+            zip.write("""{"app":"Markleaf","formatVersion":99,"appVersion":"9.0.0"}""".toByteArray())
+            zip.closeEntry()
+        }
+        try {
+            restoreInto(out.toByteArray())
+            fail("restored")
+        } catch (expected: BackupArchive.Unreadable.Newer) {
+            assertEquals("9.0.0", expected.appVersion)
+        }
+    }
+
+    @Test
+    fun theFileNameSaysAppVersionAndTime() {
+        val name = BackupManager.fileName(java.time.LocalDateTime.of(2026, 11, 29, 8, 19))
+        assertTrue(name, name.startsWith("Markleaf Backup_v"))
+        assertTrue(name, name.endsWith("_2026-11-29_08-19.markleaf"))
+    }
+}

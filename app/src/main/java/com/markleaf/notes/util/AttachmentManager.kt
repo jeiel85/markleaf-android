@@ -21,7 +21,7 @@ import java.util.UUID
  */
 object AttachmentManager {
 
-    private const val BASE_DIR = "attachments"
+    internal const val BASE_DIR = "attachments"
 
     /**
      * [relativePath] is what the note references; [displayName] is the

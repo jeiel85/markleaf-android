@@ -2035,3 +2035,48 @@ Implications:
 - A device on an older version does not show the colour, but keeps the key: to it `markleaf_color`
   is someone else's entry, which it writes back out unchanged (#226). The colour survives its edits.
 - The notes list does not show the colour yet; only the opened note does.
+
+### D090 - A Full Backup Is One Zip, Optionally Sealed In 64 KiB AES-GCM Chunks, And A Restore Only Merges
+
+Date: 2026-11-30. Request: #623.
+
+Decision:
+- Settings → Sync & export → Backup writes everything to one file the user saves through the
+  document picker: a zip with `manifest.json` (format version 1, app version, counts),
+  `settings.json`, `notes.json` (every note row, trashed and archived included), `attachments.json`
+  and the attachment files under `files/attachments/<noteId>/<file>`. Tag and link rows, scroll
+  positions and the folder-sync stamps stay out; tags and links are rebuilt from the text.
+- A password is optional. With one, the whole zip is encrypted: PBKDF2-HMAC-SHA256 (salt 16 B,
+  310,000 iterations, the count stored in the header) gives an AES-256 key, and the zip is cut into
+  64 KiB chunks each sealed with AES-GCM. A chunk's nonce is a random 7-byte prefix, the chunk index
+  and a last-chunk flag, and the header is every chunk's associated data. Without a password,
+  locked notes and the passcode are left out of the backup.
+- Restoring merges and never deletes (maintainer's choice, 2026-11-30). A note the device lacks is
+  added, a note it has is replaced only by a backup copy edited later, and anything else stays.
+  A replaced note keeps its lock if either copy is locked. Settings from the backup are written over
+  the device's, except device-only keys (synced folder and its state, lock attempt counter,
+  biometrics, onboarding, last opened note, custom font). The passcode is taken only when the device
+  has none, and a locked note with no passcode to open it arrives unlocked.
+- With a folder linked, restored notes are written to it at once, as linking a folder does.
+
+Why:
+- One file, because the request was to move everything to a new phone in one step; Android's own
+  backup stays off (D046), so this is the only way across that the user controls.
+- Chunked GCM rather than one GCM pass: Android's GCM decryption buffers the whole ciphertext before
+  it releases any plaintext, and a backup with videos in it would not fit in memory. The flagged last
+  chunk and the header as associated data make reordering, truncation and appending fail rather than
+  produce a shorter archive.
+- Optional password: a backup the user keeps on their own computer shouldn't be locked behind a
+  password they may forget. Leaving locked notes out of an unencrypted file keeps the lock meaning
+  something.
+- Merge rather than replace: a replace could delete newer notes, and with a synced folder linked
+  could take the folder's files with them. A merge loses nothing; the cost is that a note deleted
+  since the backup comes back.
+- `org.json` and `java.util.zip` are in the platform, so the feature adds no dependency.
+
+Implications:
+- `manifest.json`'s `formatVersion` is the compatibility switch: a reader refuses a newer one with
+  a message that names the app version that made it, and must keep reading every older one.
+- Raising the PBKDF2 count needs no format change; older files carry their own count.
+- A wrong password and a damaged file look the same to the reader.
+- A backup made before a note was deleted brings that note back on restore.

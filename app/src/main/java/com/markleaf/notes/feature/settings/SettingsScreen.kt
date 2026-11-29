@@ -575,6 +575,9 @@ internal fun SettingsScreen(
                         onExportTag = { showExportTagPicker = true },
                         anchors = anchors
                     )
+                    Spacer(Modifier.height(12.dp))
+                    SettingsGroupHeading(stringResource(R.string.settings_group_backup), first = false)
+                    BackupSettings(anchors)
                 }
                 SettingsCategory.ABOUT -> {
                     SettingsGroupHeading(stringResource(R.string.settings_app), first = true)

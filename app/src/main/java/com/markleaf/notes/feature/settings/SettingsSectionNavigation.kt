@@ -44,7 +44,10 @@ internal enum class SettingsCategory(@StringRes val label: Int, @StringRes val g
         listOf(R.string.settings_group_list, R.string.settings_group_opening, R.string.settings_group_new_notes, R.string.trash)
     ),
     PRIVACY(R.string.settings_privacy_security, listOf(R.string.settings_group_lock, R.string.settings_group_screen)),
-    SYNC(R.string.settings_sync_export, listOf(R.string.sync_title, R.string.settings_group_export)),
+    SYNC(
+        R.string.settings_sync_export,
+        listOf(R.string.sync_title, R.string.settings_group_export, R.string.settings_group_backup)
+    ),
     ABOUT(R.string.settings_about, listOf(R.string.settings_app, R.string.settings_open_source))
 }
 

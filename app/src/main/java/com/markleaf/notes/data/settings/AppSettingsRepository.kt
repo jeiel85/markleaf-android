@@ -5,7 +5,9 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -14,6 +16,7 @@ import com.markleaf.notes.core.security.PasscodeBackoff
 import com.markleaf.notes.core.security.PasscodeHasher
 import com.markleaf.notes.core.text.NoteTitleSource
 import java.util.UUID
+import org.json.JSONObject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
@@ -611,6 +614,68 @@ class AppSettingsRepository internal constructor(
      * the user just flipped (#195). Ordering is preserved — this stays a
      * suspend call on the caller's dispatcher, only shielded from cancellation.
      */
+    /**
+     * The settings that go into a backup (#623, D090): every stored preference
+     * but those that belong to this device — the synced folder and its state,
+     * the lock's attempt counter, biometrics, onboarding, the last opened note
+     * and a custom font, whose file isn't in the backup. The passcode goes
+     * along only when [includePasscode], which the backup sets when it is
+     * encrypted and carries locked notes: without it they couldn't be opened.
+     *
+     * Values are written with their type, so a restore rebuilds the same keys.
+     */
+    suspend fun backupSettings(includePasscode: Boolean): JSONObject {
+        val preferences = dataStore.data.first()
+        val json = JSONObject()
+        for ((key, value) in preferences.asMap()) {
+            if (key.name in DEVICE_ONLY_KEYS) continue
+            if (!includePasscode && key.name in PASSCODE_KEYS) continue
+            if (key.name == EDITOR_FONT.name && value == EditorFont.CUSTOM.name) continue
+            val type = when (value) {
+                is Boolean -> "boolean"
+                is Int -> "int"
+                is Long -> "long"
+                is Float -> "float"
+                is Double -> "double"
+                is String -> "string"
+                else -> continue
+            }
+            json.put(key.name, JSONObject().put("type", type).put("value", value))
+        }
+        return json
+    }
+
+    /**
+     * Writes the settings of a backup over these, in one edit. Device-only keys
+     * are skipped even if a file carries them, and so is a value whose type
+     * doesn't match. The passcode is taken only when this device has none, so
+     * a restore never changes how the locked notes already here are opened.
+     */
+    suspend fun restoreBackupSettings(json: JSONObject) {
+        persist { preferences ->
+            val hasPasscode = preferences[LOCK_PASSCODE_HASH] != null
+            for (name in json.keys()) {
+                if (name in DEVICE_ONLY_KEYS) continue
+                if (name in PASSCODE_KEYS && hasPasscode) continue
+                val entry = json.optJSONObject(name) ?: continue
+                if (!entry.has("value")) continue
+                when (entry.optString("type")) {
+                    "boolean" -> (entry.opt("value") as? Boolean)?.let { preferences[booleanPreferencesKey(name)] = it }
+                    "int" -> (entry.opt("value") as? Number)?.let { preferences[intPreferencesKey(name)] = it.toInt() }
+                    "long" -> (entry.opt("value") as? Number)?.let { preferences[longPreferencesKey(name)] = it.toLong() }
+                    "float" -> (entry.opt("value") as? Number)?.let { preferences[floatPreferencesKey(name)] = it.toFloat() }
+                    "double" -> (entry.opt("value") as? Number)?.let { preferences[doublePreferencesKey(name)] = it.toDouble() }
+                    "string" -> (entry.opt("value") as? String)?.let { preferences[stringPreferencesKey(name)] = it }
+                }
+            }
+            // A backup's passcode only makes sense as a pair.
+            if (!hasPasscode && (preferences[LOCK_PASSCODE_HASH] == null) != (preferences[LOCK_PASSCODE_SALT] == null)) {
+                preferences.remove(LOCK_PASSCODE_HASH)
+                preferences.remove(LOCK_PASSCODE_SALT)
+            }
+        }
+    }
+
     private suspend fun persist(transform: suspend (MutablePreferences) -> Unit) {
         withContext(NonCancellable) {
             dataStore.edit(transform)
@@ -678,5 +743,14 @@ class AppSettingsRepository internal constructor(
         val SIDECAR_MIGRATION_PENDING = booleanPreferencesKey("sidecar_migration_pending")
         val SYNC_KEEP_FILE_NAMES = booleanPreferencesKey("sync_keep_file_names")
         val SYNC_DEVICE_ID = stringPreferencesKey("sync_device_id")
+
+        /** Keys a backup leaves out and a restore never writes (#623, D090). */
+        internal val DEVICE_ONLY_KEYS = setOf(
+            SYNC_FOLDER_URI, SYNC_LAST_SYNCED_AT, SYNC_DEVICE_ID, SYNC_METADATA_MODE, SIDECAR_MIGRATION_PENDING,
+            LOCK_FAILED_ATTEMPTS, LOCK_RETRY_AT, BIOMETRIC_LOCK_ENABLED, ONBOARDING_COMPLETED, RETITLE_PENDING,
+            LAST_OPENED_NOTE_ID, CUSTOM_FONT_FILE, CUSTOM_FONT_NAME
+        ).map { it.name }.toSet()
+
+        internal val PASSCODE_KEYS = setOf(LOCK_PASSCODE_HASH.name, LOCK_PASSCODE_SALT.name)
     }
 }

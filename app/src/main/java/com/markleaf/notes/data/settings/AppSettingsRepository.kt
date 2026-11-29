@@ -47,7 +47,10 @@ class AppSettingsRepository internal constructor(
      *  Robolectric-per-method data dirs can never work with it (#158). */
     constructor(context: Context) : this(context.markleafSettingsDataStore)
 
-    val settings: Flow<AppSettings> = dataStore.data.map { preferences ->
+    val settings: Flow<AppSettings> = dataStore.data.map { preferences -> read(preferences) }
+
+    /** The settings a set of stored preferences means. A value of the wrong type throws. */
+    private fun read(preferences: Preferences): AppSettings =
         AppSettings(
             markdownSyntaxVisibility = preferences[MARKDOWN_SYNTAX_VISIBILITY]
                 ?.let { value -> enumValueOrDefault(value, MarkdownSyntaxVisibility.SHOW) }
@@ -138,7 +141,6 @@ class AppSettingsRepository internal constructor(
             syncKeepFileNames = preferences[SYNC_KEEP_FILE_NAMES] ?: false,
             syncDeviceId = preferences[SYNC_DEVICE_ID]
         )
-    }
 
     suspend fun setOnboardingCompleted(completed: Boolean) {
         persist { preferences ->
@@ -647,9 +649,15 @@ class AppSettingsRepository internal constructor(
 
     /**
      * Writes the settings of a backup over these, in one edit. Device-only keys
-     * are skipped even if a file carries them, and so is a value whose type
-     * doesn't match. The passcode is taken only when this device has none, so
-     * a restore never changes how the locked notes already here are opened.
+     * are skipped even if a file carries them. The passcode is taken only when
+     * this device has none, so a restore never changes how the locked notes
+     * already here are opened.
+     *
+     * The backup says each value's type, but a key's type is this app's, not
+     * the file's: a `"string"` under a key the app reads as a Boolean would
+     * throw on every read from then on (Codex on #630). So a value is kept only
+     * if its type matches what this device already stores under that name, and
+     * the settings still read with it.
      */
     suspend fun restoreBackupSettings(json: JSONObject) {
         persist { preferences ->
@@ -659,13 +667,27 @@ class AppSettingsRepository internal constructor(
                 if (name in PASSCODE_KEYS && hasPasscode) continue
                 val entry = json.optJSONObject(name) ?: continue
                 if (!entry.has("value")) continue
-                when (entry.optString("type")) {
-                    "boolean" -> (entry.opt("value") as? Boolean)?.let { preferences[booleanPreferencesKey(name)] = it }
-                    "int" -> (entry.opt("value") as? Number)?.let { preferences[intPreferencesKey(name)] = it.toInt() }
-                    "long" -> (entry.opt("value") as? Number)?.let { preferences[longPreferencesKey(name)] = it.toLong() }
-                    "float" -> (entry.opt("value") as? Number)?.let { preferences[floatPreferencesKey(name)] = it.toFloat() }
-                    "double" -> (entry.opt("value") as? Number)?.let { preferences[doublePreferencesKey(name)] = it.toDouble() }
-                    "string" -> (entry.opt("value") as? String)?.let { preferences[stringPreferencesKey(name)] = it }
+                val raw = entry.opt("value")
+                val (key, value) = when (entry.optString("type")) {
+                    "boolean" -> booleanPreferencesKey(name) to (raw as? Boolean)
+                    "int" -> intPreferencesKey(name) to (raw as? Number)?.toInt()
+                    "long" -> longPreferencesKey(name) to (raw as? Number)?.toLong()
+                    "float" -> floatPreferencesKey(name) to (raw as? Number)?.toFloat()
+                    "double" -> doublePreferencesKey(name) to (raw as? Number)?.toDouble()
+                    "string" -> stringPreferencesKey(name) to (raw as? String)
+                    else -> continue
+                }
+                if (value == null) continue
+                val stored = preferences.asMap().entries.firstOrNull { it.key.name == name }
+                if (stored != null && stored.value::class != value::class) continue
+                @Suppress("UNCHECKED_CAST")
+                val typedKey = key as Preferences.Key<Any>
+                val before = stored?.value
+                preferences[typedKey] = value
+                // A key this device has never stored has nothing to compare
+                // against; reading the settings with it is the check.
+                if (runCatching { read(preferences) }.isFailure) {
+                    if (before == null) preferences.remove(typedKey) else preferences[typedKey] = before
                 }
             }
             // A backup's passcode only makes sense as a pair.

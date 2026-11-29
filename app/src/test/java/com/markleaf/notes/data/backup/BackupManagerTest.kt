@@ -202,6 +202,51 @@ class BackupManagerTest {
         assertFalse(File(context.filesDir, "attachments/other").exists())
     }
 
+    /** Codex on #630: a zip cut between entries reads to a clean end. */
+    @Test
+    fun aBackupMissingAnAttachmentIsRefusedAndChangesNothing() = runTest {
+        phoneA.noteDao().insertNote(note("a", "with a file").toEntity())
+        File(context.filesDir, "attachments/a").apply { mkdirs() }.resolve("f.bin").writeBytes(byteArrayOf(1))
+        val full = backupOf()
+        File(context.filesDir, "attachments").deleteRecursively()
+        val out = ByteArrayOutputStream()
+        ZipOutputStream(out).use { zip ->
+            java.util.zip.ZipInputStream(ByteArrayInputStream(full)).use { source ->
+                while (true) {
+                    val entry = source.nextEntry ?: break
+                    if (entry.name.startsWith("files/")) continue
+                    zip.putNextEntry(ZipEntry(entry.name))
+                    source.copyTo(zip)
+                    zip.closeEntry()
+                }
+            }
+        }
+
+        try {
+            restoreInto(out.toByteArray())
+            fail("restored")
+        } catch (expected: BackupArchive.Unreadable.Incomplete) {
+        }
+        assertTrue(phoneB.noteDao().getAllNotes().isEmpty())
+    }
+
+    /** Codex on #630: a value's type comes from the app, not from the file. */
+    @Test
+    fun aSettingOfTheWrongTypeIsSkipped() = runTest {
+        settingsB.setNotesLayout(NotesLayout.GRID)
+        val json = org.json.JSONObject()
+            .put("screenshot_protection", org.json.JSONObject().put("type", "string").put("value", "yes"))
+            .put("notes_layout", org.json.JSONObject().put("type", "boolean").put("value", true))
+            .put("notes_show_preview", org.json.JSONObject().put("type", "boolean").put("value", false))
+
+        settingsB.restoreBackupSettings(json)
+
+        val after = settingsB.settings.first()
+        assertFalse(after.screenshotProtection)
+        assertEquals(NotesLayout.GRID, after.notesLayout)
+        assertFalse(after.notesShowPreview)
+    }
+
     @Test
     fun aFileThatIsNotABackupChangesNothing() = runTest {
         phoneB.noteDao().insertNote(note("mine", "keep me").toEntity())

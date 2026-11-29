@@ -70,6 +70,9 @@ object BackupArchive {
     sealed class Unreadable(message: String) : IOException(message) {
         class NotABackup : Unreadable("not a Markleaf backup")
         class Newer(val formatVersion: Int, val appVersion: String) : Unreadable("made by a newer version")
+
+        /** Fewer notes or attachment files than its manifest lists: cut short or changed. */
+        class Incomplete : Unreadable("incomplete backup")
     }
 
     fun write(

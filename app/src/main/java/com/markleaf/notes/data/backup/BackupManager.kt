@@ -101,111 +101,149 @@ class BackupManager(
      * Throws [PasswordNeeded] for an encrypted backup without [password],
      * [BackupCrypto.WrongPasswordOrDamaged] when it doesn't open, and
      * [BackupArchive.Unreadable] for a file that isn't a backup this version
-     * reads. Settings and notes are applied only once the backup's notes have
-     * been read in full, so a wrong file changes nothing.
+     * reads, or one that is incomplete.
+     *
+     * Nothing is applied until the whole file has been read: attachment files
+     * are staged first and counted against the manifest. A file cut short
+     * between two zip entries reads to a clean end, and used to restore its
+     * notes without their attachments (Codex on #630); now it is refused and
+     * the device is left as it was.
      */
     suspend fun restore(input: InputStream, password: CharArray?): RestoreResult =
         withContext(Dispatchers.IO + NonCancellable) {
-            BufferedInputStream(input).use { buffered ->
-                val source = if (isEncrypted(buffered)) {
-                    if (password == null || password.isEmpty()) throw PasswordNeeded()
-                    BackupCrypto.decrypting(buffered, password)
-                } else {
-                    buffered
-                }
-                var added = 0
-                var replaced = 0
-                var kept = 0
-                var files = 0
-                var rows: List<BackupArchive.AttachmentRow> = emptyList()
-                val restoredIds = mutableSetOf<String>()
-                val toMirror = mutableListOf<String>()
-                BackupArchive.read(
-                    source,
-                    onContents = { contents ->
-                        settings.restoreBackupSettings(contents.settings)
-                        val canLock = settings.settings.first().lockPasscodeSet
-                        val importer = NoteImporter(database)
-                        for (incoming in contents.notes) {
-                            // A locked note with no passcode to open it would be
-                            // out of reach; it arrives unlocked instead.
-                            val note = if (incoming.locked && !canLock) incoming.copy(locked = false) else incoming
-                            val existing = database.noteDao().getNoteById(note.id)?.toDomain()
-                            when (decide(existing, note)) {
-                                Merge.ADD -> {
-                                    importer.create(note)
-                                    added++
-                                    toMirror += note.id
-                                }
-                                Merge.REPLACE -> {
-                                    val keptRows = database.attachmentDao().forNote(note.id)
-                                    importer.update(
-                                        note.copy(
-                                            lastImportedAt = existing!!.lastImportedAt,
-                                            remoteSeenAt = existing.remoteSeenAt,
-                                            locked = existing.locked || note.locked
-                                        )
-                                    )
-                                    keptRows.forEach { database.attachmentDao().insert(it) }
-                                    replaced++
-                                    toMirror += note.id
-                                }
-                                Merge.KEEP -> kept++
-                            }
-                            restoredIds += note.id
+            val staging = File(context.cacheDir, STAGING_DIR)
+            staging.deleteRecursively()
+            try {
+                BufferedInputStream(input).use { buffered ->
+                    val source = if (isEncrypted(buffered)) {
+                        if (password == null || password.isEmpty()) throw PasswordNeeded()
+                        BackupCrypto.decrypting(buffered, password)
+                    } else {
+                        buffered
+                    }
+                    var contents: BackupArchive.Contents? = null
+                    var noteIds: Set<String> = emptySet()
+                    var staged = 0
+                    BackupArchive.read(
+                        source,
+                        onContents = { read ->
+                            contents = read
+                            noteIds = read.notes.mapTo(HashSet()) { it.id }
+                        },
+                        onFile = { relativePath, bytes ->
+                            if (stageAttachment(staging, relativePath, bytes, noteIds)) staged++
                         }
-                        rows = contents.attachments
-                    },
-                    onFile = { relativePath, bytes ->
-                        if (writeAttachment(relativePath, bytes, restoredIds)) files++
+                    )
+                    val read = contents ?: throw BackupArchive.Unreadable.NotABackup()
+                    if (staged != read.manifest.attachmentCount || read.notes.size != read.manifest.noteCount) {
+                        throw BackupArchive.Unreadable.Incomplete()
                     }
-                )
-                rows.filter { it.noteId in restoredIds }.forEach { row ->
-                    val file = File(File(File(context.filesDir, AttachmentManager.BASE_DIR), row.noteId), row.fileName)
-                    if (file.isFile && database.noteDao().getNoteById(row.noteId) != null) {
-                        database.attachmentDao().insert(
-                            AttachmentEntity(row.id, row.noteId, row.fileName, row.mimeType, row.addedAt)
-                        )
-                    }
+                    apply(read, staging)
                 }
-                mirror(toMirror)
-                RestoreResult(added, replaced, kept, files)
+            } finally {
+                staging.deleteRecursively()
             }
         }
 
+    private suspend fun apply(contents: BackupArchive.Contents, staging: File): RestoreResult {
+        settings.restoreBackupSettings(contents.settings)
+        val canLock = settings.settings.first().lockPasscodeSet
+        val importer = NoteImporter(database)
+        var added = 0
+        var replaced = 0
+        var kept = 0
+        val toMirror = mutableListOf<String>()
+        val newlyLocked = mutableListOf<String>()
+        for (incoming in contents.notes) {
+            // A locked note with no passcode to open it would be out of reach;
+            // it arrives unlocked instead.
+            val note = if (incoming.locked && !canLock) incoming.copy(locked = false) else incoming
+            val existing = database.noteDao().getNoteById(note.id)?.toDomain()
+            when (decide(existing, note)) {
+                Merge.ADD -> {
+                    importer.create(note)
+                    added++
+                    toMirror += note.id
+                }
+                Merge.REPLACE -> {
+                    val keptRows = database.attachmentDao().forNote(note.id)
+                    val locked = existing!!.locked || note.locked
+                    importer.update(
+                        note.copy(
+                            lastImportedAt = existing.lastImportedAt,
+                            remoteSeenAt = existing.remoteSeenAt,
+                            locked = locked
+                        )
+                    )
+                    keptRows.forEach { database.attachmentDao().insert(it) }
+                    if (locked && !existing.locked) newlyLocked += note.id
+                    replaced++
+                    toMirror += note.id
+                }
+                Merge.KEEP -> kept++
+            }
+        }
+
+        var files = 0
+        val attachmentsRoot = File(context.filesDir, AttachmentManager.BASE_DIR)
+        staging.listFiles()?.forEach { noteDir ->
+            noteDir.listFiles()?.forEach { file ->
+                // An attachment's name is its id: a file of the same name
+                // already here is the same attachment.
+                val target = File(File(attachmentsRoot, noteDir.name), file.name)
+                if (!target.exists()) {
+                    target.parentFile?.mkdirs()
+                    if (file.renameTo(target) || copyThenDelete(file, target)) files++
+                }
+            }
+        }
+        val restoredIds = contents.notes.mapTo(HashSet()) { it.id }
+        contents.attachments.filter { it.noteId in restoredIds }.forEach { row ->
+            val file = File(File(attachmentsRoot, row.noteId), row.fileName)
+            if (file.isFile && database.noteDao().getNoteById(row.noteId) != null) {
+                database.attachmentDao().insert(
+                    AttachmentEntity(row.id, row.noteId, row.fileName, row.mimeType, row.addedAt)
+                )
+            }
+        }
+        mirror(toMirror, newlyLocked)
+        return RestoreResult(added, replaced, kept, files)
+    }
+
     /**
-     * Puts one attachment from the backup in place, unless the note isn't in
-     * the backup or the file is already there: an attachment's name is its id,
-     * so a file of the same name is the same attachment. Paths are checked the
-     * way note links are, which keeps an entry from writing outside the
-     * attachments folder.
+     * Puts one attachment from the backup in [staging], unless its note isn't
+     * in the backup. Paths are checked the way note links are, which keeps an
+     * entry from writing outside the staging folder.
      */
-    private fun writeAttachment(relativePath: String, bytes: InputStream, noteIds: Set<String>): Boolean {
+    private fun stageAttachment(staging: File, relativePath: String, bytes: InputStream, noteIds: Set<String>): Boolean {
         val path = AttachmentManager.relativePathOf(relativePath) ?: return false
         val (_, noteId, fileName) = path.split('/')
         if (noteId !in noteIds) return false
-        val dir = File(File(context.filesDir, AttachmentManager.BASE_DIR), noteId)
-        val target = File(dir, fileName)
+        val target = File(File(staging, noteId).apply { mkdirs() }, fileName)
         if (target.exists()) return false
-        dir.mkdirs()
-        val partial = File(dir, "$fileName.part")
-        partial.outputStream().use { bytes.copyTo(it) }
-        if (!partial.renameTo(target)) {
-            partial.delete()
-            return false
-        }
+        target.outputStream().use { bytes.copyTo(it) }
         return true
     }
+
+    private fun copyThenDelete(from: File, to: File): Boolean = runCatching {
+        from.copyTo(to)
+        from.delete()
+        true
+    }.getOrDefault(false)
 
     /**
      * With a folder linked, restored notes are written to it at once, as
      * linking the folder writes every note. Without this they would reach the
      * folder only when next edited, and another device would never see them.
+     * A note the restore locked loses its plain-text file instead, as locking
+     * it by hand does (Codex on #630).
      */
-    private suspend fun mirror(noteIds: List<String>) {
+    private suspend fun mirror(noteIds: List<String>, newlyLocked: List<String>) {
         if (noteIds.isEmpty()) return
         val current = settings.settings.first()
         val folder = current.syncFolderUriOrNull() ?: return
+        val metadata = current.mirrorMetadata()
+        newlyLocked.forEach { NoteFolderMirror.deleteNote(context, folder, it, metadata) }
         val notes = LocalNoteRepository(database)
         for (id in noteIds) {
             val note = database.noteDao().getNoteById(id)?.toDomain() ?: continue
@@ -215,13 +253,15 @@ class BackupManager(
                 folder,
                 note,
                 current.syncFileExtension,
-                current.mirrorMetadata(),
+                metadata,
                 current.keepsFileNames
             ) { stamped -> notes.updateNote(stamped) }
         }
     }
 
     companion object {
+        private const val STAGING_DIR = "backup-restore"
+
         /**
          * What a restore does with one note. A copy from the backup replaces
          * the device's only when it was edited later; on a tie, or when the

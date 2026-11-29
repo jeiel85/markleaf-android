@@ -121,10 +121,19 @@ class ColoredHighlightTest {
                     .parse("""<mark style="background: #FF000080" onclick="x()">a</mark> ==🔵 b== ==c==""")
             )
 
-        assertTrue(html, html.contains("""<mark style="background: rgba(255, 0, 0, 0.502)">a</mark>"""))
-        assertTrue(html, html.contains("""<mark style="background: rgba(30, 136, 229, 0.400)">🔵 b</mark>"""))
+        assertTrue(html, html.contains("""<mark style="background: rgba(255, 0, 0, 0.502); color: #000000">a</mark>"""))
+        assertTrue(html, html.contains("""<mark style="background: rgba(30, 136, 229, 0.400); color: #000000">🔵 b</mark>"""))
         assertTrue(html, html.contains("<mark>c</mark>"))
         assertTrue(html, !html.contains("onclick"))
+    }
+
+    /** Codex on #628: a dark band kept `<mark>`'s black text in the PDF. */
+    @Test
+    fun thePdfTextOnADarkBandIsWhite() {
+        assertEquals("#FFFFFF", HighlightColors.textCssOnWhitePage(0xFF000080L))
+        assertEquals("#000000", HighlightColors.textCssOnWhitePage(0xFFFFFF00L))
+        // Translucent black is mostly page: the text stays black.
+        assertEquals("#000000", HighlightColors.textCssOnWhitePage(0x20000000L))
     }
 
     private fun contrast(a: Color, b: Color): Double {

@@ -140,7 +140,14 @@ private class HighlightHtmlRenderer(private val context: HtmlNodeRendererContext
         // The colour as parsed, never the attribute as written: a pasted
         // `<mark onclick=…>` reaches the PDF as a plain highlight.
         val color = (node as HighlightNode).color
-        if (color == null) html.tag("mark") else html.tag("mark", mapOf("style" to "background: ${HighlightColors.css(color)}"))
+        // With the text colour the preview would pick, against the white PDF
+        // page: a dark band otherwise kept `<mark>`'s black text (Codex on #628).
+        if (color == null) {
+            html.tag("mark")
+        } else {
+            val style = "background: ${HighlightColors.css(color)}; color: ${HighlightColors.textCssOnWhitePage(color)}"
+            html.tag("mark", mapOf("style" to style))
+        }
         var child = node.firstChild
         while (child != null) {
             val next = child.next
@@ -243,6 +250,21 @@ internal object HighlightColors {
         hex.find(value)?.let { return fromHex(it.groupValues[1]) }
         rgb.find(value)?.let { return fromRgb(it.groupValues[1]) }
         return null
+    }
+
+    /**
+     * Black or white, whichever contrasts more with [argb] laid over a white
+     * page, as the PDF prints it: the same rule the preview uses over its own
+     * background.
+     */
+    fun textCssOnWhitePage(argb: Long): String {
+        val alpha = ((argb shr 24) and 0xFF) / 255.0
+        fun linear(shift: Int): Double {
+            val over = alpha * (((argb shr shift) and 0xFF) / 255.0) + (1 - alpha)
+            return if (over <= 0.04045) over / 12.92 else Math.pow((over + 0.055) / 1.055, 2.4)
+        }
+        val l = 0.2126 * linear(16) + 0.7152 * linear(8) + 0.0722 * linear(0) + 0.05
+        return if (l * l > 0.0525) "#000000" else "#FFFFFF"
     }
 
     /** [argb] as a CSS colour, for the PDF export. */

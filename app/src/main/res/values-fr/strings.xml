@@ -122,6 +122,7 @@
     <string name="quick_insert_wikilink">Lien vers une note</string>
     <string name="quick_insert_image">Image</string>
     <string name="quick_insert_date">Date du jour</string>
+    <string name="quick_insert_pick_date">Choisir une date</string>
     <string name="editor_stats_format">%1$d mots · %2$d caract. · %3$d min</string>
     <string name="focus_mode">Mode concentration</string>
     <string name="exit_focus_mode">Quitter le mode concentration</string>
@@ -296,6 +297,15 @@
     <string name="strike_checked_items_description">Dans l\'aperçu, le texte d\'un élément coché est barré en plus d\'être plus clair. La note elle-même ne change pas.</string>
     <string name="move_checked_items_to_bottom">Déplacer les éléments cochés en bas</string>
     <string name="move_checked_items_to_bottom_description">Cocher un élément, dans l\'aperçu ou avec le bouton de case à cocher, déplace sa ligne et les éléments imbriqués en dessous à la fin de la liste. L\'ordre des lignes change donc dans le fichier de la note. Les éléments d\'une citation ou d\'un encadré ne bougent pas.</string>
+    <string name="date_format_label">Format de date</string>
+    <string name="date_format_description">Comment « Date du jour » et « Choisir une date » écrivent une date, dans l\'insertion rapide / et le panneau de mise en forme. Chaque choix montre ce qu\'il insérerait maintenant. Avec un format qui contient l\'heure, « Choisir une date » demande aussi l\'heure.</string>
+    <string name="date_format_custom">Personnalisé</string>
+    <string name="date_format_pattern">Modèle</string>
+    <string name="date_format_pattern_help">Des lettres comme yyyy, MM, d, EEEE, HH et mm. Mettez les autres mots entre apostrophes droites.</string>
+    <string name="date_format_pattern_invalid">Ce modèle est inutilisable : la date s\'écrit 2026-11-28 jusqu\'à ce qu\'il soit corrigé.</string>
+    <string name="date_format_pattern_example">Insère : %1$s</string>
+    <string name="pick_date_next">Suivant</string>
+    <string name="pick_date_insert">Insérer</string>
     <string name="show_formatting_button">Afficher le bouton de mise en forme</string>
     <string name="show_formatting_button_description">Conserve le bouton Aa sur la ligne au-dessus du clavier. Désactivé, il disparaît ; annuler et rétablir restent, gras, italique et lien apparaissent toujours lorsque vous sélectionnez du texte, et l\'insertion rapide avec / ne change pas. Sans boutons d\'extraits non plus, annuler et rétablir passent dans la barre du haut, et la ligne n\'apparaît que lorsque vous sélectionnez du texte.</string>
     <string name="show_move_line_buttons">Afficher les boutons de déplacement de ligne</string>

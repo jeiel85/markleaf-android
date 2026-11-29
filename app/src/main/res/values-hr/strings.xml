@@ -130,6 +130,7 @@
     <string name="quick_insert_wikilink">Poveznica na bilješku</string>
     <string name="quick_insert_image">Slika</string>
     <string name="quick_insert_date">Današnji datum</string>
+    <string name="quick_insert_pick_date">Odaberi datum</string>
     <string name="editor_stats_format">Riječi: %1$d · Znakovi: %2$d · Min: %3$d</string>
     <string name="focus_mode">Način fokusa</string>
     <string name="exit_focus_mode">Izađi iz načina fokusa</string>
@@ -316,6 +317,15 @@
     <string name="strike_checked_items_description">U pregledu je tekst označene stavke precrtan, a ne samo svjetliji. Sama bilješka se ne mijenja.</string>
     <string name="move_checked_items_to_bottom">Premjesti označene stavke na dno</string>
     <string name="move_checked_items_to_bottom_description">Kad označite stavku, u pregledu ili gumbom za potvrdni okvir, njezin redak i ugniježđene stavke ispod premještaju se na kraj popisa. Time se mijenja redoslijed redaka u datoteci bilješke. Stavke u citatu ili oblačiću ostaju na mjestu.</string>
+    <string name="date_format_label">Format datuma</string>
+    <string name="date_format_description">Kako „Današnji datum“ i „Odaberi datum“ pišu datum u brzom umetanju s / i na ploči za oblikovanje. Svaki izbor pokazuje što bi sada umetnuo. Ako format sadrži vrijeme, „Odaberi datum“ traži i vrijeme.</string>
+    <string name="date_format_custom">Prilagođeno</string>
+    <string name="date_format_pattern">Uzorak</string>
+    <string name="date_format_pattern_help">Slova poput yyyy, MM, d, EEEE, HH i mm. Ostale riječi stavite u jednostruke navodnike.</string>
+    <string name="date_format_pattern_invalid">Ovaj uzorak se ne može koristiti, pa se datum piše kao 2026-11-28 dok ga ne ispravite.</string>
+    <string name="date_format_pattern_example">Umeće: %1$s</string>
+    <string name="pick_date_next">Dalje</string>
+    <string name="pick_date_insert">Umetni</string>
     <string name="show_formatting_button">Prikaži gumb za oblikovanje</string>
     <string name="show_formatting_button_description">Zadržava gumb Aa u retku iznad tipkovnice. Isključeno ga skriva; poništavanje i ponavljanje ostaju, podebljano, kurziv i poveznica i dalje se pojavljuju kad odaberete tekst, a brzo umetanje s / ostaje isto. Ako nema ni gumba isječaka, poništavanje i ponavljanje prelaze u gornju traku, a redak se pojavljuje tek kad odaberete tekst.</string>
     <string name="show_move_line_buttons">Prikaži gumbe za pomicanje redaka</string>

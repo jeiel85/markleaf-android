@@ -197,8 +197,10 @@ object MarkdownEditActions {
      * panel row and `/date` can be pinned to the same output by a test instead
      * of being trusted to agree.
      */
-    fun date(value: TextFieldValue, today: LocalDate): TextFieldValue =
-        replaceSelection(value, today.toString())
+    fun date(value: TextFieldValue, today: LocalDate): TextFieldValue = insertDate(value, today.toString())
+
+    /** [text], a date already written in the user's Date format (#617), at the caret. */
+    fun insertDate(value: TextFieldValue, text: String): TextFieldValue = replaceSelection(value, text)
 
     /** Cycle current line through `# ` -> `## ` -> `### ` -> none -> `# `. */
     fun heading(value: TextFieldValue): TextFieldValue {

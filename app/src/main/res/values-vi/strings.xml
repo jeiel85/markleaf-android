@@ -123,6 +123,7 @@
     <string name="quick_insert_wikilink">Liên kết đến ghi chú</string>
     <string name="quick_insert_image">Hình ảnh</string>
     <string name="quick_insert_date">Ngày hôm nay</string>
+    <string name="quick_insert_pick_date">Chọn ngày</string>
     <string name="editor_stats_format">%1$d từ · %2$d ký tự · %3$d phút</string>
     <string name="focus_mode">Chế độ tập trung</string>
     <string name="exit_focus_mode">Thoát chế độ tập trung</string>
@@ -287,6 +288,15 @@
     <string name="strike_checked_items_description">Trong bản xem trước, chữ của mục đã đánh dấu bị gạch ngang, ngoài màu nhạt hơn. Bản thân ghi chú không thay đổi.</string>
     <string name="move_checked_items_to_bottom">Chuyển mục đã đánh dấu xuống cuối</string>
     <string name="move_checked_items_to_bottom_description">Khi đánh dấu một mục, trong bản xem trước hoặc bằng nút hộp kiểm, dòng của nó và các mục lồng bên dưới sẽ chuyển xuống cuối danh sách. Thao tác này thay đổi thứ tự các dòng trong tệp ghi chú. Mục nằm trong trích dẫn hoặc chú thích được giữ nguyên.</string>
+    <string name="date_format_label">Định dạng ngày</string>
+    <string name="date_format_description">Cách mục Ngày hôm nay và Chọn ngày viết ngày, trong chèn nhanh / và bảng định dạng. Mỗi lựa chọn hiển thị nội dung sẽ được chèn lúc này. Nếu định dạng có giờ, Chọn ngày sẽ hỏi cả giờ.</string>
+    <string name="date_format_custom">Tùy chỉnh</string>
+    <string name="date_format_pattern">Mẫu</string>
+    <string name="date_format_pattern_help">Các chữ như yyyy, MM, d, EEEE, HH và mm. Đặt các từ khác trong dấu nháy đơn.</string>
+    <string name="date_format_pattern_invalid">Không dùng được mẫu này, nên ngày được viết dạng 2026-11-28 cho đến khi bạn sửa.</string>
+    <string name="date_format_pattern_example">Sẽ chèn: %1$s</string>
+    <string name="pick_date_next">Tiếp</string>
+    <string name="pick_date_insert">Chèn</string>
     <string name="show_formatting_button">Hiện nút định dạng</string>
     <string name="show_formatting_button_description">Giữ nút Aa trên hàng phía trên bàn phím. Khi tắt, nút này bị ẩn; hoàn tác và làm lại vẫn còn, đậm, nghiêng và liên kết vẫn xuất hiện khi bạn chọn văn bản, còn chèn nhanh bằng / không thay đổi. Nếu cũng không có nút đoạn mẫu, hoàn tác và làm lại chuyển lên thanh trên cùng, và hàng này chỉ xuất hiện khi bạn chọn văn bản.</string>
     <string name="show_move_line_buttons">Hiện nút di chuyển dòng</string>

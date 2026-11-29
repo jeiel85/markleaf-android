@@ -110,6 +110,8 @@ class AppSettingsRepository internal constructor(
             indentParagraphs = preferences[INDENT_PARAGRAPHS] ?: false,
             strikeCheckedItems = preferences[STRIKE_CHECKED_ITEMS] ?: false,
             moveCheckedItemsToBottom = preferences[MOVE_CHECKED_ITEMS_TO_BOTTOM] ?: false,
+            dateInsertStyle = DateInsertStyle.fromStored(preferences[DATE_INSERT_STYLE]),
+            dateInsertPattern = preferences[DATE_INSERT_PATTERN] ?: "",
             retitlePending = preferences[RETITLE_PENDING] ?: false,
             searchTitlesOnly = preferences[SEARCH_TITLES_ONLY] ?: false,
             lastOpenedNoteId = preferences[LAST_OPENED_NOTE_ID],
@@ -455,6 +457,18 @@ class AppSettingsRepository internal constructor(
         }
     }
 
+    suspend fun setDateInsertStyle(style: DateInsertStyle) {
+        persist { preferences ->
+            preferences[DATE_INSERT_STYLE] = style.name
+        }
+    }
+
+    suspend fun setDateInsertPattern(pattern: String) {
+        persist { preferences ->
+            preferences[DATE_INSERT_PATTERN] = pattern
+        }
+    }
+
     suspend fun setSearchTitlesOnly(titlesOnly: Boolean) {
         persist { preferences ->
             preferences[SEARCH_TITLES_ONLY] = titlesOnly
@@ -619,6 +633,8 @@ class AppSettingsRepository internal constructor(
         val INDENT_PARAGRAPHS = booleanPreferencesKey("indent_paragraphs")
         val STRIKE_CHECKED_ITEMS = booleanPreferencesKey("strike_checked_items")
         val MOVE_CHECKED_ITEMS_TO_BOTTOM = booleanPreferencesKey("move_checked_items_to_bottom")
+        val DATE_INSERT_STYLE = stringPreferencesKey("date_insert_style")
+        val DATE_INSERT_PATTERN = stringPreferencesKey("date_insert_pattern")
         val RETITLE_PENDING = booleanPreferencesKey("retitle_pending")
         val SEARCH_TITLES_ONLY = booleanPreferencesKey("search_titles_only")
         val LAST_OPENED_NOTE_ID = stringPreferencesKey("last_opened_note_id")

@@ -122,6 +122,7 @@
     <string name="quick_insert_wikilink">ノートへのリンク</string>
     <string name="quick_insert_image">画像</string>
     <string name="quick_insert_date">今日の日付</string>
+    <string name="quick_insert_pick_date">日付を選択</string>
     <string name="editor_stats_format">%1$d 語 · %2$d 文字 · %3$d 分</string>
     <string name="focus_mode">集中モード</string>
     <string name="exit_focus_mode">集中モードを終了</string>
@@ -286,6 +287,15 @@
     <string name="strike_checked_items_description">プレビューで、チェックした項目は薄い色に加えて文字に取り消し線が引かれます。ノートの内容は変わりません。</string>
     <string name="move_checked_items_to_bottom">チェックした項目を一番下へ移動</string>
     <string name="move_checked_items_to_bottom_description">プレビューまたはチェックボックスボタンで項目をチェックすると、その行と下にネストされた項目がリストの末尾へ移動します。ノートのファイル内の行の順序が実際に変わります。引用やコールアウト内の項目は移動しません。</string>
+    <string name="date_format_label">日付の形式</string>
+    <string name="date_format_description">/ クイック挿入と書式パネルの「今日の日付」と「日付を選択」が日付を書く形式です。各選択肢には今挿入した場合の表示が出ます。時刻を含む形式では、「日付を選択」で時刻も選びます。</string>
+    <string name="date_format_custom">カスタム</string>
+    <string name="date_format_pattern">パターン</string>
+    <string name="date_format_pattern_help">yyyy、MM、d、EEEE、HH、mm などの文字を使います。ほかの語は一重引用符で囲みます。</string>
+    <string name="date_format_pattern_invalid">このパターンは使えないため、直すまで日付は 2026-11-28 の形式で入ります。</string>
+    <string name="date_format_pattern_example">挿入例: %1$s</string>
+    <string name="pick_date_next">次へ</string>
+    <string name="pick_date_insert">挿入</string>
     <string name="show_formatting_button">書式ボタンを表示</string>
     <string name="show_formatting_button_description">キーボード上の行に Aa ボタンを表示します。オフにすると消えますが、元に戻す・やり直すと、テキストを選択したときの太字・斜体・リンク、/ クイック挿入はそのままです。スニペットボタンもない場合は、元に戻す・やり直すが上部バーに移り、テキストを選択するまでこの行は表示されません。</string>
     <string name="show_move_line_buttons">行移動ボタンを表示</string>

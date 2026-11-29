@@ -109,6 +109,12 @@ data class AppSettings(
      *  the note's file; see [com.markleaf.notes.core.markdown.CheckedItemOrder].
      *  Off by default (#616). */
     val moveCheckedItemsToBottom: Boolean = false,
+    /** How `/date`, Today's date and Pick a date write a date. [DateInsertStyle.ISO]
+     *  by default, which is what they always inserted (#617). */
+    val dateInsertStyle: DateInsertStyle = DateInsertStyle.ISO,
+    /** The java.time pattern [DateInsertStyle.CUSTOM] uses; kept when another
+     *  style is picked, so switching back finds it again (#617). */
+    val dateInsertPattern: String = "",
     /** True while a [NoteRetitler] pass for a new title rule is in flight. Set
      *  before the pass starts and cleared when it finishes; a process death
      *  mid-pass leaves it set so the Settings screen can resume the pass rather

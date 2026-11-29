@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.CheckBox
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.DataObject
+import androidx.compose.material.icons.filled.EditCalendar
 import androidx.compose.material.icons.filled.FormatBold
 import androidx.compose.material.icons.filled.FormatItalic
 import androidx.compose.material.icons.filled.FormatListNumbered
@@ -710,7 +711,8 @@ private val formattingPanelSpec: List<FormattingGroupSpec> = listOf(
             // callouts: one construct must not have two names depending on
             // which door you came through.
             FormattingItemSpec(EditorFormattingAction.WIKILINK, R.string.quick_insert_wikilink, Icons.Default.AddLink),
-            FormattingItemSpec(EditorFormattingAction.DATE, R.string.quick_insert_date, Icons.Default.CalendarToday)
+            FormattingItemSpec(EditorFormattingAction.DATE, R.string.quick_insert_date, Icons.Default.CalendarToday),
+            FormattingItemSpec(EditorFormattingAction.PICK_DATE, R.string.quick_insert_pick_date, Icons.Default.EditCalendar)
         )
     ),
     FormattingGroupSpec(

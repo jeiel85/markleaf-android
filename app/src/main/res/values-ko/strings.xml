@@ -122,6 +122,7 @@
     <string name="quick_insert_wikilink">노트 링크</string>
     <string name="quick_insert_image">이미지</string>
     <string name="quick_insert_date">오늘 날짜</string>
+    <string name="quick_insert_pick_date">날짜 선택</string>
     <string name="editor_stats_format">%1$d 단어 · %2$d자 · %3$d분</string>
     <string name="focus_mode">집중 모드</string>
     <string name="exit_focus_mode">집중 모드 종료</string>
@@ -286,6 +287,15 @@
     <string name="strike_checked_items_description">미리보기에서 체크한 항목은 흐린 색과 함께 글자에 취소선이 그어집니다. 노트 내용은 바뀌지 않습니다.</string>
     <string name="move_checked_items_to_bottom">체크한 항목을 맨 아래로 이동</string>
     <string name="move_checked_items_to_bottom_description">미리보기나 체크박스 버튼으로 항목을 체크하면 그 줄과 아래에 딸린 항목이 목록 끝으로 이동합니다. 노트 파일의 줄 순서가 실제로 바뀝니다. 인용문이나 콜아웃 안의 항목은 그대로 둡니다.</string>
+    <string name="date_format_label">날짜 형식</string>
+    <string name="date_format_description">/ 빠른 삽입과 서식 패널의 오늘 날짜·날짜 선택이 날짜를 쓰는 방식입니다. 각 선택지는 지금 넣으면 들어갈 모습을 보여 줍니다. 시간이 들어간 형식이면 날짜 선택에서 시간도 고릅니다.</string>
+    <string name="date_format_custom">직접 지정</string>
+    <string name="date_format_pattern">패턴</string>
+    <string name="date_format_pattern_help">yyyy, MM, d, EEEE, HH, mm 같은 글자를 씁니다. 다른 단어는 작은따옴표로 감쌉니다.</string>
+    <string name="date_format_pattern_invalid">이 패턴은 쓸 수 없어, 고칠 때까지 날짜를 2026-11-28 형식으로 넣습니다.</string>
+    <string name="date_format_pattern_example">넣는 모습: %1$s</string>
+    <string name="pick_date_next">다음</string>
+    <string name="pick_date_insert">넣기</string>
     <string name="show_formatting_button">서식 버튼 표시</string>
     <string name="show_formatting_button_description">키보드 위 줄에 Aa 버튼을 둡니다. 끄면 사라지며, 실행 취소·다시 실행과 텍스트를 선택했을 때의 굵게·기울임·링크, / 빠른 삽입은 그대로입니다. 스니펫 버튼도 없으면 실행 취소·다시 실행이 위쪽 바로 옮겨 가고, 텍스트를 선택하기 전까지 이 줄은 나타나지 않습니다.</string>
     <string name="show_move_line_buttons">줄 이동 버튼 표시</string>

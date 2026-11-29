@@ -275,6 +275,19 @@ internal fun EditorSettings(
         }
     )
     Spacer(Modifier.height(12.dp))
+    DateFormatSetting(
+        style = appSettings.dateInsertStyle,
+        pattern = appSettings.dateInsertPattern,
+        titleModifier = anchors.item(SettingsItem.DATE_FORMAT),
+        onStyleChange = { style ->
+            HapticFeedback.light(context)
+            scope.launch { settingsRepository.setDateInsertStyle(style) }
+        },
+        onPatternChange = { pattern ->
+            scope.launch { settingsRepository.setDateInsertPattern(pattern) }
+        }
+    )
+    Spacer(Modifier.height(12.dp))
     SettingsSwitchRow(
         title = stringResource(R.string.show_formatting_button),
         titleModifier = anchors.item(SettingsItem.FORMATTING_BUTTON),

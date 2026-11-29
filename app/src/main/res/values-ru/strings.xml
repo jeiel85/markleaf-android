@@ -130,6 +130,7 @@
     <string name="quick_insert_wikilink">Ссылка на заметку</string>
     <string name="quick_insert_image">Изображение</string>
     <string name="quick_insert_date">Сегодняшняя дата</string>
+    <string name="quick_insert_pick_date">Выбрать дату</string>
     <string name="editor_stats_format">Слов: %1$d · символов: %2$d · %3$d мин</string>
     <string name="focus_mode">Режим фокусировки</string>
     <string name="exit_focus_mode">Выйти из режима фокусировки</string>
@@ -327,6 +328,15 @@
     <string name="strike_checked_items_description">В предпросмотре текст отмеченного пункта не только становится бледнее, но и зачёркивается. Сама заметка не меняется.</string>
     <string name="move_checked_items_to_bottom">Перемещать отмеченные пункты вниз</string>
     <string name="move_checked_items_to_bottom_description">Когда пункт отмечается в предпросмотре или кнопкой флажка, его строка вместе с вложенными пунктами переносится в конец списка. Это меняет порядок строк в файле заметки. Пункты внутри цитаты или выноски остаются на месте.</string>
+    <string name="date_format_label">Формат даты</string>
+    <string name="date_format_description">Как «Сегодняшняя дата» и «Выбрать дату» записывают дату в быстрой вставке через / и на панели форматирования. Каждый вариант показывает, что он вставил бы сейчас. Если в формате есть время, «Выбрать дату» спросит и время.</string>
+    <string name="date_format_custom">Свой</string>
+    <string name="date_format_pattern">Шаблон</string>
+    <string name="date_format_pattern_help">Буквы вроде yyyy, MM, d, EEEE, HH и mm. Другие слова заключите в одинарные кавычки.</string>
+    <string name="date_format_pattern_invalid">Этот шаблон нельзя использовать, поэтому дата пишется как 2026-11-28, пока он не исправлен.</string>
+    <string name="date_format_pattern_example">Вставит: %1$s</string>
+    <string name="pick_date_next">Далее</string>
+    <string name="pick_date_insert">Вставить</string>
     <string name="show_formatting_button">Показывать кнопку форматирования</string>
     <string name="show_formatting_button_description">Кнопка Aa остаётся на панели над клавиатурой. Если выключить, она скрывается; отмена и повтор остаются, жирный, курсив и ссылка по-прежнему появляются при выделении текста, а быстрая вставка через / не меняется. Если нет и кнопок фрагментов, отмена и повтор переходят на верхнюю панель, а строка над клавиатурой появляется только при выделении текста.</string>
     <string name="show_move_line_buttons">Показывать кнопки перемещения строк</string>

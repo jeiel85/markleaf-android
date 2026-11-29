@@ -55,6 +55,7 @@ internal enum class SettingsItem(
     MOVE_CHECKED_TO_BOTTOM(
         SettingsCategory.EDITOR, R.string.move_checked_items_to_bottom, R.string.move_checked_items_to_bottom_description
     ),
+    DATE_FORMAT(SettingsCategory.EDITOR, R.string.date_format_label, R.string.date_format_description),
     FORMATTING_BUTTON(SettingsCategory.EDITOR, R.string.show_formatting_button, R.string.show_formatting_button_description),
     MOVE_LINE_BUTTONS(SettingsCategory.EDITOR, R.string.show_move_line_buttons, R.string.show_move_line_buttons_description),
     PREVIEW_BUTTON_IN_ROW(

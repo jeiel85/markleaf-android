@@ -22,7 +22,8 @@ internal enum class QuickInsertCommand(
     CALLOUT(listOf("callout", "note", "notice")),
     WIKILINK(listOf("wiki", "wikilink", "note", "link")),
     IMAGE(listOf("image", "photo", "picture", "attachment")),
-    DATE(listOf("date", "today"))
+    DATE(listOf("date", "today")),
+    PICK_DATE(listOf("pick", "calendar", "time", "datetime"))
 }
 
 /**
@@ -57,6 +58,7 @@ internal fun QuickInsertCommand.panelEquivalent(): EditorFormattingAction = when
     QuickInsertCommand.WIKILINK -> EditorFormattingAction.WIKILINK
     QuickInsertCommand.IMAGE -> EditorFormattingAction.IMAGE
     QuickInsertCommand.DATE -> EditorFormattingAction.DATE
+    QuickInsertCommand.PICK_DATE -> EditorFormattingAction.PICK_DATE
 }
 
 internal data class QuickInsertQuery(
@@ -122,13 +124,15 @@ internal fun applyQuickInsertCommand(
     command: QuickInsertCommand,
     today: LocalDate = LocalDate.now(),
     // The same labels the panel's table row uses; see EditorFormattingAction.applyTo.
-    tableHeaders: MarkdownEditActions.TableHeaders = MarkdownEditActions.TableHeaders.ENGLISH
+    tableHeaders: MarkdownEditActions.TableHeaders = MarkdownEditActions.TableHeaders.ENGLISH,
+    // The date in the user's Date format (#617), as the panel row gets it.
+    dateText: String = today.toString()
 ): TextFieldValue {
     if (query.start !in 0..value.text.length || query.end !in query.start..value.text.length) {
         return value
     }
 
-    val insertion = insertionFor(command, today, tableHeaders)
+    val insertion = insertionFor(command, dateText, tableHeaders)
     val updated = value.text.replaceRange(query.start, query.end, insertion.text)
     return value.copy(
         text = updated,
@@ -146,7 +150,7 @@ private data class QuickInsertion(
 
 private fun insertionFor(
     command: QuickInsertCommand,
-    today: LocalDate,
+    dateText: String,
     tableHeaders: MarkdownEditActions.TableHeaders
 ): QuickInsertion = when (command) {
     QuickInsertCommand.HEADING_1 -> QuickInsertion("# ")
@@ -170,5 +174,7 @@ private fun insertionFor(
         caretOffset = MarkdownEditActions.WIKILINK_CARET_OFFSET
     )
     QuickInsertCommand.IMAGE -> QuickInsertion("")
-    QuickInsertCommand.DATE -> QuickInsertion(today.toString())
+    QuickInsertCommand.DATE -> QuickInsertion(dateText)
+    // Like IMAGE: the `/` query goes, and the editor opens the picker.
+    QuickInsertCommand.PICK_DATE -> QuickInsertion("")
 }

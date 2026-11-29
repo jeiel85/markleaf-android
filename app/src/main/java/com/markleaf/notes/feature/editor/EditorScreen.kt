@@ -1,5 +1,6 @@
 package com.markleaf.notes.feature.editor
 
+import android.text.format.DateFormat
 import android.util.Log
 import android.widget.Toast
 import com.markleaf.notes.BuildConfig
@@ -72,6 +73,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -143,6 +145,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Instant
+import java.time.LocalDateTime
 
 internal fun editorSaveTime(
     persistedContent: String,
@@ -798,7 +801,19 @@ fun EditorScreen(
     val quickInsertQuery by remember {
         derivedStateOf { detectQuickInsertQuery(editorState) }
     }
-    val allQuickInsertItems = quickInsertDisplayItems()
+    // The date as the user's Date format writes it (#617), read at the moment of
+    // inserting so a note kept open past midnight gets the new day.
+    val appLocale = LocalConfiguration.current.locales[0]
+    val formatDate: (LocalDateTime) -> String = { dateTime ->
+        formatInsertedDate(
+            dateTime = dateTime,
+            style = appSettings.dateInsertStyle,
+            customPattern = appSettings.dateInsertPattern,
+            locale = appLocale,
+            is24Hour = DateFormat.is24HourFormat(context)
+        )
+    }
+    val allQuickInsertItems = quickInsertDisplayItems(dateExample = formatDate(LocalDateTime.now()))
     val quickInsertItems = remember(quickInsertQuery, allQuickInsertItems) {
         val query = quickInsertQuery ?: return@remember emptyList()
         val filtered = filterQuickInsertCommands(
@@ -818,6 +833,7 @@ fun EditorScreen(
     var overflowExpanded by remember(noteId) { mutableStateOf(false) }
     var pendingExport by remember(noteId) { mutableStateOf<Note?>(null) }
     var imageAltEditing by remember(noteId) { mutableStateOf<Pair<String, String>?>(null) }
+    var isPickingDate by rememberSaveable(noteId) { mutableStateOf(false) }
     val imagePickerLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
@@ -861,7 +877,7 @@ fun EditorScreen(
     )
     val applyFormattingAction: (EditorFormattingAction) -> Unit = { action ->
         HapticFeedback.light(context)
-        when (val result = action.applyTo(editorState, tableHeaders = tableHeaders)) {
+        when (val result = action.applyTo(editorState, tableHeaders = tableHeaders, dateText = formatDate(LocalDateTime.now()))) {
             is EditorFormattingResult.Edited -> {
                 // Checking the caret's task with "Move checked items to the
                 // bottom" on sends it to the end of its list, caret and all (#616).
@@ -876,6 +892,9 @@ fun EditorScreen(
             }
             EditorFormattingResult.PickImage -> {
                 imagePickerLauncher.launch(arrayOf("image/*"))
+            }
+            EditorFormattingResult.PickDate -> {
+                isPickingDate = true
             }
             is EditorFormattingResult.Refused -> {
                 Toast.makeText(context, result.message, Toast.LENGTH_SHORT).show()
@@ -2037,12 +2056,23 @@ fun EditorScreen(
                     val onQuickInsertPick: (QuickInsertCommand) -> Unit = pick@{ command ->
                         val query = detectQuickInsertQuery(editorState) ?: return@pick
                         HapticFeedback.light(context)
-                        applyEdit(applyQuickInsertCommand(editorState, query, command, tableHeaders = tableHeaders))
+                        applyEdit(
+                            applyQuickInsertCommand(
+                                editorState,
+                                query,
+                                command,
+                                tableHeaders = tableHeaders,
+                                dateText = formatDate(LocalDateTime.now())
+                            )
+                        )
                         quickInsertSelectedIndex = 0
                         shouldRequestEditorFocus = true
                         if (isLoaded) saver.requestSave()
                         if (command == QuickInsertCommand.IMAGE) {
                             imagePickerLauncher.launch(arrayOf("image/*"))
+                        }
+                        if (command == QuickInsertCommand.PICK_DATE) {
+                            isPickingDate = true
                         }
                     }
                     if (titleSource.isNamedByHand && noteId != null && !isFocusMode) {
@@ -2324,6 +2354,22 @@ fun EditorScreen(
                 }
             }
         }
+    }
+
+    if (isPickingDate) {
+        DateTimePickDialog(
+            withTime = appSettings.dateInsertStyle.writesTime(appSettings.dateInsertPattern),
+            onDismiss = {
+                isPickingDate = false
+                shouldRequestEditorFocus = true
+            },
+            onPick = { picked ->
+                isPickingDate = false
+                applyEdit(MarkdownEditActions.insertDate(editorState, formatDate(picked)))
+                shouldRequestEditorFocus = true
+                if (isLoaded) saver.requestSave()
+            }
+        )
     }
 
     imageAltEditing?.let { (path, currentAlt) ->

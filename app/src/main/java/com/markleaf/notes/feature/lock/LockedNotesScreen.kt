@@ -195,7 +195,7 @@ private fun NoPasscodeState(onOpenSettings: () -> Unit) {
  * Remaining backoff as `m:ss`, rounded up so a fresh 30s wait never reads "0:29".
  * Digits follow the device locale.
  */
-private fun formatLockoutWait(millis: Long): String {
+internal fun formatLockoutWait(millis: Long): String {
     val totalSeconds = ((millis + 999L) / 1_000L).toInt()
     return String.format(Locale.getDefault(), "%d:%02d", totalSeconds / 60, totalSeconds % 60)
 }

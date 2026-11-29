@@ -118,6 +118,8 @@ internal enum class SettingsItem(
     SYNC_CENTER(SettingsCategory.SYNC, R.string.sync_center_title),
     EXPORT_ALL(SettingsCategory.SYNC, R.string.export_all_notes, R.string.export_all_notes_description),
     EXPORT_TAG(SettingsCategory.SYNC, R.string.export_tag_notes),
+    BACKUP(SettingsCategory.SYNC, R.string.backup_create, R.string.backup_description),
+    RESTORE(SettingsCategory.SYNC, R.string.backup_restore),
     // Only on the page in sideload builds (D074); store builds leave it out of
     // the catalogue through `include`.
     UPDATE_CHECK(SettingsCategory.ABOUT, R.string.update_check_title, R.string.update_check_description),

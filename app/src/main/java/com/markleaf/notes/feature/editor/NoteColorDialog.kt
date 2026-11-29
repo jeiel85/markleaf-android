@@ -90,13 +90,18 @@ internal fun contentColorOn(background: Color): Color {
     return if (l * l > 0.0525f) Color.Black else Color.White
 }
 
-/** Wraps [content] in [noteColorScheme] when the note has a colour of its own. */
+/**
+ * Wraps [content] in [noteColorScheme]: the note's colours when it has its
+ * own, the theme's otherwise.
+ *
+ * Always through the same [MaterialTheme] call, with or without a colour.
+ * Calling [content] directly when there is none would put it at a different
+ * place in the composition, so picking the first colour would dispose the
+ * editor under it and build a new one: the text field, Undo and the screen's
+ * leave handling all reset by choosing a colour.
+ */
 @Composable
 internal fun NoteColorTheme(color: String?, content: @Composable () -> Unit) {
-    if (color == null) {
-        content()
-        return
-    }
     MaterialTheme(
         colorScheme = noteColorScheme(MaterialTheme.colorScheme, color),
         typography = MaterialTheme.typography,

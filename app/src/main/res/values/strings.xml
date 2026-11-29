@@ -332,6 +332,14 @@
     <string name="show_move_line_buttons_description">Adds up and down buttons to the row above the keyboard. Each tap swaps the line the cursor is on, or every selected line, with the line above or below. With them on, undo and redo stay on that row.</string>
     <string name="show_preview_button_in_row">Show preview button above the keyboard</string>
     <string name="show_preview_button_in_row_description">Adds a Preview button to the row above the keyboard, after Aa, so you can check how the note looks without reaching for the top bar. The top bar keeps its button too.</string>
+    <string name="formatting_hints">Show example words as hints</string>
+    <string name="formatting_hints_description">Bold, italic, strikethrough, inline code and link with nothing selected insert only the marks and show the example word in grey. Typing replaces it, so there is nothing to delete, and the grey word is never saved in the note.</string>
+    <string name="row_formatting_actions_label">Formatting buttons on the row</string>
+    <string name="row_formatting_actions_description">Puts buttons from the formatting panel on the row above the keyboard, after Aa, in the order you choose. They scroll along with your snippet buttons.</string>
+    <string name="row_formatting_actions_add">Add button</string>
+    <string name="row_formatting_actions_move_up">Move %1$s up</string>
+    <string name="row_formatting_actions_move_down">Move %1$s down</string>
+    <string name="row_formatting_actions_remove">Remove %1$s</string>
     <string name="move_line_up">Move line up</string>
     <string name="move_line_down">Move line down</string>
     <string name="snippet_buttons_label">Snippet buttons</string>
@@ -369,6 +377,8 @@
     <string name="shortcut_note_hidden_label">Unavailable</string>
     <string name="open_notes_in_preview">Open notes in preview</string>
     <string name="open_notes_in_preview_description">Show a note\'s rendered preview when you open it instead of the edit view. New notes still open for editing. Tip: long-press the preview/edit icon in a note to toggle this.</string>
+    <string name="double_tap_preview_to_edit">Double-tap the preview to edit</string>
+    <string name="double_tap_preview_to_edit_description">A double tap anywhere in a note\'s preview switches to editing. Off by default, because a double tap on text in the preview selects a word.</string>
     <string name="open_notes_at">Open notes at</string>
     <string name="open_notes_at_top">Top</string>
     <string name="open_notes_at_bottom">Bottom</string>

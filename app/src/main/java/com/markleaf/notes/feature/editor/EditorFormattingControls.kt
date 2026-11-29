@@ -6,6 +6,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,6 +30,7 @@ import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.CheckBox
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.DataObject
 import androidx.compose.material.icons.filled.EditCalendar
@@ -131,7 +133,10 @@ internal data class EditorFormattingUiState(
     val canMoveLineDown: Boolean = false,
     val showPreview: Boolean = false,
     // Whether a recorder app takes the hand-off (#619); without one the row is left out.
-    val canRecordAudio: Boolean = false
+    val canRecordAudio: Boolean = false,
+    // Panel actions the user put on the entry row, in order (#624). Like the
+    // snippets they ride on the entry row only.
+    val rowActions: List<EditorFormattingAction> = emptyList()
 )
 
 private data class FormattingItem(
@@ -265,6 +270,10 @@ internal fun EditorFormattingControls(
                         if (state.expanded) onExpandedChange(false)
                         onPreview()
                     },
+                    onAction = { action ->
+                        if (state.expanded) onExpandedChange(false)
+                        onAction(action)
+                    },
                     undoActions = {
                         UndoActions(state = state, onUndo = onUndo, onRedo = onRedo)
                         MoveLineActions(state = state, onMoveLine = onMoveLine)
@@ -284,6 +293,7 @@ private fun FormattingEntryRow(
     onExpandedChange: (Boolean) -> Unit,
     onSnippet: (SnippetButton) -> Unit,
     onPreview: () -> Unit,
+    onAction: (EditorFormattingAction) -> Unit,
     undoActions: @Composable () -> Unit
 ) {
     val label = stringResource(R.string.formatting)
@@ -336,16 +346,29 @@ private fun FormattingEntryRow(
                 onClick = onPreview
             )
         }
-        if (state.snippets.isNotEmpty()) {
+        val rowActions = state.rowActions.filter {
+            state.canRecordAudio || it != EditorFormattingAction.RECORD_AUDIO
+        }
+        if (state.snippets.isNotEmpty() || rowActions.isNotEmpty()) {
             // The snippets scroll among themselves so undo, redo and `Aa` stay
             // put however many there are — the same reason undo disables
-            // rather than disappears.
+            // rather than disappears. The user's own formatting buttons (#624)
+            // come first and scroll with them.
             Row(
                 modifier = Modifier
                     .weight(1f)
                     .horizontalScroll(rememberScrollState()),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                rowActions.forEach { action ->
+                    val spec = formattingItemSpec(action) ?: return@forEach
+                    UndoActionButton(
+                        icon = spec.icon,
+                        labelRes = spec.labelRes,
+                        enabled = state.enabled,
+                        onClick = { onAction(action) }
+                    )
+                }
                 state.snippets.forEach { snippet ->
                     SnippetRowButton(
                         snippet = snippet,
@@ -602,31 +625,49 @@ private fun FormattingPanel(
         shape = MaterialTheme.shapes.small,
         tonalElevation = 1.dp
     ) {
-        Column(
-            modifier = Modifier
-                .heightIn(max = 268.dp)
-                .verticalScroll(rememberScrollState())
-                .padding(vertical = 4.dp)
-        ) {
-            var actionIndex = 0
-            groups.forEach { group ->
-                Text(
-                    text = group.label,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier
-                        .semantics { heading() }
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
-                )
-                group.items.forEach { item ->
-                    val currentIndex = actionIndex
-                    FormattingActionRow(
-                        item = item,
-                        onClick = { onAction(item.action) },
-                        onFocused = { focusedIndex = currentIndex },
-                        modifier = Modifier.focusRequester(actionFocusRequesters[currentIndex])
+        // The close button sits over the first group's heading, whose right
+        // side is empty, so it costs the list no height and doesn't scroll
+        // away (#625). Tapping the note or `Aa` again also closes the panel.
+        Box {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 268.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(vertical = 4.dp)
+            ) {
+                var actionIndex = 0
+                groups.forEach { group ->
+                    Text(
+                        text = group.label,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier
+                            .semantics { heading() }
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
                     )
-                    actionIndex++
+                    group.items.forEach { item ->
+                        val currentIndex = actionIndex
+                        FormattingActionRow(
+                            item = item,
+                            onClick = { onAction(item.action) },
+                            onFocused = { focusedIndex = currentIndex },
+                            modifier = Modifier.focusRequester(actionFocusRequesters[currentIndex])
+                        )
+                        actionIndex++
+                    }
+                }
+            }
+            val closeLabel = stringResource(R.string.close)
+            Box(Modifier.align(Alignment.TopEnd)) {
+                FormattingTooltip(label = closeLabel) {
+                    IconButton(
+                        onClick = onDismiss,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .semantics { contentDescription = closeLabel }
+                    ) {
+                        Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(20.dp))
+                    }
                 }
             }
         }
@@ -750,6 +791,16 @@ private val formattingPanelSpec: List<FormattingGroupSpec> = listOf(
         )
     )
 )
+
+/** An action's label and icon as the panel draws them, or null for one it doesn't offer. */
+private fun formattingItemSpec(action: EditorFormattingAction): FormattingItemSpec? =
+    formattingPanelSpec.firstNotNullOfOrNull { group -> group.items.firstOrNull { it.action == action } }
+
+/** The label for [action], for the settings list of row buttons (#624). */
+internal fun formattingActionLabelRes(action: EditorFormattingAction): Int? = formattingItemSpec(action)?.labelRes
+
+/** The icon for [action], for the settings list of row buttons (#624). */
+internal fun formattingActionIcon(action: EditorFormattingAction): ImageVector? = formattingItemSpec(action)?.icon
 
 /** Every action the panel can reach, for the parity gate. */
 internal val formattingPanelActions: List<EditorFormattingAction>

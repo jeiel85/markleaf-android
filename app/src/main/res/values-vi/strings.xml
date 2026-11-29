@@ -311,6 +311,14 @@
     <string name="show_move_line_buttons_description">Thêm nút lên và xuống vào hàng phía trên bàn phím. Mỗi lần chạm sẽ đổi chỗ dòng có con trỏ, hoặc mọi dòng đang chọn, với dòng phía trên hoặc phía dưới. Khi bật, hoàn tác và làm lại vẫn ở trên hàng đó.</string>
     <string name="show_preview_button_in_row">Hiện nút xem trước phía trên bàn phím</string>
     <string name="show_preview_button_in_row_description">Thêm nút xem trước vào hàng phía trên bàn phím, sau Aa, để xem ghi chú trông thế nào mà không phải với lên thanh trên cùng. Thanh trên cùng vẫn giữ nút của nó.</string>
+    <string name="formatting_hints">Hiện từ mẫu dưới dạng gợi ý</string>
+    <string name="formatting_hints_description">Khi không chọn gì, đậm, nghiêng, gạch ngang, mã nội dòng và liên kết chỉ chèn ký hiệu và hiện từ mẫu màu xám. Gõ chữ sẽ thay chỗ từ đó nên không cần xoá gì, và từ màu xám không bao giờ được lưu vào ghi chú.</string>
+    <string name="row_formatting_actions_label">Nút định dạng trên thanh</string>
+    <string name="row_formatting_actions_description">Đặt các nút trong bảng định dạng lên thanh phía trên bàn phím, sau Aa, theo thứ tự bạn chọn. Chúng cuộn cùng các nút đoạn mẫu.</string>
+    <string name="row_formatting_actions_add">Thêm nút</string>
+    <string name="row_formatting_actions_move_up">Chuyển %1$s lên</string>
+    <string name="row_formatting_actions_move_down">Chuyển %1$s xuống</string>
+    <string name="row_formatting_actions_remove">Bỏ %1$s</string>
     <string name="move_line_up">Di chuyển dòng lên</string>
     <string name="move_line_down">Di chuyển dòng xuống</string>
     <string name="snippet_buttons_label">Nút đoạn mẫu</string>
@@ -348,6 +356,8 @@
     <string name="shortcut_note_hidden_label">Không khả dụng</string>
     <string name="open_notes_in_preview">Mở ghi chú ở chế độ xem trước</string>
     <string name="open_notes_in_preview_description">Hiện bản xem trước đã hiển thị định dạng khi mở ghi chú, thay vì chế độ sửa. Ghi chú mới vẫn mở để sửa. Mẹo: nhấn giữ biểu tượng xem trước/sửa trong ghi chú để bật hoặc tắt tùy chọn này.</string>
+    <string name="double_tap_preview_to_edit">Chạm hai lần vào bản xem trước để sửa</string>
+    <string name="double_tap_preview_to_edit_description">Chạm hai lần vào bất kỳ đâu trong bản xem trước của ghi chú sẽ chuyển sang chỉnh sửa. Mặc định tắt, vì chạm hai lần vào chữ trong bản xem trước sẽ chọn một từ.</string>
     <string name="open_notes_at">Mở ghi chú tại</string>
     <string name="open_notes_at_top">Đầu trang</string>
     <string name="open_notes_at_bottom">Cuối trang</string>

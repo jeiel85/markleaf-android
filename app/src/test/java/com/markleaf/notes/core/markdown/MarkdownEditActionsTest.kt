@@ -1241,4 +1241,27 @@ class MarkdownEditActionsTest {
         assertTrue(result.text, result.text.startsWith(MarkdownEditActions.CALLOUT_HEAD))
         assertTrue(result.text, result.text.endsWith("abc"))
     }
+
+    /** #626: a note that starts with a blank line, caret at 0. */
+    @Test
+    fun wrappingAtTheCaretOnAnEmptyFirstLineInsertsMarkersInsteadOfThrowing() {
+        val note = "\n- [ ] 1![](attachments/a/b.png)"
+        val actions = listOf<(TextFieldValue) -> TextFieldValue>(
+            MarkdownEditActions::bold,
+            MarkdownEditActions::italic,
+            MarkdownEditActions::strikethrough,
+            MarkdownEditActions::inlineCode
+        )
+        for (action in actions) {
+            val result = action(TextFieldValue(note, selection = TextRange(0)))
+            assertTrue(result.text, result.text.endsWith(note))
+            assertTrue(result.text, result.text.length > note.length)
+        }
+    }
+
+    @Test
+    fun headingOnAnEmptyFirstLineTurnsThatLineIntoAHeadingNotTheNextOne() {
+        val result = MarkdownEditActions.heading(TextFieldValue("\n# Title", selection = TextRange(0)))
+        assertEquals("# \n# Title", result.text)
+    }
 }

@@ -351,6 +351,14 @@
     <string name="show_move_line_buttons_description">Добавляет кнопки «вверх» и «вниз» на панель над клавиатурой. Каждое нажатие меняет местами строку с курсором или все выделенные строки со строкой выше или ниже. Когда они включены, отмена и повтор остаются на этой панели.</string>
     <string name="show_preview_button_in_row">Показывать кнопку предпросмотра над клавиатурой</string>
     <string name="show_preview_button_in_row_description">Добавляет кнопку предпросмотра на панель над клавиатурой, после Aa, чтобы посмотреть, как выглядит заметка, не дотягиваясь до верхней панели. Кнопка на верхней панели тоже остаётся.</string>
+    <string name="formatting_hints">Показывать слова-примеры подсказкой</string>
+    <string name="formatting_hints_description">Жирный, курсив, зачёркнутый, встроенный код и ссылка без выделения вставляют только символы разметки, а слово-пример показывают серым. Набранный текст встаёт на его место, удалять ничего не нужно, и серое слово никогда не сохраняется в заметке.</string>
+    <string name="row_formatting_actions_label">Кнопки форматирования в строке</string>
+    <string name="row_formatting_actions_description">Размещает кнопки с панели форматирования в строке над клавиатурой, после Aa, в выбранном вами порядке. Они прокручиваются вместе с кнопками фрагментов.</string>
+    <string name="row_formatting_actions_add">Добавить кнопку</string>
+    <string name="row_formatting_actions_move_up">Переместить «%1$s» вверх</string>
+    <string name="row_formatting_actions_move_down">Переместить «%1$s» вниз</string>
+    <string name="row_formatting_actions_remove">Убрать «%1$s»</string>
     <string name="move_line_up">Переместить строку вверх</string>
     <string name="move_line_down">Переместить строку вниз</string>
     <string name="snippet_buttons_label">Кнопки фрагментов</string>
@@ -388,6 +396,8 @@
     <string name="shortcut_note_hidden_label">Недоступно</string>
     <string name="open_notes_in_preview">Открывать заметки в предпросмотре</string>
     <string name="open_notes_in_preview_description">При открытии показывать заметку в режиме предпросмотра, а не редактирования. Новые заметки по-прежнему открываются для редактирования. Совет: нажмите и удерживайте значок предпросмотра/редактирования в заметке, чтобы переключить этот параметр.</string>
+    <string name="double_tap_preview_to_edit">Двойное касание предпросмотра для правки</string>
+    <string name="double_tap_preview_to_edit_description">Двойное касание в любом месте предпросмотра заметки переключает на правку. По умолчанию выключено, потому что двойное касание текста в предпросмотре выделяет слово.</string>
     <string name="open_notes_at">Открывать заметки</string>
     <string name="open_notes_at_top">В начале</string>
     <string name="open_notes_at_bottom">В конце</string>

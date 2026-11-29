@@ -310,6 +310,14 @@
     <string name="show_move_line_buttons_description">キーボード上の行に上・下ボタンを追加します。押すたびに、カーソルのある行、または選択したすべての行が、上か下の行と入れ替わります。オンにすると、元に戻す・やり直すもキーボード上の行に残ります。</string>
     <string name="show_preview_button_in_row">キーボードの上にプレビューボタンを表示</string>
     <string name="show_preview_button_in_row_description">キーボード上の行の Aa の後にプレビューボタンを追加し、上部バーまで手を伸ばさずにノートの見た目を確認できるようにします。上部バーのボタンもそのまま残ります。</string>
+    <string name="formatting_hints">例の語をヒントとして表示</string>
+    <string name="formatting_hints_description">何も選択せずに太字・斜体・取り消し線・インラインコード・リンクを入れると、記号だけを入れて例の語を灰色で表示します。入力するとその場所が埋まるので消す必要がなく、灰色の語はノートに保存されません。</string>
+    <string name="row_formatting_actions_label">キーボード上の書式ボタン</string>
+    <string name="row_formatting_actions_description">書式パネルのボタンを、キーボード上の行の Aa の後ろに好きな順で置きます。スニペットボタンと一緒に横にスクロールします。</string>
+    <string name="row_formatting_actions_add">ボタンを追加</string>
+    <string name="row_formatting_actions_move_up">%1$s を上へ移動</string>
+    <string name="row_formatting_actions_move_down">%1$s を下へ移動</string>
+    <string name="row_formatting_actions_remove">%1$s を削除</string>
     <string name="move_line_up">行を上へ移動</string>
     <string name="move_line_down">行を下へ移動</string>
     <string name="snippet_buttons_label">スニペットボタン</string>
@@ -347,6 +355,8 @@
     <string name="shortcut_note_hidden_label">利用不可</string>
     <string name="open_notes_in_preview">ノートをプレビューで開く</string>
     <string name="open_notes_in_preview_description">ノートを開いたときに編集画面ではなくプレビューを表示します。新しいノートは編集で開きます。ノート内でプレビュー/編集アイコンを長押しすると切り替えられます。</string>
+    <string name="double_tap_preview_to_edit">プレビューをダブルタップして編集</string>
+    <string name="double_tap_preview_to_edit_description">ノートのプレビューのどこかをダブルタップすると編集に切り替わります。プレビューの文字をダブルタップすると単語が選択されるため、初期設定ではオフです。</string>
     <string name="open_notes_at">ノートを開く位置</string>
     <string name="open_notes_at_top">先頭</string>
     <string name="open_notes_at_bottom">末尾</string>

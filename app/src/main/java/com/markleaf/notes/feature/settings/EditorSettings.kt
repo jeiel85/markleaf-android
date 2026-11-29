@@ -327,6 +327,27 @@ internal fun EditorSettings(
         }
     )
     Spacer(Modifier.height(12.dp))
+    SettingsSwitchRow(
+        title = stringResource(R.string.formatting_hints),
+        titleModifier = anchors.item(SettingsItem.FORMATTING_HINTS),
+        description = stringResource(R.string.formatting_hints_description),
+        checked = appSettings.formattingHints,
+        onCheckedChange = { checked ->
+            HapticFeedback.light(context)
+            scope.launch {
+                settingsRepository.setFormattingHints(checked)
+            }
+        }
+    )
+    Spacer(Modifier.height(12.dp))
+    RowFormattingActionsSetting(
+        actions = appSettings.rowFormattingActions,
+        titleModifier = anchors.item(SettingsItem.ROW_FORMATTING_ACTIONS),
+        onChange = { actions ->
+            scope.launch { settingsRepository.setRowFormattingActions(actions) }
+        }
+    )
+    Spacer(Modifier.height(12.dp))
     SnippetButtonsSetting(
         buttons = appSettings.snippetButtons,
         storedListUnreadable = appSettings.snippetButtonsUnreadable,

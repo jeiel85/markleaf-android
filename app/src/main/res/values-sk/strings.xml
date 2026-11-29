@@ -331,6 +331,14 @@
     <string name="show_move_line_buttons_description">Pridá tlačidlá hore a dole do riadka nad klávesnicou. Každé ťuknutie vymení riadok s kurzorom alebo všetky vybrané riadky s riadkom nad nimi alebo pod nimi. Keď sú zapnuté, funkcie Späť a Znova zostanú v tomto riadku.</string>
     <string name="show_preview_button_in_row">Zobraziť tlačidlo náhľadu nad klávesnicou</string>
     <string name="show_preview_button_in_row_description">Pridá tlačidlo náhľadu do riadka nad klávesnicou, za Aa, aby ste videli, ako poznámka vyzerá, bez siahania na horný panel. Horný panel si svoje tlačidlo ponechá.</string>
+    <string name="formatting_hints">Zobraziť vzorové slová ako nápovedu</string>
+    <string name="formatting_hints_description">Tučné písmo, kurzíva, prečiarknutie, vložený kód a odkaz bez výberu vložia iba značky a vzorové slovo zobrazia sivou. Písanie ho nahradí, takže netreba nič mazať, a sivé slovo sa do poznámky nikdy neuloží.</string>
+    <string name="row_formatting_actions_label">Tlačidlá formátovania na lište</string>
+    <string name="row_formatting_actions_description">Umiestni tlačidlá z panela formátovania na lištu nad klávesnicou, za Aa, v poradí, ktoré zvolíte. Posúvajú sa spolu s tlačidlami úryvkov.</string>
+    <string name="row_formatting_actions_add">Pridať tlačidlo</string>
+    <string name="row_formatting_actions_move_up">Posunúť %1$s nahor</string>
+    <string name="row_formatting_actions_move_down">Posunúť %1$s nadol</string>
+    <string name="row_formatting_actions_remove">Odstrániť %1$s</string>
     <string name="move_line_up">Posunúť riadok hore</string>
     <string name="move_line_down">Posunúť riadok dole</string>
     <string name="snippet_buttons_label">Tlačidlá úryvkov</string>
@@ -368,6 +376,8 @@
     <string name="shortcut_note_hidden_label">Nedostupné</string>
     <string name="open_notes_in_preview">Otvoriť poznámky v náhľade</string>
     <string name="open_notes_in_preview_description">Pri otvorení poznámky sa namiesto zobrazenia v editore zobrazí jej náhľad. Nové poznámky sa naďalej otvárajú v režime editora. Tip: Týmto nastavením môžete prepínať dlhým stlačením ikony náhľadu/editora v poznámke.</string>
+    <string name="double_tap_preview_to_edit">Dvojitým ťuknutím na náhľad upravovať</string>
+    <string name="double_tap_preview_to_edit_description">Dvojité ťuknutie kdekoľvek v náhľade poznámky prepne na úpravu. Predvolene vypnuté, pretože dvojité ťuknutie na text v náhľade označí slovo.</string>
     <string name="open_notes_at">Otvoriť poznámky</string>
     <string name="open_notes_at_top">Hore</string>
     <string name="open_notes_at_bottom">Dole</string>

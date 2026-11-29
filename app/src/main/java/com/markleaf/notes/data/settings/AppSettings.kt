@@ -65,6 +65,18 @@ data class AppSettings(
      *  doesn't mean reaching for the top bar. Off by default; the top bar keeps
      *  its button either way (#614). */
     val showPreviewButtonInRow: Boolean = false,
+    /** Formatting actions the user put on that row themselves, in order, by
+     *  [com.markleaf.notes.feature.editor.EditorFormattingAction] name. Empty by
+     *  default, which leaves the row as it was; a name this version doesn't know
+     *  is skipped on the row and kept here (#624). */
+    val rowFormattingActions: List<String> = emptyList(),
+    /** Bold, italic, strikethrough, code and link with nothing to wrap insert
+     *  bare markers and draw the example word as a grey hint that typing
+     *  replaces, instead of writing the word into the note. Off by default (#627). */
+    val formattingHints: Boolean = false,
+    /** A double tap in the preview switches to editing. Off by default: the
+     *  preview's text can be selected, and a double tap there selects a word (#622). */
+    val doubleTapPreviewToEdit: Boolean = false,
     /** The user's own insert buttons on that row, in order. Empty by default,
      *  which leaves the row exactly as it was (#436). */
     val snippetButtons: List<SnippetButton> = emptyList(),

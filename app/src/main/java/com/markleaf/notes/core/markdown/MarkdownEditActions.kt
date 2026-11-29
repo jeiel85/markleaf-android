@@ -686,7 +686,12 @@ object MarkdownEditActions {
 
     private fun currentLine(value: TextFieldValue): Pair<Int, String> {
         val cursor = value.selection.min.coerceIn(0, value.text.length)
-        val lineStart = value.text.lastIndexOf('\n', (cursor - 1).coerceAtLeast(0))
+        // Not `(cursor - 1).coerceAtLeast(0)`: with the caret at 0 of a note
+        // that starts with a blank line, that looked at the `\n` at 0 and put
+        // the line start after the caret. Bold/italic/strike/code then took
+        // `substring(0, -1)` and crashed (#626), and Checkbox or Heading acted
+        // on the second line. A negative start finds nothing, which is line 0.
+        val lineStart = value.text.lastIndexOf('\n', cursor - 1)
             .let { if (it == -1) 0 else it + 1 }
         val nextNewline = value.text.indexOf('\n', lineStart)
         val lineEnd = if (nextNewline == -1) value.text.length else nextNewline

@@ -310,6 +310,14 @@
     <string name="show_move_line_buttons_description">키보드 위 줄에 위·아래 버튼을 추가합니다. 누를 때마다 커서가 있는 줄, 또는 선택한 모든 줄이 위나 아래 줄과 자리를 바꿉니다. 켜 두면 실행 취소·다시 실행도 키보드 위 줄에 남습니다.</string>
     <string name="show_preview_button_in_row">키보드 위에 미리보기 버튼 표시</string>
     <string name="show_preview_button_in_row_description">키보드 위 줄의 Aa 다음에 미리보기 버튼을 추가해, 상단 바까지 손을 뻗지 않고도 노트가 어떻게 보이는지 확인할 수 있습니다. 상단 바의 버튼도 그대로 남습니다.</string>
+    <string name="formatting_hints">예시 단어를 힌트로 표시</string>
+    <string name="formatting_hints_description">아무것도 선택하지 않고 굵게·기울임·취소선·인라인 코드·링크를 넣으면 기호만 넣고 예시 단어는 회색으로 보여 줍니다. 입력하면 그 자리를 채우므로 지울 것이 없고, 회색 단어는 노트에 저장되지 않습니다.</string>
+    <string name="row_formatting_actions_label">키보드 위 서식 버튼</string>
+    <string name="row_formatting_actions_description">서식 패널의 버튼을 키보드 위 줄의 Aa 다음에 원하는 순서로 둡니다. 스니펫 버튼과 함께 옆으로 스크롤됩니다.</string>
+    <string name="row_formatting_actions_add">버튼 추가</string>
+    <string name="row_formatting_actions_move_up">%1$s 위로 이동</string>
+    <string name="row_formatting_actions_move_down">%1$s 아래로 이동</string>
+    <string name="row_formatting_actions_remove">%1$s 제거</string>
     <string name="move_line_up">줄을 위로 이동</string>
     <string name="move_line_down">줄을 아래로 이동</string>
     <string name="snippet_buttons_label">스니펫 버튼</string>
@@ -347,6 +355,8 @@
     <string name="shortcut_note_hidden_label">열 수 없음</string>
     <string name="open_notes_in_preview">노트를 미리보기로 열기</string>
     <string name="open_notes_in_preview_description">노트를 열 때 편집 화면 대신 미리보기를 표시합니다. 새 노트는 편집으로 열립니다. 노트에서 미리보기/편집 아이콘을 길게 누르면 이 설정을 바꿀 수 있습니다.</string>
+    <string name="double_tap_preview_to_edit">미리보기를 두 번 탭해 편집</string>
+    <string name="double_tap_preview_to_edit_description">노트 미리보기 어디서든 두 번 탭하면 편집 화면으로 바뀝니다. 미리보기의 글자를 두 번 탭하면 단어가 선택되기 때문에 기본으로는 꺼져 있습니다.</string>
     <string name="open_notes_at">노트를 열 위치</string>
     <string name="open_notes_at_top">맨 위</string>
     <string name="open_notes_at_bottom">맨 아래</string>

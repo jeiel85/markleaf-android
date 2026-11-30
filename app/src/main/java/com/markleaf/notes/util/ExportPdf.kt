@@ -103,6 +103,7 @@ object ExportPdf {
                 null
             }
         }
+        val images = PdfImageInliner(context)
         val html = withContext(Dispatchers.IO) {
             renderDocument(
                 note,
@@ -110,7 +111,7 @@ object ExportPdf {
                 bodyFont = settings.editorFont,
                 hasCustomFont = customFont != null,
                 calloutLabel = { kind, raw -> calloutLabel(context, kind, raw) },
-                imageSource = PdfImageInliner(context)::dataUri
+                imageSource = images::source
             )
         }
 
@@ -118,11 +119,11 @@ object ExportPdf {
         // PrintManager keeps a reference to it via the adapter, so a local val
         // is enough — once printing finishes the WebView is GC'd.
         val webView = WebView(context)
-        // Images arrive inlined as data: URIs, so the page needs nothing from
-        // outside. Blocking the network makes that a guarantee rather than an
-        // accident of the store build having no INTERNET permission: in the
-        // sideload build, a remote image URL in a note must not be fetched just
-        // because the user printed it.
+        // Images and the custom font are answered by shouldInterceptRequest
+        // below, so the page needs nothing from outside. Blocking the network
+        // makes that a guarantee rather than an accident of the store build
+        // having no INTERNET permission: in the sideload build, a remote image
+        // URL in a note must not be fetched just because the user printed it.
         webView.settings.blockNetworkLoads = true
         webView.webViewClient = object : WebViewClient() {
             // The custom font is handed over here rather than as a data: URI:
@@ -134,7 +135,12 @@ object ExportPdf {
                 view: WebView,
                 request: WebResourceRequest
             ): WebResourceResponse? {
-                if (request.url.toString() != CUSTOM_FONT_URL || customFont == null) return null
+                // Images come the same way, so the page string holds an
+                // address per image instead of the file in base64 each time
+                // the note shows it (#634).
+                val url = request.url.toString()
+                images.image(url)?.let { return imageResponse(it) }
+                if (url != CUSTOM_FONT_URL || customFont == null) return null
                 return fontResponse(customFont)
             }
 
@@ -294,7 +300,8 @@ object ExportPdf {
      * Why the images must be rewritten at all: the page is loaded from a
      * string with no base URL, so a relative `attachments/…` path resolves to
      * nothing, and WebView file access is off by default from Android 11. An
-     * inlined data: URI needs neither, and keeps the export self-contained.
+     * address the print WebView answers itself needs neither, and keeps the
+     * export self-contained.
      */
     private fun inlineImages(document: org.commonmark.node.Node, imageSource: (String) -> String?) {
         val images = mutableListOf<Image>()
@@ -351,6 +358,10 @@ object ExportPdf {
             file.inputStream()
         )
     }.getOrNull()
+
+    /** An image [PdfImageInliner] holds, as the answer to its address. */
+    private fun imageResponse(image: PdfImageInliner.EncodedImage) =
+        WebResourceResponse(image.mime, null, image.bytes.inputStream())
 
     /** Answered by the print WebView itself; `.invalid` never resolves anywhere. */
     private const val CUSTOM_FONT_URL = "https://markleaf.invalid/custom-font"

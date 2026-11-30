@@ -227,9 +227,14 @@ fun NotesListScreen(
     var flipState by rememberSaveable { mutableStateOf(listOf<String>()) }
     val tagGroupsOpen = appSettings.tagGroupsOpen
     val flippedGroups = if (flipState.firstOrNull() == tagGroupsOpen) flipState.drop(1) else emptyList()
-    val sections = remember(displayed, sortMode, sectionHeadings, groupByTag, tagGroupOrder, tagGroupsOpen, flippedGroups) {
+    // Apart from the open state, so opening or closing a group doesn't
+    // re-read every note's tags (Codex on #636).
+    val tagGroups = remember(displayed, sortMode, groupByTag, tagGroupOrder) {
+        if (groupByTag) groupNotesByTag(displayed, sortMode, tagGroupOrder) else emptyList()
+    }
+    val sections = remember(displayed, sortMode, sectionHeadings, groupByTag, tagGroups, tagGroupsOpen, flippedGroups) {
         if (groupByTag) {
-            groupNotesByTag(displayed, sortMode, tagGroupOrder).map { group ->
+            tagGroups.map { group ->
                 val open = isTagGroupOpen(tagGroupsOpen, group.key, flippedGroups)
                 NoteSection(
                     titleResId = null,

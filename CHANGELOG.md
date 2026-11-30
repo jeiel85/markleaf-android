@@ -1,6 +1,6 @@
 # CHANGELOG
 
-All notable changes to Markleaf are documented in this file. This English edition is the source for GitHub release notes; the Korean edition is kept at [CHANGELOG.ko.md](CHANGELOG.ko.md).
+All notable changes to Markleaf are documented in this file. This English edition is the source for GitHub release notes; the Korean edition is kept at [docs/changelog/CHANGELOG.ko.md](docs/changelog/CHANGELOG.ko.md).
 
 > 💬 **Questions or feedback?** Start a thread in [GitHub Discussions](https://github.com/jeiel85/markleaf-android/discussions). Bug reports still belong in [Issues](https://github.com/jeiel85/markleaf-android/issues).
 
@@ -1176,7 +1176,7 @@ A feature bundle release that handled nine remaining GitHub issues at once again
 
 ## Earlier releases (Korean)
 
-Entries below predate the move to English-first release notes and are preserved in Korean. The complete Korean changelog, including every entry above, is kept at [CHANGELOG.ko.md](CHANGELOG.ko.md).
+Entries below predate the move to English-first release notes and are preserved in Korean. The complete Korean changelog, including every entry above, is kept at [docs/changelog/CHANGELOG.ko.md](docs/changelog/CHANGELOG.ko.md).
 
 ## 2026-05-20 - 랜딩페이지 다운로드 링크 줄바꿈 수정 및 모바일 반응형 개선 (Hotfix)
 

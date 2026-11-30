@@ -5,6 +5,12 @@
 - **Checks.** CI only: no unit-testable logic changed, and there is no NotesListScreen golden.
 - **Not done.** Not checked on a device. The drawer in landscape on a phone and with a long tag list is unverified.
 
+## 2026-11-30 — The Korean changelog moves to docs/changelog/
+
+- **Why.** Same reason as the READMEs (#637): translations out of the repository root. `CHANGELOG.md` stays in the root because the release job cuts the GitHub release notes from it.
+- **What.** `git mv CHANGELOG.ko.md docs/changelog/`. Its two relative links (`CHANGELOG.md`, `docs/FOLDER_SYNC_GUIDE.md`) are rewritten; `CHANGELOG.md`'s two links to the Korean edition and the Korean landing page's "변경 내역" link point to the new path. `verify-release-notes.ps1` reads the new path and fails when a `CHANGELOG.<code>.md` reappears in the root. AGENTS.md and docs/RELEASE.md name the new path. The weekly release prompt on hermes-a1 names the file too and is updated in hermes-setting.
+- **Checks.** `verify-release-notes.ps1` passes; a copied `CHANGELOG.ko.md` in the root fails it.
+- **Not done.** Outside links to `blob/main/CHANGELOG.ko.md` now 404. Older entries in `CHANGELOG.md` and this file keep the old path as history.
 ## 2026-11-30 — Group the notes list by tag (#632, D091)
 
 - **Why.** #632 asked for categories: Pinned and Uncategorized fixed at the top, the user's own categories below, each folding open with an arrow and showing its count, a default open category, and a custom order. The maintainer chose to build categories as tags (D091), so nothing new is stored per note and the folder and exports keep working as they are.

@@ -1,3 +1,10 @@
+## 2026-11-30 — A tag drawer on phones (#545)
+
+- **Why.** #545 asked for a way to switch tags without leaving the notes list. Piece 2 ("Open the list on") shipped in v2.71.0. Piece 1, a tag drawer on phones, was still open. In the thread the maintainer described it as opened with a button, because a left-edge swipe is the system Back gesture.
+- **What.** The phone branch of `MarkleafNavHost` wraps the list in a `ModalNavigationDrawer` whose content is the tablet's `TagRail` in a `ModalDrawerSheet` (max 300 dp). `NotesListScreen`'s existing `onShowTagRail` button (`>`, "Show tags") opens it. Picking a tag calls `NotesViewModel.selectTag` and closes the drawer. `gesturesEnabled` is only on while it is open, and a `BackHandler` closes it. No new strings, settings or storage. Opened by the issue bot as a Draft PR (#640) pending the maintainer's choice of affordance.
+- **Checks.** CI only: no unit-testable logic changed, and there is no NotesListScreen golden.
+- **Not done.** Not checked on a device. The drawer in landscape on a phone and with a long tag list is unverified.
+
 ## 2026-11-30 — Group the notes list by tag (#632, D091)
 
 - **Why.** #632 asked for categories: Pinned and Uncategorized fixed at the top, the user's own categories below, each folding open with an arrow and showing its count, a default open category, and a custom order. The maintainer chose to build categories as tags (D091), so nothing new is stored per note and the folder and exports keep working as they are.

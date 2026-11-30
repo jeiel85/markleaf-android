@@ -347,6 +347,17 @@
     <string name="show_note_previews_description">제목 아래에 본문 일부와 수정 시각을 표시합니다. 끄면 화면에 더 많은 노트가 보입니다.</string>
     <string name="show_section_headings">구간 제목 표시</string>
     <string name="show_section_headings_description">노트를 고정됨, 오늘, 어제, 지난 7일, 이전으로 나눠 보여 줍니다. 끄면 하나로 이어진 목록이 되고, 고정한 노트는 핀 표시와 함께 맨 위에 남습니다.</string>
+    <string name="group_notes_by_tag">태그별로 노트 묶기</string>
+    <string name="group_notes_by_tag_description">목록을 고정됨, 태그 없음, 태그별 그룹으로 접고 그룹마다 노트 수를 보여 줍니다. 그룹을 누르면 펼치거나 접습니다. 태그가 둘인 노트는 두 그룹에 모두 들어가고, 노트를 다른 그룹으로 옮기려면 #태그를 바꿉니다. 켜 두는 동안에는 날짜 구간 제목 대신 쓰입니다.</string>
+    <string name="tag_group_untagged">태그 없음</string>
+    <string name="tag_group_expanded">펼쳐짐</string>
+    <string name="tag_group_collapsed">접힘</string>
+    <string name="tag_groups_open">펼쳐 둘 그룹</string>
+    <string name="tag_groups_open_all">모든 그룹</string>
+    <string name="tag_groups_open_none">모두 접기</string>
+    <string name="tag_groups_order">그룹 순서</string>
+    <string name="tag_groups_order_description">고정됨과 태그 없음은 언제나 맨 위에 옵니다. 옮기지 않은 태그는 가나다순으로 뒤따릅니다.</string>
+    <string name="tag_groups_order_empty">아직 태그가 없습니다. 노트에 #태그를 쓰면 그 그룹이 여기에 나타납니다.</string>
     <string name="list_date_label">목록의 날짜</string>
     <string name="list_date_description">목록에서 각 노트 아래에 보이는 날짜와 그 표기 방식입니다. 각 선택지는 지금 보면 어떻게 보일지를 보여 줍니다. 노트 정보에는 언제나 전체 날짜와 시간이 나옵니다.</string>
     <string name="list_date_field_updated">마지막 수정</string>

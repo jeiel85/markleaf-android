@@ -369,6 +369,17 @@
     <string name="show_note_previews_description">Show a snippet and edit time under each title. Turn off to fit more notes on screen.</string>
     <string name="show_section_headings">Show section headings</string>
     <string name="show_section_headings_description">Group notes under Pinned, Today, Yesterday, Past 7 days and Older. Turn off for one continuous list; pinned notes stay on top with their pin.</string>
+    <string name="group_notes_by_tag">Group notes by tag</string>
+    <string name="group_notes_by_tag_description">Fold the list into Pinned, Untagged and one group per tag, each with its count. Tap a group to open or close it. A note with two tags is in both groups; to move a note, change its #tag. Takes the place of the date headings while on.</string>
+    <string name="tag_group_untagged">Untagged</string>
+    <string name="tag_group_expanded">Open</string>
+    <string name="tag_group_collapsed">Closed</string>
+    <string name="tag_groups_open">Open groups</string>
+    <string name="tag_groups_open_all">All groups</string>
+    <string name="tag_groups_open_none">No groups</string>
+    <string name="tag_groups_order">Group order</string>
+    <string name="tag_groups_order_description">Pinned and Untagged always come first. Tags you haven't moved follow in alphabetical order.</string>
+    <string name="tag_groups_order_empty">No tags yet. Write a #tag in a note and its group appears here.</string>
     <string name="list_date_label">Date in the list</string>
     <string name="list_date_description">The date under each note in the list, and how it is written. Each choice shows how it would read now. Note information always has the full date and time.</string>
     <string name="list_date_field_updated">Last edited</string>

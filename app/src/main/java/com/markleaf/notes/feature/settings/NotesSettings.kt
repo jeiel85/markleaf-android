@@ -80,6 +80,29 @@ internal fun NotesSettings(
         }
     )
     Spacer(Modifier.height(12.dp))
+    SettingsSwitchRow(
+        title = stringResource(R.string.group_notes_by_tag),
+        titleModifier = anchors.item(SettingsItem.GROUP_BY_TAG),
+        description = stringResource(R.string.group_notes_by_tag_description),
+        checked = appSettings.notesGroupByTag,
+        onCheckedChange = { checked ->
+            HapticFeedback.light(context)
+            scope.launch {
+                settingsRepository.setNotesGroupByTag(checked)
+            }
+        }
+    )
+    if (appSettings.notesGroupByTag) {
+        Spacer(Modifier.height(12.dp))
+        TagGroupsSetting(
+            open = appSettings.tagGroupsOpen,
+            order = appSettings.tagGroupOrder,
+            db = db,
+            onOpenChange = { open -> scope.launch { settingsRepository.setTagGroupsOpen(open) } },
+            onOrderChange = { order -> scope.launch { settingsRepository.setTagGroupOrder(order) } }
+        )
+    }
+    Spacer(Modifier.height(12.dp))
     ListDateSetting(appSettings, settingsRepository, scope, anchors.item(SettingsItem.LIST_DATE))
     Spacer(Modifier.height(12.dp))
     Text(

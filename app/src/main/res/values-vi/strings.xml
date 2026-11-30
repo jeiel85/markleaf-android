@@ -348,6 +348,17 @@
     <string name="show_note_previews_description">Hiện một đoạn trích và thời gian sửa dưới mỗi tiêu đề. Tắt đi để hiển thị được nhiều ghi chú hơn trên màn hình.</string>
     <string name="show_section_headings">Hiện tiêu đề nhóm</string>
     <string name="show_section_headings_description">Chia ghi chú thành Đã ghim, Hôm nay, Hôm qua, 7 ngày qua và Cũ hơn. Tắt đi để xem một danh sách liền mạch; ghi chú đã ghim vẫn nằm trên cùng kèm biểu tượng ghim.</string>
+    <string name="group_notes_by_tag">Nhóm ghi chú theo thẻ</string>
+    <string name="group_notes_by_tag_description">Gộp danh sách thành Đã ghim, Không có thẻ và mỗi thẻ một nhóm, kèm số ghi chú của từng nhóm. Chạm vào một nhóm để mở hoặc đóng. Ghi chú có hai thẻ nằm trong cả hai nhóm; để chuyển ghi chú, hãy đổi #thẻ của nó. Khi bật, tùy chọn này thay cho các tiêu đề theo ngày.</string>
+    <string name="tag_group_untagged">Không có thẻ</string>
+    <string name="tag_group_expanded">Đang mở</string>
+    <string name="tag_group_collapsed">Đang đóng</string>
+    <string name="tag_groups_open">Nhóm được mở</string>
+    <string name="tag_groups_open_all">Tất cả các nhóm</string>
+    <string name="tag_groups_open_none">Không nhóm nào</string>
+    <string name="tag_groups_order">Thứ tự nhóm</string>
+    <string name="tag_groups_order_description">Đã ghim và Không có thẻ luôn đứng đầu. Các thẻ bạn chưa di chuyển xếp sau theo thứ tự chữ cái.</string>
+    <string name="tag_groups_order_empty">Chưa có thẻ nào. Hãy viết một #thẻ trong ghi chú, nhóm của nó sẽ xuất hiện ở đây.</string>
     <string name="list_date_label">Ngày trong danh sách</string>
     <string name="list_date_description">Ngày hiển thị dưới mỗi ghi chú trong danh sách và cách viết ngày đó. Mỗi lựa chọn cho thấy nó sẽ trông thế nào lúc này. Thông tin ghi chú luôn có đầy đủ ngày và giờ.</string>
     <string name="list_date_field_updated">Sửa lần cuối</string>

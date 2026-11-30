@@ -1,5 +1,9 @@
 package com.markleaf.notes.feature.notes
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.stateDescription
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,6 +39,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardCommandKey
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MoreVert
@@ -211,8 +216,34 @@ fun NotesListScreen(
         )
     }
     val sectionHeadings = appSettings.notesSectionHeadings
-    val sections = remember(displayed, sortMode, sectionHeadings) {
-        groupNotesForDisplay(displayed, sortMode, sectionHeadings)
+    val groupByTag = appSettings.notesGroupByTag
+    val tagGroupOrder = appSettings.tagGroupOrder
+    // Groups the reader opened or closed by hand since the list opened (#632);
+    // the rest follow Settings → Notes → Open groups. Kept as flips rather
+    // than as the open set, so a group that appears later starts the way the
+    // setting says. The first entry is the setting the flips were made under:
+    // they count only while it still holds, and they survive the defaults the
+    // settings flow shows for a moment when the list comes back from a note.
+    var flipState by rememberSaveable { mutableStateOf(listOf<String>()) }
+    val tagGroupsOpen = appSettings.tagGroupsOpen
+    val flippedGroups = if (flipState.firstOrNull() == tagGroupsOpen) flipState.drop(1) else emptyList()
+    val sections = remember(displayed, sortMode, sectionHeadings, groupByTag, tagGroupOrder, tagGroupsOpen, flippedGroups) {
+        if (groupByTag) {
+            groupNotesByTag(displayed, sortMode, tagGroupOrder).map { group ->
+                val open = isTagGroupOpen(tagGroupsOpen, group.key, flippedGroups)
+                NoteSection(
+                    titleResId = null,
+                    notes = if (open) group.notes else emptyList(),
+                    group = TagGroupHeading(group.key, group.tag, group.notes.size, open)
+                )
+            }
+        } else {
+            groupNotesForDisplay(displayed, sortMode, sectionHeadings)
+        }
+    }
+    val toggleGroup: (String) -> Unit = { key ->
+        val next = if (key in flippedGroups) flippedGroups - key else flippedGroups + key
+        flipState = listOf(tagGroupsOpen) + next
     }
 
     // Several notes at once (#596). Started from a note's long-press menu or
@@ -664,7 +695,16 @@ fun NotesListScreen(
                         .padding(paddingValues)
                 ) {
                     sections.forEach { section ->
-                        if (section.titleResId != null) {
+                        val group = section.group
+                        if (group != null) {
+                            item(key = "group-${group.key}") {
+                                TagGroupHeader(
+                                    group,
+                                    onToggle = { toggleGroup(group.key) },
+                                    modifier = Modifier.animateItem()
+                                )
+                            }
+                        } else if (section.titleResId != null) {
                             item(key = "header-${section.titleResId}") {
                                 SectionHeader(
                                     stringResource(section.titleResId),
@@ -672,7 +712,9 @@ fun NotesListScreen(
                                 )
                             }
                         }
-                        items(section.notes, key = { it.id }) { note ->
+                        // A note with two tags is in two groups, so a grouped
+                        // row's key names its group too.
+                        items(section.notes, key = { section.itemKey(it) }) { note ->
                             NoteRow(
                                 note = note,
                                 selected = note.id == selectedNoteId,
@@ -707,7 +749,20 @@ fun NotesListScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     sections.forEach { section ->
-                        if (section.titleResId != null) {
+                        val group = section.group
+                        if (group != null) {
+                            item(
+                                key = "group-${group.key}",
+                                span = { GridItemSpan(maxLineSpan) }
+                            ) {
+                                TagGroupHeader(
+                                    group,
+                                    onToggle = { toggleGroup(group.key) },
+                                    modifier = Modifier.animateItem(),
+                                    horizontalPadding = 4.dp
+                                )
+                            }
+                        } else if (section.titleResId != null) {
                             item(
                                 key = "header-${section.titleResId}",
                                 span = { GridItemSpan(maxLineSpan) }
@@ -721,7 +776,7 @@ fun NotesListScreen(
                                 )
                             }
                         }
-                        items(section.notes, key = { it.id }) { note ->
+                        items(section.notes, key = { section.itemKey(it) }) { note ->
                             NoteCard(
                                 note = note,
                                 selected = note.id == selectedNoteId,
@@ -1068,7 +1123,69 @@ private fun NoteContextMenu(
     }
 }
 
-internal data class NoteSection(val titleResId: Int?, val notes: List<Note>)
+internal data class NoteSection(
+    val titleResId: Int?,
+    val notes: List<Note>,
+    /** Set when the list is grouped by tag (#632); [notes] is empty while closed. */
+    val group: TagGroupHeading? = null
+) {
+    fun itemKey(note: Note): String = if (group != null) "${group.key}/${note.id}" else note.id
+}
+
+/** A tag group's header: its key, its tag (null for Pinned and Untagged), how many notes it holds. */
+internal data class TagGroupHeading(val key: String, val tag: String?, val count: Int, val open: Boolean)
+
+/**
+ * A tag group's header (#632): an arrow that points down while the group is
+ * open and to the side while it is closed, the group's name, and its count.
+ * The whole row toggles it, and says so to TalkBack.
+ */
+@Composable
+private fun TagGroupHeader(
+    group: TagGroupHeading,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+    horizontalPadding: Dp = 16.dp
+) {
+    val name = when (group.key) {
+        PINNED_GROUP -> stringResource(R.string.section_pinned)
+        UNTAGGED_GROUP -> stringResource(R.string.tag_group_untagged)
+        else -> "#${group.tag}"
+    }
+    val state = stringResource(if (group.open) R.string.tag_group_expanded else R.string.tag_group_collapsed)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onToggle)
+            .semantics(mergeDescendants = true) {
+                heading()
+                stateDescription = state
+            }
+            .padding(start = horizontalPadding, top = 14.dp, end = horizontalPadding, bottom = 6.dp)
+    ) {
+        Icon(
+            imageVector = if (group.open) Icons.Default.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = name,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false)
+        )
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = "(${group.count})",
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
 
 /**
  * Sections for the list under the active sort mode (#191). The default

@@ -90,6 +90,11 @@ class AppSettingsRepository internal constructor(
             lockPasscodeSet = !preferences[LOCK_PASSCODE_HASH].isNullOrBlank(),
             notesShowPreview = preferences[NOTES_SHOW_PREVIEW] ?: true,
             notesSectionHeadings = preferences[NOTES_SECTION_HEADINGS] ?: true,
+            notesGroupByTag = preferences[NOTES_GROUP_BY_TAG] ?: false,
+            tagGroupOrder = preferences[TAG_GROUP_ORDER]
+                ?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.distinct()
+                .orEmpty(),
+            tagGroupsOpen = preferences[TAG_GROUPS_OPEN]?.takeIf { it.isNotBlank() } ?: "untagged",
             showFormattingButton = preferences[SHOW_FORMATTING_BUTTON] ?: true,
             showMoveLineButtons = preferences[SHOW_MOVE_LINE_BUTTONS] ?: false,
             showPreviewButtonInRow = preferences[SHOW_PREVIEW_BUTTON_IN_ROW] ?: false,
@@ -353,6 +358,30 @@ class AppSettingsRepository internal constructor(
     suspend fun setNotesSectionHeadings(show: Boolean) {
         persist { preferences ->
             preferences[NOTES_SECTION_HEADINGS] = show
+        }
+    }
+
+    suspend fun setNotesGroupByTag(enabled: Boolean) {
+        persist { preferences ->
+            preferences[NOTES_GROUP_BY_TAG] = enabled
+        }
+    }
+
+    /** Tag names can't hold a comma (see TagParser), so a comma joins them. */
+    suspend fun setTagGroupOrder(tags: List<String>) {
+        persist { preferences ->
+            val names = tags.map { it.trim().lowercase() }.filter { it.isNotEmpty() }.distinct()
+            if (names.isEmpty()) {
+                preferences.remove(TAG_GROUP_ORDER)
+            } else {
+                preferences[TAG_GROUP_ORDER] = names.joinToString(",")
+            }
+        }
+    }
+
+    suspend fun setTagGroupsOpen(open: String) {
+        persist { preferences ->
+            preferences[TAG_GROUPS_OPEN] = open
         }
     }
 
@@ -780,6 +809,9 @@ class AppSettingsRepository internal constructor(
         val LOCK_RETRY_AT = longPreferencesKey("lock_retry_at")
         val NOTES_SHOW_PREVIEW = booleanPreferencesKey("notes_show_preview")
         val NOTES_SECTION_HEADINGS = booleanPreferencesKey("notes_section_headings")
+        val NOTES_GROUP_BY_TAG = booleanPreferencesKey("notes_group_by_tag")
+        val TAG_GROUP_ORDER = stringPreferencesKey("tag_group_order")
+        val TAG_GROUPS_OPEN = stringPreferencesKey("tag_groups_open")
         val SHOW_FORMATTING_BUTTON = booleanPreferencesKey("show_formatting_button")
         val SHOW_MOVE_LINE_BUTTONS = booleanPreferencesKey("show_move_line_buttons")
         val SHOW_PREVIEW_BUTTON_IN_ROW = booleanPreferencesKey("show_preview_button_in_row")

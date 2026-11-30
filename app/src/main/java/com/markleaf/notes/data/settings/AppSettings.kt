@@ -50,6 +50,16 @@ data class AppSettings(
      *  Older headings. Off shows one continuous list in the chosen order, with
      *  pinned notes still first and marked by their pin (#600). */
     val notesSectionHeadings: Boolean = true,
+    /** Fold the notes list into Pinned, Untagged and one group per top-level
+     *  tag, each with its count, opened and closed by its arrow (#632). Off by
+     *  default; while on it takes the place of the date headings. */
+    val notesGroupByTag: Boolean = false,
+    /** Top-level tags, normalized, in the order their groups come; tags not
+     *  named here follow alphabetically (#632). */
+    val tagGroupOrder: List<String> = emptyList(),
+    /** Which groups are open when the list opens: "all", "none", or one
+     *  group's key ("pinned", "untagged", "#tag"). Untagged by default (#632). */
+    val tagGroupsOpen: String = "untagged",
     /** Keep the standing `Aa` formatting button on the row above the keyboard
      *  while editing. Off removes that row for people who format by typing
      *  Markdown, for whom it is chrome that never pays for itself; the actions

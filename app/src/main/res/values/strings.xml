@@ -378,7 +378,7 @@
     <string name="tag_groups_open_all">All groups</string>
     <string name="tag_groups_open_none">No groups</string>
     <string name="tag_groups_order">Group order</string>
-    <string name="tag_groups_order_description">Pinned and Untagged always come first. Tags you haven't moved follow in alphabetical order.</string>
+    <string name="tag_groups_order_description">Pinned and Untagged always come first. Tags you haven’t moved follow in alphabetical order.</string>
     <string name="tag_groups_order_empty">No tags yet. Write a #tag in a note and its group appears here.</string>
     <string name="list_date_label">Date in the list</string>
     <string name="list_date_description">The date under each note in the list, and how it is written. Each choice shows how it would read now. Note information always has the full date and time.</string>

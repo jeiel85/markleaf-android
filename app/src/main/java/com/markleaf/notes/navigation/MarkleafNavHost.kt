@@ -195,7 +195,7 @@ fun MarkleafNavHost(
                         }
                     )
                 } else {
-                    val newNote = intentEntryViewModel.createNote()
+                    val newNote = intentEntryViewModel.createNote(draft = true)
                     navController.navigateOnMain(NavRoutes.editorRoute(newNote.id))
                 }
             }
@@ -430,7 +430,7 @@ fun MarkleafNavHost(
                                 onNoteClick = { noteId -> selectedNoteId = noteId },
                                 onFabClick = {
                                     coroutineScope.launch {
-                                        val newNote = viewModel.createNote()
+                                        val newNote = viewModel.createNote(draft = true)
                                         selectedNoteId = newNote.id
                                     }
                                 },
@@ -558,7 +558,7 @@ fun MarkleafNavHost(
                     },
                     onFabClick = {
                         coroutineScope.launch {
-                            val newNote = viewModel.createNote()
+                            val newNote = viewModel.createNote(draft = true)
                             // The note did not exist when the FAB was drawn, so the
                             // FAB owns a fixed key rather than one per note.
                             noteOrigin = NoteOrigin(newNote.id, NoteSource.FAB)

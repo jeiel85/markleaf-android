@@ -95,12 +95,19 @@ class NotesViewModel(
      * widget quick note). [titleSource] is the user's title rule (#280) — the
      * default matters only for a caller with no settings to hand, since an
      * empty note has no title to derive either way.
+     *
+     * [draft] marks a blank note started by "+" or the new-note shortcut,
+     * which the editor deletes again if it is left empty: the list leaves it
+     * out until it holds something (#633). Every other caller saves a note
+     * on purpose — "Save as note" from the viewer may save an empty file, and
+     * that one is listed at once (Codex on #635).
      */
     suspend fun createNote(
         initialContent: String = "",
         titleSource: NoteTitleSource = NoteTitleSource.FIRST_HEADING,
         createdAt: Instant? = null,
-        updatedAt: Instant? = null
+        updatedAt: Instant? = null,
+        draft: Boolean = false
     ): Note {
         val now = Instant.now()
         val newNote = Note(
@@ -120,7 +127,7 @@ class NotesViewModel(
             updatedAt = updatedAt ?: createdAt ?: now
         )
         // Before the insert, so the list never draws the blank row (#633).
-        if (initialContent.isBlank()) UntouchedNewNotes.add(newNote.id)
+        if (draft && initialContent.isBlank()) UntouchedNewNotes.add(newNote.id)
         noteRepository.createNote(newNote)
         return newNote
     }

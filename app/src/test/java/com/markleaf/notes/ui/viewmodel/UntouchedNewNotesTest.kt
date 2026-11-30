@@ -46,7 +46,7 @@ class UntouchedNewNotesTest {
         repository.put(note("old", "# Old"))
         val viewModel = NotesViewModel(repository)
 
-        val created = viewModel.createNote()
+        val created = viewModel.createNote(draft = true)
 
         assertEquals(listOf("old"), viewModel.ids())
         assertEquals(listOf("old"), viewModel.displayedNotes.value.map { it.id })
@@ -58,7 +58,7 @@ class UntouchedNewNotesTest {
     @Test
     fun `the note is listed once it holds text, and stays listed when emptied`() = runTest {
         val viewModel = NotesViewModel(repository)
-        val created = viewModel.createNote()
+        val created = viewModel.createNote(draft = true)
 
         repository.put(created.copy(contentMarkdown = "Milk", title = "Milk"))
         assertEquals(listOf(created.id), viewModel.ids())
@@ -70,7 +70,7 @@ class UntouchedNewNotesTest {
     @Test
     fun `the heading a new note starts with does not count as text`() = runTest {
         val viewModel = NotesViewModel(repository)
-        val created = viewModel.createNote()
+        val created = viewModel.createNote(draft = true)
 
         repository.put(created.copy(contentMarkdown = "# ", title = "Untitled"))
         assertEquals(emptyList<String>(), viewModel.ids())
@@ -83,7 +83,7 @@ class UntouchedNewNotesTest {
     @Test
     fun `a name given by hand lists the note with an empty body`() = runTest {
         val viewModel = NotesViewModel(repository)
-        val created = viewModel.createNote()
+        val created = viewModel.createNote(draft = true)
 
         repository.put(created.copy(title = "Groceries"))
 
@@ -106,9 +106,19 @@ class UntouchedNewNotesTest {
         val list = NotesViewModel(repository)
         val intentEntry = NotesViewModel(repository)
 
-        intentEntry.createNote()
+        intentEntry.createNote(draft = true)
 
         assertEquals(emptyList<String>(), list.ids())
+    }
+
+    /** "Save as note" from the viewer saves an empty file on purpose (Codex on #635). */
+    @Test
+    fun `an empty note saved on purpose is listed at once`() = runTest {
+        val viewModel = NotesViewModel(repository)
+
+        val saved = viewModel.createNote(initialContent = "")
+
+        assertEquals(listOf(saved.id), viewModel.ids())
     }
 
     @Test

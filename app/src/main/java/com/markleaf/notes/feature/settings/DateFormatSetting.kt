@@ -38,18 +38,25 @@ import java.time.LocalDateTime
 internal val LocalDateExampleClock = staticCompositionLocalOf<() -> LocalDateTime> { { LocalDateTime.now() } }
 
 /**
- * Settings → Editor → Date format (#617). Each preset is shown as what it
- * would insert right now, which says more than a name for it would, and needs
- * no translation; only "Custom" has a label.
+ * Settings → Editor → Date format (#617), and the notes list's date format
+ * in Settings → Notes (#631). Each preset is shown as what it would write
+ * right now, which says more than a name for it would, and needs no
+ * translation; only "Custom" has a label.
+ *
+ * With [relativeExample], a first choice — null as [style] — stands for the
+ * list's short "Today 14:05" form, shown by that example.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DateFormatSetting(
-    style: DateInsertStyle,
+    style: DateInsertStyle?,
     pattern: String,
     titleModifier: Modifier,
-    onStyleChange: (DateInsertStyle) -> Unit,
-    onPatternChange: (String) -> Unit
+    onStyleChange: (DateInsertStyle?) -> Unit,
+    onPatternChange: (String) -> Unit,
+    label: String = stringResource(R.string.date_format_label),
+    description: String = stringResource(R.string.date_format_description),
+    relativeExample: ((LocalDateTime) -> String)? = null
 ) {
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
@@ -60,7 +67,7 @@ internal fun DateFormatSetting(
     var draft by rememberSaveable { mutableStateOf(pattern) }
 
     Text(
-        text = stringResource(R.string.date_format_label),
+        text = label,
         modifier = titleModifier,
         style = MaterialTheme.typography.bodyMedium,
         fontWeight = FontWeight.Medium,
@@ -71,16 +78,18 @@ internal fun DateFormatSetting(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        DateInsertStyle.entries.forEach { option ->
-            val label = if (option == DateInsertStyle.CUSTOM) {
-                stringResource(R.string.date_format_custom)
-            } else {
-                formatInsertedDate(now, option, "", locale, is24Hour)
+        val options: List<DateInsertStyle?> =
+            (if (relativeExample != null) listOf(null) else emptyList()) + DateInsertStyle.entries
+        options.forEach { option ->
+            val optionLabel = when (option) {
+                null -> relativeExample!!(now)
+                DateInsertStyle.CUSTOM -> stringResource(R.string.date_format_custom)
+                else -> formatInsertedDate(now, option, "", locale, is24Hour)
             }
             if (option == style) {
-                Button(onClick = {}) { Text(label) }
+                Button(onClick = {}) { Text(optionLabel) }
             } else {
-                OutlinedButton(onClick = { onStyleChange(option) }) { Text(label) }
+                OutlinedButton(onClick = { onStyleChange(option) }) { Text(optionLabel) }
             }
         }
     }
@@ -111,7 +120,7 @@ internal fun DateFormatSetting(
     }
     Spacer(Modifier.height(6.dp))
     Text(
-        text = stringResource(R.string.date_format_description),
+        text = description,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )

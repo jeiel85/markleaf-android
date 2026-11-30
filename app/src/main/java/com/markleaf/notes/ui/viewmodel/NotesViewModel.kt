@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
 import java.util.UUID
 
 class NotesViewModel(
@@ -84,7 +85,7 @@ class NotesViewModel(
     private fun observeNotes() {
         viewModelScope.launch {
             noteRepository.observeNotes().collect { noteList ->
-                _notes.value = noteList
+                _notes.value = UntouchedNewNotes.withoutUntouched(noteList)
             }
         }
     }
@@ -94,12 +95,19 @@ class NotesViewModel(
      * widget quick note). [titleSource] is the user's title rule (#280) — the
      * default matters only for a caller with no settings to hand, since an
      * empty note has no title to derive either way.
+     *
+     * [draft] marks a blank note started by "+" or the new-note shortcut,
+     * which the editor deletes again if it is left empty: the list leaves it
+     * out until it holds something (#633). Every other caller saves a note
+     * on purpose — "Save as note" from the viewer may save an empty file, and
+     * that one is listed at once (Codex on #635).
      */
     suspend fun createNote(
         initialContent: String = "",
         titleSource: NoteTitleSource = NoteTitleSource.FIRST_HEADING,
         createdAt: Instant? = null,
-        updatedAt: Instant? = null
+        updatedAt: Instant? = null,
+        draft: Boolean = false
     ): Note {
         val now = Instant.now()
         val newNote = Note(
@@ -118,6 +126,8 @@ class NotesViewModel(
             createdAt = createdAt ?: updatedAt ?: now,
             updatedAt = updatedAt ?: createdAt ?: now
         )
+        // Before the insert, so the list never draws the blank row (#633).
+        if (draft && initialContent.isBlank()) UntouchedNewNotes.add(newNote.id)
         noteRepository.createNote(newNote)
         return newNote
     }
@@ -223,4 +233,54 @@ internal fun noteMatchesTag(note: Note, tag: String): Boolean {
     if (needle.isEmpty()) return false
     val noteTags = TagParser.parseTags(note.contentMarkdown).map { TagParser.normalizeTagName(it) }
     return noteTags.any { it == needle || it.startsWith("$needle/") }
+}
+
+/**
+ * Notes made by "+" that nothing has been written into yet, kept out of the
+ * list (#633).
+ *
+ * "+" inserts the note before the editor opens, and leaving it empty deletes
+ * it again. In between, the list drew a blank row twice: while the editor slid
+ * in, and while it slid out before the delete landed. A note is listed from
+ * the first emission in which it holds anything — text, or a name given by
+ * hand — and from then on stays listed whatever it holds, so a note emptied
+ * later is not hidden.
+ *
+ * Process-wide rather than per view model: the widget's and the shortcut's
+ * new note come from another [NotesViewModel] than the list's. The set only
+ * grows by one id per untouched note, and a process restart clears it, which
+ * at worst lists a blank note as before.
+ */
+internal object UntouchedNewNotes {
+    private val ids: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    fun add(id: String) {
+        ids += id
+    }
+
+    fun withoutUntouched(notes: List<Note>): List<Note> {
+        if (ids.isEmpty()) return notes
+        return notes.filter { note ->
+            if (note.id !in ids) return@filter true
+            if (!isUntouched(note)) {
+                ids -= note.id
+                true
+            } else {
+                false
+            }
+        }
+    }
+
+    // "# " is what "Start new notes with a heading" puts in an empty note,
+    // and an autosave of it stores the title an empty body gets. A name typed
+    // by hand is anything else; one typed as exactly that default stays
+    // unlisted until the body has words, which is the one cost of this check.
+    private fun isUntouched(note: Note): Boolean {
+        val text = note.contentMarkdown
+        val emptyBody = text.isBlank() || text.trim() == "#"
+        val defaultName = note.title.isBlank() || note.title == TitleExtractor.extractTitle("")
+        return emptyBody && defaultName
+    }
+
+    internal fun clearForTest() = ids.clear()
 }

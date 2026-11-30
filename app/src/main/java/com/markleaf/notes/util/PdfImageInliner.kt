@@ -7,32 +7,37 @@ import android.graphics.Matrix
 import androidx.exifinterface.media.ExifInterface
 import java.io.ByteArrayOutputStream
 import java.io.File
-import java.util.Base64
+import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Turns the images a note references into `data:` URIs for [ExportPdf] (#474).
+ * Serves the images a note references to [ExportPdf]'s print WebView (#474).
  *
  * Input: an image destination from the note's Markdown.
- * Output: a `data:` URI, or null — which the export prints as the preview's
- * `![alt](path)` text.
+ * Output: a short [URL_PREFIX] address for the page, or null — which the
+ * export prints as the preview's `![alt](path)` text. The WebView then asks
+ * for that address and [image] answers it from memory.
  *
  * Only files under `filesDir/attachments` resolve, by canonical path, which is
  * the same set the in-app preview draws; a crafted `../` destination cannot
  * pull another app-private file into a PDF.
  *
- * Memory is bounded for the whole document, not per file, because the page is
- * one string: every inlined image stays in it until printing ends, base64 adds
- * a third, and a string holds two bytes per character. Three things keep a
- * note full of camera photos from exhausting the heap:
+ * The page refers to each file by address rather than carrying it as a
+ * `data:` URI (#634). A data URI is the file again in base64, two bytes a
+ * character, for every place the note shows it: twenty copies of one
+ * screenshot made a 98 MB string and the export ran out of memory. Now the
+ * page stays the size of the text, and each file's bytes are held once
+ * however often it appears.
+ *
+ * What is held is still bounded for the whole document:
  * - a small web-safe file (≤ [RAW_MAX_BYTES], long side ≤ [MAX_EDGE_PX]) is
- *   inlined as it is, anything larger is decoded at a reduced size and
+ *   served as it is, anything larger is decoded at a reduced size and
  *   re-encoded, which a printed page can't tell apart. The pixel bound matters
  *   as much as the byte one: a flat 10000×10000 PNG compresses to a few
  *   kilobytes and still makes the print WebView allocate a 400 MB bitmap
  *   (#262);
  * - each file is read and encoded once however often the note shows it;
- * - [budgetBytes] caps the encoded bytes of all occurrences together, and an
- *   image that would go over it prints as text instead — and is not kept:
+ * - [budgetBytes] caps the encoded bytes of all distinct files together, and
+ *   an image that would go over it prints as text instead — and is not kept:
  *   its bytes are dropped and only a "doesn't fit" marker is cached, so a
  *   note with hundreds of photos holds at most the budget, not every photo.
  *
@@ -41,6 +46,8 @@ import java.util.Base64
  * decodes them, so the PDF should too, on the Android versions that can.
  *
  * One instance per export: the cache and the budget belong to one document.
+ * [source] runs while the page is built; [image] runs afterwards on the
+ * WebView's own threads and only reads.
  */
 internal class PdfImageInliner(
     private val attachmentsRoot: File,
@@ -54,31 +61,35 @@ internal class PdfImageInliner(
     internal class EncodedImage(val mime: String, val bytes: ByteArray)
 
     private val encoded = HashMap<String, EncodedImage?>()
+    private val addresses = HashMap<String, String>()
+    private val served = ConcurrentHashMap<String, EncodedImage>()
     private var usedBytes = 0L
 
     /** Encoded bytes still held by the cache — for tests of the memory bound. */
     internal val retainedBytes: Long
         get() = encoded.values.sumOf { it?.bytes?.size?.toLong() ?: 0L }
 
-    fun dataUri(destination: String): String? {
+    /** The address the page uses for [destination], or null when it can't be shown. */
+    fun source(destination: String): String? {
         val file = resolve(destination) ?: return null
-        val image = if (encoded.containsKey(file.path)) {
-            encoded[file.path]
-        } else {
-            encode(file)
-        } ?: run {
-            encoded[file.path] = null
-            return null
-        }
-        if (usedBytes + image.bytes.size > budgetBytes) {
+        addresses[file.path]?.let { return it }
+        if (encoded.containsKey(file.path)) return null
+        val image = encode(file)
+        if (image == null || usedBytes + image.bytes.size > budgetBytes) {
             // The budget only grows, so this file will never fit later either.
             encoded[file.path] = null
             return null
         }
         encoded[file.path] = image
         usedBytes += image.bytes.size
-        return "data:${image.mime};base64," + Base64.getEncoder().encodeToString(image.bytes)
+        val address = URL_PREFIX + addresses.size
+        addresses[file.path] = address
+        served[address] = image
+        return address
     }
+
+    /** The image behind an address [source] handed out, or null for any other URL. */
+    fun image(url: String): EncodedImage? = served[url]
 
     private fun resolve(destination: String): File? {
         val relative = destination.trim().removePrefix("./")
@@ -102,6 +113,9 @@ internal class PdfImageInliner(
         const val RAW_MAX_BYTES = 1_500_000L
         const val MAX_EDGE_PX = 2048
         const val DOCUMENT_BUDGET_BYTES = 24L * 1024 * 1024
+
+        /** Answered by the print WebView itself; `.invalid` never resolves anywhere. */
+        const val URL_PREFIX = "https://markleaf.invalid/image/"
 
         private val WEB_SAFE_MIME = mapOf(
             "png" to "image/png",

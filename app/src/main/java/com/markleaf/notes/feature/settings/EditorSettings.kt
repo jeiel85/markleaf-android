@@ -281,7 +281,8 @@ internal fun EditorSettings(
         titleModifier = anchors.item(SettingsItem.DATE_FORMAT),
         onStyleChange = { style ->
             HapticFeedback.light(context)
-            scope.launch { settingsRepository.setDateInsertStyle(style) }
+            // Null is only offered with a relative choice, which this one has not.
+            if (style != null) scope.launch { settingsRepository.setDateInsertStyle(style) }
         },
         onPatternChange = { pattern ->
             scope.launch { settingsRepository.setDateInsertPattern(pattern) }

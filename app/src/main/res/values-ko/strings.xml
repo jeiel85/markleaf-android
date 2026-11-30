@@ -347,6 +347,10 @@
     <string name="show_note_previews_description">제목 아래에 본문 일부와 수정 시각을 표시합니다. 끄면 화면에 더 많은 노트가 보입니다.</string>
     <string name="show_section_headings">구간 제목 표시</string>
     <string name="show_section_headings_description">노트를 고정됨, 오늘, 어제, 지난 7일, 이전으로 나눠 보여 줍니다. 끄면 하나로 이어진 목록이 되고, 고정한 노트는 핀 표시와 함께 맨 위에 남습니다.</string>
+    <string name="list_date_label">목록의 날짜</string>
+    <string name="list_date_description">목록에서 각 노트 아래에 보이는 날짜와 그 표기 방식입니다. 각 선택지는 지금 보면 어떻게 보일지를 보여 줍니다. 노트 정보에는 언제나 전체 날짜와 시간이 나옵니다.</string>
+    <string name="list_date_field_updated">마지막 수정</string>
+    <string name="list_date_field_created">만든 날짜</string>
     <string name="reopen_last_note">시작 시 마지막 노트 열기</string>
     <string name="reopen_last_note_description">앱을 열 때 노트 목록 대신 마지막으로 편집한 노트에서 시작합니다.</string>
     <string name="recent_notes_in_shortcuts">앱 바로가기에 최근 노트 표시</string>

@@ -112,7 +112,6 @@ import com.markleaf.notes.ui.component.NotesSortMenuButton
 import com.markleaf.notes.ui.component.SelectionMark
 import com.markleaf.notes.ui.component.SelectionTopAppBar
 import com.markleaf.notes.ui.component.rememberNoteSelection
-import com.markleaf.notes.ui.component.formatUpdatedTime
 import com.markleaf.notes.ui.component.pressScale
 import com.markleaf.notes.ui.viewmodel.NotesViewModel
 import kotlinx.coroutines.Dispatchers
@@ -202,6 +201,15 @@ fun NotesListScreen(
         launch { gridState.scrollToItem(0) }
     }
     val sortMode = appSettings.notesSortMode
+    val listDate: (Note) -> String = { note ->
+        formatListDate(
+            context,
+            note,
+            appSettings.listDateField,
+            appSettings.listDateStyle,
+            appSettings.listDatePattern
+        )
+    }
     val sectionHeadings = appSettings.notesSectionHeadings
     val sections = remember(displayed, sortMode, sectionHeadings) {
         groupNotesForDisplay(displayed, sortMode, sectionHeadings)
@@ -672,6 +680,7 @@ fun NotesListScreen(
                                 onToggle = { selection.toggle(note.id) },
                                 onSelect = { selection.start(note.id) },
                                 showPreview = appSettings.notesShowPreview,
+                                date = listDate(note),
                                 modifier = Modifier.animateItem(),
                                 onClick = { onNoteClick(note.id) },
                                 onTogglePin = { togglePin(note) },
@@ -720,6 +729,7 @@ fun NotesListScreen(
                                 onToggle = { selection.toggle(note.id) },
                                 onSelect = { selection.start(note.id) },
                                 showPreview = appSettings.notesShowPreview,
+                                date = listDate(note),
                                 modifier = Modifier.animateItem(),
                                 onClick = { onNoteClick(note.id) },
                                 onTogglePin = { togglePin(note) },
@@ -765,6 +775,7 @@ private fun NoteRow(
     onToggle: () -> Unit,
     onSelect: () -> Unit,
     showPreview: Boolean,
+    date: String,
     onClick: (String) -> Unit,
     onTogglePin: () -> Unit,
     onArchive: () -> Unit,
@@ -846,7 +857,7 @@ private fun NoteRow(
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = formatUpdatedTime(LocalContext.current, note.updatedAt),
+                    text = date,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                 )
@@ -882,6 +893,7 @@ private fun NoteCard(
     onToggle: () -> Unit,
     onSelect: () -> Unit,
     showPreview: Boolean,
+    date: String,
     onClick: (String) -> Unit,
     onTogglePin: () -> Unit,
     onArchive: () -> Unit,
@@ -965,7 +977,7 @@ private fun NoteCard(
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = formatUpdatedTime(LocalContext.current, note.updatedAt),
+                    text = date,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                 )

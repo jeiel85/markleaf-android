@@ -368,6 +368,10 @@
     <string name="show_note_previews_description">Pod každým nadpisom zobrazte úryvok a čas úpravy. Vypnite túto funkciu, aby sa na obrazovku zmestilo viac poznámok.</string>
     <string name="show_section_headings">Zobraziť nadpisy sekcií</string>
     <string name="show_section_headings_description">Zoskupí poznámky pod Pripnuté, Dnes, Včera, Posledných 7 dní a Staršie. Vypnite pre jeden súvislý zoznam; pripnuté poznámky zostanú hore so svojím špendlíkom.</string>
+    <string name="list_date_label">Dátum v zozname</string>
+    <string name="list_date_description">Dátum pod každou poznámkou v zozname a spôsob jeho zápisu. Každá voľba ukazuje, ako by vyzerala teraz. Informácie o poznámke vždy obsahujú celý dátum a čas.</string>
+    <string name="list_date_field_updated">Naposledy upravené</string>
+    <string name="list_date_field_created">Vytvorené</string>
     <string name="reopen_last_note">Pri spustení otvoriť poslednú poznámku</string>
     <string name="reopen_last_note_description">Začať v poznámke, ktorú ste naposledy upravili, namiesto zoznamu poznámok.</string>
     <string name="recent_notes_in_shortcuts">Nedávne poznámky v skratkách aplikácie</string>

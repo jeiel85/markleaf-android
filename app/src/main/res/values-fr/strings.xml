@@ -357,6 +357,10 @@
     <string name="show_note_previews_description">Affiche un extrait et l\'heure de modification sous chaque titre. Désactivez pour afficher plus de notes à l\'écran.</string>
     <string name="show_section_headings">Afficher les titres de section</string>
     <string name="show_section_headings_description">Regroupe les notes sous Épinglées, Aujourd\'hui, Hier, 7 derniers jours et Plus anciennes. Désactivez pour une liste continue ; les notes épinglées restent en haut avec leur épingle.</string>
+    <string name="list_date_label">Date dans la liste</string>
+    <string name="list_date_description">La date sous chaque note de la liste, et sa forme. Chaque choix montre ce qu’il afficherait maintenant. Les informations de la note donnent toujours la date et l’heure complètes.</string>
+    <string name="list_date_field_updated">Dernière modification</string>
+    <string name="list_date_field_created">Création</string>
     <string name="reopen_last_note">Rouvrir la dernière note au démarrage</string>
     <string name="reopen_last_note_description">Démarre dans la dernière note modifiée plutôt que dans la liste des notes.</string>
     <string name="recent_notes_in_shortcuts">Notes récentes dans les raccourcis de l\'appli</string>

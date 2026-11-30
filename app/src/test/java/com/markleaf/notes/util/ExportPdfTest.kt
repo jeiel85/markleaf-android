@@ -89,10 +89,10 @@ class ExportPdfTest {
         val html = ExportPdf.renderDocument(
             note("# Trip\n\n![Beach](attachments/n1/a.png)"),
             "Untitled"
-        ) { destination -> if (destination == "attachments/n1/a.png") "data:image/png;base64,AAAA" else null }
+        ) { destination -> if (destination == "attachments/n1/a.png") "https://markleaf.invalid/image/0" else null }
         val body = bodyOf(html)
 
-        assertTrue(body, body.contains("<img src=\"data:image/png;base64,AAAA\" alt=\"Beach\""))
+        assertTrue(body, body.contains("<img src=\"https://markleaf.invalid/image/0\" alt=\"Beach\""))
         assertFalse(body.contains("attachments/n1/a.png"))
     }
 

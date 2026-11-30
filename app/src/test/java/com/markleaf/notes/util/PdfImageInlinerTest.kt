@@ -41,9 +41,51 @@ class PdfImageInlinerTest {
         val inliner = inliner()
         File(root, "n1/a.png").writeBytes(byteArrayOf(1, 2, 3))
 
-        assertEquals("data:image/png;base64,AQID", inliner.dataUri("attachments/n1/a.png"))
-        assertEquals("data:image/png;base64,AQID", inliner.dataUri("./attachments/n1/a.png"))
+        val address = inliner.source("attachments/n1/a.png")!!
+        assertTrue(address, address.startsWith(PdfImageInliner.URL_PREFIX))
+        assertEquals(address, inliner.source("./attachments/n1/a.png"))
+        assertServes(inliner, address, "image/png", byteArrayOf(1, 2, 3))
         assertEquals(0, transcodes)
+    }
+
+    private fun assertServes(inliner: PdfImageInliner, address: String?, mime: String, bytes: ByteArray) {
+        val image = inliner.image(requireNotNull(address))
+        assertNotNull(address, image)
+        assertEquals(mime, image!!.mime)
+        assertTrue(image.bytes.contentEquals(bytes))
+    }
+
+    /**
+     * #634: twenty copies of one screenshot put the file into the page twenty
+     * times as base64 and the export ran out of memory. The page now carries
+     * one short address per file, however often the note shows it.
+     */
+    @Test
+    fun `a file shown many times gets one address and is held once`() {
+        val inliner = inliner(budget = 3)
+        File(root, "n1/a.png").writeBytes(byteArrayOf(1, 2, 3))
+
+        val addresses = (1..20).map { inliner.source("attachments/n1/a.png") }
+
+        assertEquals(1, addresses.toSet().size)
+        assertNotNull(addresses.first())
+        assertEquals(3L, inliner.retainedBytes)
+    }
+
+    @Test
+    fun `distinct files get distinct addresses, and unknown addresses serve nothing`() {
+        val inliner = inliner()
+        File(root, "n1/a.png").writeBytes(byteArrayOf(1))
+        File(root, "n1/b.png").writeBytes(byteArrayOf(2))
+
+        val a = inliner.source("attachments/n1/a.png")
+        val b = inliner.source("attachments/n1/b.png")
+
+        assertTrue(a != b)
+        assertServes(inliner, a, "image/png", byteArrayOf(1))
+        assertServes(inliner, b, "image/png", byteArrayOf(2))
+        assertNull(inliner.image(PdfImageInliner.URL_PREFIX + "99"))
+        assertNull(inliner.image("https://markleaf.invalid/custom-font"))
     }
 
     /** A camera photo goes through the decoder, not straight into the page. */
@@ -52,7 +94,7 @@ class PdfImageInlinerTest {
         val inliner = inliner()
         File(root, "n1/photo.jpg").writeBytes(ByteArray((PdfImageInliner.RAW_MAX_BYTES + 1).toInt()))
 
-        assertEquals("data:image/jpeg;base64,CQk=", inliner.dataUri("attachments/n1/photo.jpg"))
+        assertServes(inliner, inliner.source("attachments/n1/photo.jpg"), "image/jpeg", byteArrayOf(9, 9))
         assertEquals(1, transcodes)
     }
 
@@ -65,7 +107,7 @@ class PdfImageInlinerTest {
         val inliner = inliner(longSide = { PdfImageInliner.MAX_EDGE_PX + 1 })
         File(root, "n1/flat.png").writeBytes(byteArrayOf(1, 2, 3))
 
-        assertEquals("data:image/jpeg;base64,CQk=", inliner.dataUri("attachments/n1/flat.png"))
+        assertServes(inliner, inliner.source("attachments/n1/flat.png"), "image/jpeg", byteArrayOf(9, 9))
         assertEquals(1, transcodes)
     }
 
@@ -74,7 +116,7 @@ class PdfImageInlinerTest {
         val inliner = inliner(longSide = { PdfImageInliner.MAX_EDGE_PX })
         File(root, "n1/a.png").writeBytes(byteArrayOf(1, 2, 3))
 
-        assertEquals("data:image/png;base64,AQID", inliner.dataUri("attachments/n1/a.png"))
+        assertServes(inliner, inliner.source("attachments/n1/a.png"), "image/png", byteArrayOf(1, 2, 3))
         assertEquals(0, transcodes)
     }
 
@@ -84,7 +126,7 @@ class PdfImageInlinerTest {
         val inliner = inliner()
         listOf("heic", "heif", "avif", "bmp").forEach { ext ->
             File(root, "n1/p.$ext").writeBytes(byteArrayOf(1))
-            assertNotNull(ext, inliner.dataUri("attachments/n1/p.$ext"))
+            assertNotNull(ext, inliner.source("attachments/n1/p.$ext"))
         }
         assertEquals(4, transcodes)
     }
@@ -95,7 +137,7 @@ class PdfImageInlinerTest {
         val inliner = inliner(result = { null })
         File(root, "n1/p.heic").writeBytes(byteArrayOf(1))
 
-        assertNull(inliner.dataUri("attachments/n1/p.heic"))
+        assertNull(inliner.source("attachments/n1/p.heic"))
     }
 
     @Test
@@ -103,13 +145,15 @@ class PdfImageInlinerTest {
         val inliner = inliner()
         File(root, "n1/p.heic").writeBytes(byteArrayOf(1))
 
-        repeat(3) { assertNotNull(inliner.dataUri("attachments/n1/p.heic")) }
+        repeat(3) { assertNotNull(inliner.source("attachments/n1/p.heic")) }
         assertEquals(1, transcodes)
     }
 
     /**
-     * The budget is for the whole document: every occurrence stays in the page
-     * string, so the one that would go over it prints as text instead.
+     * The budget is for the whole document's distinct files: the one that
+     * would go over it prints as text instead. A repeat of a file already
+     * held costs nothing more: since #634 the page refers to it by address
+     * rather than carrying another copy.
      */
     @Test
     fun `images past the document budget print as text`() {
@@ -118,10 +162,11 @@ class PdfImageInlinerTest {
         File(root, "n1/b.png").writeBytes(byteArrayOf(3, 4))
         File(root, "n1/c.png").writeBytes(byteArrayOf(5, 6))
 
-        assertNotNull(inliner.dataUri("attachments/n1/a.png"))
-        assertNotNull(inliner.dataUri("attachments/n1/b.png"))
-        assertNull(inliner.dataUri("attachments/n1/c.png"))
-        assertNull("a repeat is charged again", inliner.dataUri("attachments/n1/a.png"))
+        assertNotNull(inliner.source("attachments/n1/a.png"))
+        assertNotNull(inliner.source("attachments/n1/b.png"))
+        assertNull(inliner.source("attachments/n1/c.png"))
+        assertNotNull("a repeat costs nothing more", inliner.source("attachments/n1/a.png"))
+        assertNull("nor does it make room for another", inliner.source("attachments/n1/c.png"))
     }
 
     /**
@@ -135,11 +180,11 @@ class PdfImageInlinerTest {
         })
         repeat(20) { i -> File(root, "n1/p$i.heic").writeBytes(byteArrayOf(1)) }
 
-        val inlined = (0 until 20).count { inliner.dataUri("attachments/n1/p$it.heic") != null }
+        val inlined = (0 until 20).count { inliner.source("attachments/n1/p$it.heic") != null }
 
         assertEquals(2, inlined)
         assertTrue("held ${inliner.retainedBytes} bytes", inliner.retainedBytes <= 10)
-        assertNull(inliner.dataUri("attachments/n1/p5.heic"))
+        assertNull(inliner.source("attachments/n1/p5.heic"))
         assertEquals("a rejected file is not decoded again", 20, transcodes)
     }
 
@@ -151,13 +196,13 @@ class PdfImageInlinerTest {
         File(filesDir, "shared_prefs").mkdirs()
         File(filesDir, "shared_prefs/x.png").writeBytes(byteArrayOf(1))
 
-        assertNull(inliner.dataUri("attachments/n1/missing.png"))
-        assertNull(inliner.dataUri("attachments/n1/notes.txt"))
-        assertNull(inliner.dataUri("attachments/../shared_prefs/x.png"))
-        assertNull(inliner.dataUri("shared_prefs/x.png"))
-        assertNull(inliner.dataUri("https://example.com/a.png"))
-        assertNull(inliner.dataUri("content://x/attachments/a.png"))
-        assertNull(inliner.dataUri(""))
+        assertNull(inliner.source("attachments/n1/missing.png"))
+        assertNull(inliner.source("attachments/n1/notes.txt"))
+        assertNull(inliner.source("attachments/../shared_prefs/x.png"))
+        assertNull(inliner.source("shared_prefs/x.png"))
+        assertNull(inliner.source("https://example.com/a.png"))
+        assertNull(inliner.source("content://x/attachments/a.png"))
+        assertNull(inliner.source(""))
         assertEquals("a non-image is never handed to the decoder", 0, transcodes)
     }
 

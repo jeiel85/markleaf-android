@@ -146,6 +146,9 @@ class UntranslatedStringTest {
             "oss_license_value",
             "oss_source_url",
             "settings_markdown",
+            // A tag group's note count in parentheses, "#work (8)" (#632):
+            // a number, not a word, in every language.
+            "tag_group_count",
             "tag_result_format",
             "theme_material_you"
         )

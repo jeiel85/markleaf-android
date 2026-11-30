@@ -20,11 +20,14 @@ import com.markleaf.notes.data.local.AppDatabase
 import com.markleaf.notes.core.text.NoteTitleSource
 import com.markleaf.notes.data.settings.AppSettings
 import com.markleaf.notes.data.settings.AppSettingsRepository
+import com.markleaf.notes.data.settings.ListDateField
 import com.markleaf.notes.data.settings.NotesLayout
 import com.markleaf.notes.data.settings.NewNoteShortcut
 import com.markleaf.notes.data.settings.OpenNotesAt
 import com.markleaf.notes.data.settings.TrashRetention
+import com.markleaf.notes.ui.component.formatUpdatedTime
 import com.markleaf.notes.util.HapticFeedback
+import java.time.ZoneId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -76,6 +79,8 @@ internal fun NotesSettings(
             }
         }
     )
+    Spacer(Modifier.height(12.dp))
+    ListDateSetting(appSettings, settingsRepository, scope, anchors.item(SettingsItem.LIST_DATE))
     Spacer(Modifier.height(12.dp))
     Text(
         text = stringResource(R.string.notes_layout),
@@ -338,4 +343,56 @@ internal fun NotesSettings(
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
+}
+
+/**
+ * Settings → Notes → Date in the list (#631): which date each row shows, and
+ * how it is written — the short relative form by default, or any Date format
+ * style, the custom pattern included, previewed as it would read now.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ListDateSetting(
+    appSettings: AppSettings,
+    settingsRepository: AppSettingsRepository,
+    scope: CoroutineScope,
+    titleModifier: Modifier
+) {
+    val context = LocalContext.current
+    DateFormatSetting(
+        style = appSettings.listDateStyle,
+        pattern = appSettings.listDatePattern,
+        titleModifier = titleModifier,
+        onStyleChange = { style ->
+            HapticFeedback.light(context)
+            scope.launch { settingsRepository.setListDateStyle(style) }
+        },
+        onPatternChange = { pattern ->
+            scope.launch { settingsRepository.setListDatePattern(pattern) }
+        },
+        label = stringResource(R.string.list_date_label),
+        description = stringResource(R.string.list_date_description),
+        relativeExample = { now ->
+            formatUpdatedTime(context, now.atZone(ZoneId.systemDefault()).toInstant())
+        }
+    )
+    Spacer(Modifier.height(8.dp))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ListDateField.entries.forEach { field ->
+            val label = stringResource(
+                when (field) {
+                    ListDateField.UPDATED -> R.string.list_date_field_updated
+                    ListDateField.CREATED -> R.string.list_date_field_created
+                }
+            )
+            if (field == appSettings.listDateField) {
+                Button(onClick = {}) { Text(label) }
+            } else {
+                OutlinedButton(onClick = {
+                    HapticFeedback.light(context)
+                    scope.launch { settingsRepository.setListDateField(field) }
+                }) { Text(label) }
+            }
+        }
+    }
 }

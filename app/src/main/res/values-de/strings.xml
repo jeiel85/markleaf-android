@@ -357,6 +357,10 @@
     <string name="show_note_previews_description">Zeigt unter jedem Titel einen Ausschnitt und die Bearbeitungszeit. Ausschalten, um mehr Notizen auf dem Bildschirm zu sehen.</string>
     <string name="show_section_headings">Abschnittsüberschriften anzeigen</string>
     <string name="show_section_headings_description">Gruppiert Notizen unter Angeheftet, Heute, Gestern, Letzte 7 Tage und Älter. Ausschalten für eine durchgehende Liste; angeheftete Notizen bleiben mit ihrer Nadel oben.</string>
+    <string name="list_date_label">Datum in der Liste</string>
+    <string name="list_date_description">Das Datum unter jeder Notiz in der Liste und wie es geschrieben wird. Jede Auswahl zeigt, wie sie jetzt aussähe. Die Notizinformationen zeigen immer das vollständige Datum mit Uhrzeit.</string>
+    <string name="list_date_field_updated">Zuletzt bearbeitet</string>
+    <string name="list_date_field_created">Erstellt</string>
     <string name="reopen_last_note">Letzte Notiz beim Start öffnen</string>
     <string name="reopen_last_note_description">Beim Start direkt in der zuletzt bearbeiteten Notiz beginnen statt in der Notizenliste.</string>
     <string name="recent_notes_in_shortcuts">Letzte Notizen in App-Verknüpfungen</string>

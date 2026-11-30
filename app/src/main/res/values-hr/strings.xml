@@ -377,6 +377,10 @@
     <string name="show_note_previews_description">Prikaži isječak i vrijeme uređivanja ispod svakog naslova bilješke. Isključite ovo da bi se prikazalo više bilješki na zaslonu.</string>
     <string name="show_section_headings">Prikaži naslove odjeljaka</string>
     <string name="show_section_headings_description">Grupira bilješke pod Prikvačeno, Danas, Jučer, Prošlih 7 dana i Starije. Isključite za jedan neprekinuti popis; prikvačene bilješke ostaju na vrhu sa svojom pribadačom.</string>
+    <string name="list_date_label">Datum na popisu</string>
+    <string name="list_date_description">Datum ispod svake bilješke na popisu i način na koji je zapisan. Svaki izbor pokazuje kako bi sada izgledao. Podaci o bilješci uvijek imaju puni datum i vrijeme.</string>
+    <string name="list_date_field_updated">Zadnja izmjena</string>
+    <string name="list_date_field_created">Stvoreno</string>
     <string name="reopen_last_note">Ponovno otvori posljednju bilješku pri pokretanju</string>
     <string name="reopen_last_note_description">Pokretanje s posljednjom uređivanom bilješkom umjesto popisa bilješki.</string>
     <string name="recent_notes_in_shortcuts">Nedavne bilješke u prečacima aplikacije</string>

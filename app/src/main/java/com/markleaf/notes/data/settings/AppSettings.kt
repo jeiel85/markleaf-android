@@ -127,6 +127,13 @@ data class AppSettings(
     /** The java.time pattern [DateInsertStyle.CUSTOM] uses; kept when another
      *  style is picked, so switching back finds it again (#617). */
     val dateInsertPattern: String = "",
+    /** Which date the notes list shows under each row (#631). */
+    val listDateField: ListDateField = ListDateField.UPDATED,
+    /** How the notes list writes that date: null for the short "Today 14:05"
+     *  form it always used, or one of the Date format styles (#631). */
+    val listDateStyle: DateInsertStyle? = null,
+    /** The pattern [listDateStyle] uses when it is [DateInsertStyle.CUSTOM]. */
+    val listDatePattern: String = "",
     /** True while a [NoteRetitler] pass for a new title rule is in flight. Set
      *  before the pass starts and cleared when it finishes; a process death
      *  mid-pass leaves it set so the Settings screen can resume the pass rather

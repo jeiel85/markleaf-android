@@ -123,6 +123,11 @@ class AppSettingsRepository internal constructor(
             moveCheckedItemsToBottom = preferences[MOVE_CHECKED_ITEMS_TO_BOTTOM] ?: false,
             dateInsertStyle = DateInsertStyle.fromStored(preferences[DATE_INSERT_STYLE]),
             dateInsertPattern = preferences[DATE_INSERT_PATTERN] ?: "",
+            listDateField = ListDateField.fromStored(preferences[LIST_DATE_FIELD]),
+            listDateStyle = preferences[LIST_DATE_STYLE]?.let { stored ->
+                DateInsertStyle.entries.firstOrNull { it.name == stored }
+            },
+            listDatePattern = preferences[LIST_DATE_PATTERN] ?: "",
             retitlePending = preferences[RETITLE_PENDING] ?: false,
             searchTitlesOnly = preferences[SEARCH_TITLES_ONLY] ?: false,
             lastOpenedNoteId = preferences[LAST_OPENED_NOTE_ID],
@@ -503,6 +508,25 @@ class AppSettingsRepository internal constructor(
         }
     }
 
+    suspend fun setListDateField(field: ListDateField) {
+        persist { preferences ->
+            preferences[LIST_DATE_FIELD] = field.name
+        }
+    }
+
+    /** Null goes back to the short relative form, by removing the key. */
+    suspend fun setListDateStyle(style: DateInsertStyle?) {
+        persist { preferences ->
+            if (style == null) preferences.remove(LIST_DATE_STYLE) else preferences[LIST_DATE_STYLE] = style.name
+        }
+    }
+
+    suspend fun setListDatePattern(pattern: String) {
+        persist { preferences ->
+            preferences[LIST_DATE_PATTERN] = pattern
+        }
+    }
+
     suspend fun setSearchTitlesOnly(titlesOnly: Boolean) {
         persist { preferences ->
             preferences[SEARCH_TITLES_ONLY] = titlesOnly
@@ -776,6 +800,9 @@ class AppSettingsRepository internal constructor(
         val MOVE_CHECKED_ITEMS_TO_BOTTOM = booleanPreferencesKey("move_checked_items_to_bottom")
         val DATE_INSERT_STYLE = stringPreferencesKey("date_insert_style")
         val DATE_INSERT_PATTERN = stringPreferencesKey("date_insert_pattern")
+        val LIST_DATE_FIELD = stringPreferencesKey("list_date_field")
+        val LIST_DATE_STYLE = stringPreferencesKey("list_date_style")
+        val LIST_DATE_PATTERN = stringPreferencesKey("list_date_pattern")
         val RETITLE_PENDING = booleanPreferencesKey("retitle_pending")
         val SEARCH_TITLES_ONLY = booleanPreferencesKey("search_titles_only")
         val LAST_OPENED_NOTE_ID = stringPreferencesKey("last_opened_note_id")

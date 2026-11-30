@@ -357,6 +357,10 @@
     <string name="show_note_previews_description">Muestra un fragmento y la hora de edición bajo cada título. Desactívalo para ver más notas en pantalla.</string>
     <string name="show_section_headings">Mostrar encabezados de sección</string>
     <string name="show_section_headings_description">Agrupa las notas en Fijadas, Hoy, Ayer, Últimos 7 días y Anteriores. Desactívalo para ver una sola lista continua; las notas fijadas siguen arriba con su chincheta.</string>
+    <string name="list_date_label">Fecha en la lista</string>
+    <string name="list_date_description">La fecha bajo cada nota de la lista y cómo se escribe. Cada opción muestra cómo se vería ahora. La información de la nota siempre muestra la fecha y la hora completas.</string>
+    <string name="list_date_field_updated">Última edición</string>
+    <string name="list_date_field_created">Creación</string>
     <string name="reopen_last_note">Reabrir la última nota al iniciar</string>
     <string name="reopen_last_note_description">Empieza en la nota que editaste por última vez en lugar de la lista de notas.</string>
     <string name="recent_notes_in_shortcuts">Notas recientes en los accesos directos</string>

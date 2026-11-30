@@ -388,6 +388,10 @@
     <string name="show_note_previews_description">Показывать фрагмент текста и время изменения под каждым заголовком. Выключите, чтобы на экране помещалось больше заметок.</string>
     <string name="show_section_headings">Показывать заголовки разделов</string>
     <string name="show_section_headings_description">Группирует заметки по разделам: Закреплённые, Сегодня, Вчера, Последние 7 дней и Ранее. Выключите, чтобы видеть один сплошной список; закреплённые заметки остаются сверху со значком булавки.</string>
+    <string name="list_date_label">Дата в списке</string>
+    <string name="list_date_description">Дата под каждой заметкой в списке и то, как она записана. Каждый вариант показывает, как он выглядел бы сейчас. В сведениях о заметке всегда есть полная дата и время.</string>
+    <string name="list_date_field_updated">Последнее изменение</string>
+    <string name="list_date_field_created">Создание</string>
     <string name="reopen_last_note">Открывать последнюю заметку при запуске</string>
     <string name="reopen_last_note_description">Начинать с последней редактировавшейся заметки, а не со списка заметок.</string>
     <string name="recent_notes_in_shortcuts">Недавние заметки в ярлыках приложения</string>

@@ -14,7 +14,7 @@
      4000자가 Play Console 상한이다. 체인지로그와 달리 이 두 파일은 릴리스마다 바뀌지
      않아서 아무도 다시 세지 않는데, 새 로케일이 들어올 때는 처음 세는 값이다 — hr-HR
      기여분(#329)이 83자로 들어왔고 어떤 검사도 그걸 보지 않았다.
-  4. CHANGELOG.md ↔ CHANGELOG.ko.md 동기화 — 영어판이 GitHub 릴리즈 노트의 원본이고
+  4. CHANGELOG.md ↔ docs/changelog/CHANGELOG.ko.md 동기화 — 영어판이 GitHub 릴리즈 노트의 원본이고
      한국어판은 번역이라, 한쪽에만 있는 버전 섹션은 아무 것도 실패시키지 않은 채
      남는다(#167). 버전 섹션의 순서와 날짜가 두 파일에서 같은지, 그리고 이번 버전
      섹션이 양쪽에 있는지 확인한다. 제목은 번역이므로 비교하지 않는다.
@@ -152,11 +152,19 @@ foreach ($locale in $StoreLocales) {
     }
 }
 
-# ---- 4. CHANGELOG.md ↔ CHANGELOG.ko.md ----
+# ---- 4. CHANGELOG.md ↔ docs/changelog/CHANGELOG.ko.md ----
 Write-Host "`nCHANGELOG 동기화"
 $changelogPaths = [ordered]@{
     'CHANGELOG.md'    = Resolve-UnderRoot "CHANGELOG.md"
-    'CHANGELOG.ko.md' = Resolve-UnderRoot "CHANGELOG.ko.md"
+    'CHANGELOG.ko.md' = Resolve-UnderRoot "docs/changelog/CHANGELOG.ko.md"
+}
+
+# 번역판은 루트가 아니라 docs/changelog/ 에 둔다 — 영어판만 루트다(릴리스 job 이
+# 읽는 원본). 루트에 다시 생긴 CHANGELOG.<code>.md 는 이 검사가 보지 않는 사본이 된다.
+$rootChangelogs = @(Get-ChildItem -LiteralPath (Resolve-UnderRoot ".") -File |
+    Where-Object { $_.Name -match '^CHANGELOG\.[a-z]{2}\.md$' } | ForEach-Object { $_.Name })
+if ($rootChangelogs.Count -gt 0) {
+    Add-Failure "  FAIL  번역 CHANGELOG 는 docs/changelog/ 에 둡니다: $($rootChangelogs -join ', ')"
 }
 
 $sections = [ordered]@{}

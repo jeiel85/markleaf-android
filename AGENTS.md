@@ -219,7 +219,7 @@ GitLab CI용 산출물은 `-Pmarkleaf.releaseExportDir=<dir>`와 함께
    아니라 조사할 회귀다. 커밋 메시지에 출처 런 ID를 적는다(첫 사례: #466의 `2cceedc`,
    런 36218972502). 로컬 `gh` 로그인에 `workflow` 스코프가 있으면 dispatch가 여전히 첫 경로다.
 3. **F-Droid — 태그 푸시로 자동 배포.** versionCode/versionName bump + `CHANGELOG.md`(영어,
-   릴리즈 노트 원본) + `CHANGELOG.ko.md`(한국어판) + fastlane changelog 작성 후 main에
+   릴리즈 노트 원본) + `docs/changelog/CHANGELOG.ko.md`(한국어판) + fastlane changelog 작성 후 main에
    푸시한다. **태그를 밀기 전에 할 로컬 작업은 없다(D072).** 릴리스 산출물은 태그 런이
    전부 만들고 Release에 붙인다 — APK와 mapping 둘 다. `:app:exportReleaseToBuildDrive`와
    `verify-release-export.ps1`은 지우지 않고 남겨 두었지만 릴리스 절차에서 빠졌다:
@@ -354,7 +354,7 @@ docs: update project decisions
 공통 템플릿 문서를 이 프로젝트에 통합해 아래 문서를 운영한다.
 
 - `CHANGELOG.md`: 사용자에게 공개 가능한 변경 요약 (**영어** — GitHub 릴리즈 노트의 원본)
-- `CHANGELOG.ko.md`: 같은 변경 요약의 한국어판
+- `docs/changelog/CHANGELOG.ko.md`: 같은 변경 요약의 한국어판 (번역판은 루트가 아니라 `docs/changelog/`에 둔다 — 루트에 다시 만들면 `verify-release-notes.ps1`이 실패한다)
 - `HISTORY.md`: 작업 과정, 검증, 후속 작업 기록
 
 코드 변경 시 문서 반영 원칙:
@@ -370,9 +370,9 @@ Markleaf 사용자 대부분이 영어를 쓰므로 공개 문서의 기본 언�
 `CHANGELOG.md`는 영어로 작성한다. GitHub Actions가 태그 푸시 때 이 파일에서 해당 버전 섹션을 그대로 잘라 릴리즈 제목·본문으로 쓰므로(`.github/workflows/android-build.yml`의 `Prepare release notes` 스텝), **CHANGELOG의 언어가 곧 GitHub 릴리즈 노트의 언어다.** 별도로 릴리즈 노트를 작성하는 단계는 없다.
 
 - 헤딩은 `## vX.Y.Z - Title - YYYY-MM-DD` 형식을 지킨다. CI awk 파서가 `## v<version>` 접두와 말미 날짜 패턴에 의존하며, 릴리즈 제목은 날짜를 뗀 `vX.Y.Z - Title`이 된다. 이 형식을 벗어나면 릴리즈 job이 `test -s release-title.txt`에서 실패한다.
-- 한국어판은 같은 버전 섹션을 `CHANGELOG.ko.md`에 병기한다. 영어판이 원본이고 한국어판이 번역이다.
+- 한국어판은 같은 버전 섹션을 `docs/changelog/CHANGELOG.ko.md`에 병기한다. 영어판이 원본이고 한국어판이 번역이다.
 - 이슈 번호(`#123`), 코드 식별자, 파일 경로, 제품명은 번역하지 않고 그대로 둔다.
-- v2.16.0 이전 항목은 영어화 대상이 아니다. `CHANGELOG.md`의 "Earlier releases (Korean)" 이후 구간과 `CHANGELOG.ko.md`에 한국어로 보존되어 있으며 소급 번역하지 않는다.
+- v2.16.0 이전 항목은 영어화 대상이 아니다. `CHANGELOG.md`의 "Earlier releases (Korean)" 이후 구간과 `docs/changelog/CHANGELOG.ko.md`에 한국어로 보존되어 있으며 소급 번역하지 않는다.
 
 Play/F-Droid용 `fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt`는 기존대로 **11개 스토어 로케일 전부** 작성한다. 이 지침은 [Release Artifact Export](#release-artifact-export)의 11개 로케일 요구사항을 대체하지 않는다.
 

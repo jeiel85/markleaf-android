@@ -541,21 +541,25 @@ fun MarkleafNavHost(
                 // in-pane and provides no scope.
                 val phoneSelectedTag by viewModel.selectedTag.collectAsState()
                 CompositionLocalProvider(LocalNavAnimatedVisibilityScope provides this) {
+                // A grid tile has a fill of its own that the container has to
+                // start as; a list row does not (see NoteSource.startSurface).
+                val openFromList: (String, String?) -> Unit = { noteId, group ->
+                    val source = if (appSettings.notesLayout == NotesLayout.GRID) {
+                        NoteSource.TILE
+                    } else {
+                        NoteSource.LIST
+                    }
+                    noteOrigin = NoteOrigin(noteId, source, group)
+                    navController.navigate(NavRoutes.editorRoute(noteId))
+                }
                 NotesListScreen(
                     viewModel = viewModel,
                     onNoteClick = { noteId ->
-                        if (noteId != null) {
-                            // A grid tile has a fill of its own that the container has to
-                            // start as; a list row does not (see NoteSource.startSurface).
-                            val source = if (appSettings.notesLayout == NotesLayout.GRID) {
-                                NoteSource.TILE
-                            } else {
-                                NoteSource.LIST
-                            }
-                            noteOrigin = NoteOrigin(noteId, source)
-                            navController.navigate(NavRoutes.editorRoute(noteId))
-                        }
+                        if (noteId != null) openFromList(noteId, null)
                     },
+                    // A note in two tag groups has two rows; the transition
+                    // grows from the one that was tapped (#632, Codex on #636).
+                    onNoteClickInGroup = { noteId, group -> openFromList(noteId, group) },
                     onFabClick = {
                         coroutineScope.launch {
                             val newNote = viewModel.createNote(draft = true)

@@ -134,6 +134,9 @@ import java.time.temporal.ChronoUnit
 fun NotesListScreen(
     viewModel: NotesViewModel,
     onNoteClick: (String?) -> Unit,
+    // A tap on a row, with the tag group it was in (#632), for a host whose
+    // transition grows from the tapped row. Falls back to [onNoteClick].
+    onNoteClickInGroup: ((noteId: String, group: String?) -> Unit)? = null,
     onFabClick: () -> Unit,
     onSearchClick: () -> Unit = {},
     onTagsClick: () -> Unit = {},
@@ -245,6 +248,9 @@ fun NotesListScreen(
         } else {
             groupNotesForDisplay(displayed, sortMode, sectionHeadings)
         }
+    }
+    val openNote: (String, String?) -> Unit = { id, group ->
+        if (onNoteClickInGroup != null) onNoteClickInGroup(id, group) else onNoteClick(id)
     }
     val toggleGroup: (String) -> Unit = { key ->
         val next = if (key in flippedGroups) flippedGroups - key else flippedGroups + key
@@ -728,8 +734,9 @@ fun NotesListScreen(
                                 onSelect = { selection.start(note.id) },
                                 showPreview = appSettings.notesShowPreview,
                                 date = listDate(note),
+                                occurrence = group?.key,
                                 modifier = Modifier.animateItem(),
-                                onClick = { onNoteClick(note.id) },
+                                onClick = { openNote(note.id, group?.key) },
                                 onTogglePin = { togglePin(note) },
                                 onArchive = { archive(note) },
                                 onLock = { lock(note) },
@@ -790,8 +797,9 @@ fun NotesListScreen(
                                 onSelect = { selection.start(note.id) },
                                 showPreview = appSettings.notesShowPreview,
                                 date = listDate(note),
+                                occurrence = group?.key,
                                 modifier = Modifier.animateItem(),
-                                onClick = { onNoteClick(note.id) },
+                                onClick = { openNote(note.id, group?.key) },
                                 onTogglePin = { togglePin(note) },
                                 onArchive = { archive(note) },
                                 onLock = { lock(note) },
@@ -836,6 +844,8 @@ private fun NoteRow(
     onSelect: () -> Unit,
     showPreview: Boolean,
     date: String,
+    // The tag group this row is in, when a note can be in two (#632).
+    occurrence: String?,
     onClick: (String) -> Unit,
     onTogglePin: () -> Unit,
     onArchive: () -> Unit,
@@ -853,7 +863,7 @@ private fun NoteRow(
 
     val interactionSource = remember { MutableInteractionSource() }
 
-    Box(modifier.noteSharedBounds(note.id)) {
+    Box(modifier.noteSharedBounds(note.id, occurrence = occurrence)) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -954,6 +964,8 @@ private fun NoteCard(
     onSelect: () -> Unit,
     showPreview: Boolean,
     date: String,
+    // The tag group this row is in, when a note can be in two (#632).
+    occurrence: String?,
     onClick: (String) -> Unit,
     onTogglePin: () -> Unit,
     onArchive: () -> Unit,
@@ -971,7 +983,7 @@ private fun NoteCard(
 
     val interactionSource = remember { MutableInteractionSource() }
 
-    Box(modifier.noteSharedBounds(note.id, NoteSource.TILE)) {
+    Box(modifier.noteSharedBounds(note.id, NoteSource.TILE, occurrence)) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

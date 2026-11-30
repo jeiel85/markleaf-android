@@ -1,7 +1,7 @@
-# <img src="docs/assets/logo.svg" width="48" height="48" align="center" /> Markleaf
+# <img src="../assets/logo.svg" width="48" height="48" align="center" /> Markleaf
 
 <p align="center">
-  <img src="docs/assets/logo.svg" width="160" height="160" alt="Markleaf logo" />
+  <img src="../assets/logo.svg" width="160" height="160" alt="Markleaf logo" />
 </p>
 
 <p align="center">
@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> ·
+  <a href="../../README.md">English</a> ·
   <a href="README.ko.md">한국어</a> ·
   <a href="README.ja.md">日本語</a> ·
   <a href="README.zh.md">简体中文</a> ·
@@ -45,7 +45,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/markleaf-demo.gif" width="300" alt="Upisivanje / u Markleaf uređivaču otvara paletu za brzo umetanje; odabir popisa zadataka umeće obični Markdown, a pretpregled ga prikazuje" />
+  <img src="../assets/markleaf-demo.gif" width="300" alt="Upisivanje / u Markleaf uređivaču otvara paletu za brzo umetanje; odabir popisa zadataka umeće obični Markdown, a pretpregled ga prikazuje" />
 </p>
 
 <p align="center">
@@ -53,7 +53,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/markleaf-tablet-hr.gif" width="760" alt="Markleaf na tabletu: traka s oznakama, popis bilješki i uređivač dijele jedan zaslon dok se upisuju Markdown tablica, popis zadataka i istaknuti okvir, a pretpregled ih prikazuje" />
+  <img src="../assets/markleaf-tablet-hr.gif" width="760" alt="Markleaf na tabletu: traka s oznakama, popis bilješki i uređivač dijele jedan zaslon dok se upisuju Markdown tablica, popis zadataka i istaknuti okvir, a pretpregled ih prikazuje" />
 </p>
 
 <p align="center">
@@ -190,7 +190,7 @@ cd markleaf-android
 ./gradlew installDebug
 ```
 
-Markleafovi popravci grešaka najčešće počinju kao nečija tuđa prijava. Ljudi koji su ih napisali navedeni su u [THANKS.md](THANKS.md).
+Markleafovi popravci grešaka najčešće počinju kao nečija tuđa prijava. Ljudi koji su ih napisali navedeni su u [THANKS.md](../../THANKS.md).
 
 ---
 
@@ -205,9 +205,9 @@ Markleaf nema vlastitu pozadinsku uslugu i vaše bilješke nikada same ne napuš
 - ✅ Podaci se kreću samo kroz putove operacijskog sustava kad *vi* izvezete, podijelite, otvorite vanjsku poveznicu ili odaberete SAF mapu
 - ✅ Potpuno otvoren kod, svatko ga može provjeriti pod licencom Apache 2.0
 
-**Postoji samo jedna iznimka.** APK na [GitHub Releasesu](https://github.com/jeiel85/markleaf-android/releases/latest) deklarira dvije dozvole — `INTERNET` za provjeru ažuriranja koja je **prema zadanome isključena i uključujete je sami**, i `REQUEST_INSTALL_PACKAGES` da bi mogla instalirati odabrano ažuriranje nakon što provjeri njegov SHA-256. Izdanja za F-Droid i Google Play ne sadrže nijednu od tih dozvola ni pripadajući kod — nisu onemogućeni, nego ih **uopće nema**. **Nijedno izdanje, ni u jednom od ovih zahtjeva, ne šalje bilješke, oznake, privitke, metapodatke, identifikatore ni podatke o korištenju.** Granica je zapisana u [`docs/AGENT_SPEC.md` §15.9](docs/AGENT_SPEC.md).
+**Postoji samo jedna iznimka.** APK na [GitHub Releasesu](https://github.com/jeiel85/markleaf-android/releases/latest) deklarira dvije dozvole — `INTERNET` za provjeru ažuriranja koja je **prema zadanome isključena i uključujete je sami**, i `REQUEST_INSTALL_PACKAGES` da bi mogla instalirati odabrano ažuriranje nakon što provjeri njegov SHA-256. Izdanja za F-Droid i Google Play ne sadrže nijednu od tih dozvola ni pripadajući kod — nisu onemogućeni, nego ih **uopće nema**. **Nijedno izdanje, ni u jednom od ovih zahtjeva, ne šalje bilješke, oznake, privitke, metapodatke, identifikatore ni podatke o korištenju.** Granica je zapisana u [`docs/AGENT_SPEC.md` §15.9](../AGENT_SPEC.md).
 
-Kako točno funkcionira „nikad ne napušta vaš uređaj” dokumentirano je u [Pravilima privatnosti](docs/PRIVACY.md) i [Potvrdi o radu bez oblaka](docs/NOCLOUD_CERTIFICATION.md).
+Kako točno funkcionira „nikad ne napušta vaš uređaj” dokumentirano je u [Pravilima privatnosti](../PRIVACY.md) i [Potvrdi o radu bez oblaka](../NOCLOUD_CERTIFICATION.md).
 
 ---
 
@@ -254,7 +254,7 @@ Većinu prijevoda Markleafa nikada nije pročitao izvorni govornik. Ako je nešt
 - [Prijavite ispravak prijevoda](https://github.com/jeiel85/markleaf-android/issues/new?template=translation-fix.yml)
 - [Zatražite ili dodajte jezik](https://github.com/jeiel85/markleaf-android/issues/new?template=new-language.yml)
 
-Želite sami urediti datoteke? [CONTRIBUTING.md](CONTRIBUTING.md#translations) (na engleskom) objašnjava koje su i što build provjerava.
+Želite sami urediti datoteke? [CONTRIBUTING.md](../../CONTRIBUTING.md#translations) (na engleskom) objašnjava koje su i što build provjerava.
 
 ---
 

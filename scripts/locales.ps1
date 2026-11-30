@@ -50,7 +50,7 @@ function Get-MarkleafLocales {
         $code = $fields[0]
         $isSource = $fields[2] -eq 'yes'
         # 소스 언어의 파일에는 코드가 붙지 않는다: values/, docs/index.html,
-        # README.md. 나머지는 전부 코드가 붙는다.
+        # README.md. 나머지는 전부 코드가 붙는다(README 는 docs/readme/README.<code>.md).
         $suffix = if ($isSource) { "" } else { ".$code" }
         $locales += [pscustomobject]@{
             Code            = $code
@@ -61,7 +61,9 @@ function Get-MarkleafLocales {
             RawDir          = if ($isSource) { "raw" } else { "raw-$code" }
             LandingFile     = "index$suffix.html"
             PrivacyFile     = "privacy$suffix.html"
-            ReadmeFile      = "README$suffix.md"
+            # 번역 README 는 루트가 아니라 docs/readme/ 에 둔다 — 루트를 열 개의
+            # 번역 파일이 덮지 않게. GitHub 가 첫 화면에 띄우는 README.md 만 루트다.
+            ReadmeFile      = if ($isSource) { "README.md" } else { "docs/readme/README.$code.md" }
         }
     }
 

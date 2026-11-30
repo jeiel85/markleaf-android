@@ -13,7 +13,7 @@
 #            all-locale release-notes TXT
 #   source   yes for the language the app is written in. Its files carry no code
 #            in their names (values/, docs/index.html, README.md); every other
-#            language's do (values-ko/, docs/index.ko.html, README.ko.md).
+#            language's do (values-ko/, docs/index.ko.html, docs/readme/README.ko.md).
 #   starter  yes when the language has its own first-launch notes. zh is
 #            deliberately no: the Chinese contribution (#294) covers strings.xml
 #            only, so a Chinese device falls back to the English starter notes —
@@ -24,7 +24,7 @@
 # Adding a language means adding a row here and then the files the surfaces ask
 # for: app/src/main/res/values-<code>/strings.xml,
 # fastlane/metadata/android/<store>/, docs/index.<code>.html,
-# docs/privacy.<code>.html, README.<code>.md and
+# docs/privacy.<code>.html, docs/readme/README.<code>.md and
 # docs/assets/markleaf-tablet-<code>.{gif,mp4} plus -still.webp.
 # `pwsh scripts/verify-locales.ps1` names whichever one is missing.
 #

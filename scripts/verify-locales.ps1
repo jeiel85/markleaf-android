@@ -22,7 +22,8 @@
   4. 랜딩·개인정보 페이지 — docs/index[.code].html, docs/privacy[.code].html
      (개인정보 페이지는 버전 표기가 없어 verify-landing-versions.ps1 의 대상이
      아니었고, 그래서 어떤 검사도 존재 여부를 보지 않았다 — 링크 두 개가 죽는다.)
-  5. README — README[.code].md
+  5. README — README.md (루트) + docs/readme/README.<code>.md
+     (루트에 남은 README.<code>.md 도 이물로 잡는다.)
   6. 데모 클립 — docs/assets/markleaf-tablet-<code>.{gif,mp4} + -still.webp
 
   마지막으로 문서에 적힌 언어 "개수"도 본다. AGENTS.md·docs/RELEASE.md·
@@ -142,7 +143,14 @@ Test-Strays "privacy.*.html" "docs" '^privacy\.([a-z]{2})\.html$' $suffixedCodes
 # ---- 5. README ----
 Write-Host "`nREADME"
 Test-Declared "README" @($locales | ForEach-Object { $_.ReadmeFile })
-Test-Strays "README.*.md" "." '^README\.([a-z]{2})\.md$' $suffixedCodes $sourceCode
+Test-Strays "README.*.md" "docs/readme" '^README\.([a-z]{2})\.md$' $suffixedCodes $sourceCode
+# 번역 README 는 docs/readme/ 로 옮겼다. 루트에 새로 생긴 README.<code>.md 는
+# 선언된 언어라도 자리가 틀린 것이다.
+$rootReadmes = @(Get-ChildItem -LiteralPath (Resolve-UnderRoot ".") -File |
+    Where-Object { $_.Name -match '^README\.[a-z]{2}\.md$' } | ForEach-Object { $_.Name })
+if ($rootReadmes.Count -gt 0) {
+    Add-Failure ("  FAIL  {0,-14} 번역 README 는 docs/readme/ 에 둡니다: {1}" -f "README (root)", ($rootReadmes -join ', '))
+}
 
 # ---- 6. 데모 클립 ----
 Write-Host "`n데모 클립 (docs/assets)"

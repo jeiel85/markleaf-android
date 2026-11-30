@@ -374,6 +374,7 @@
     <string name="tag_group_untagged">Untagged</string>
     <string name="tag_group_expanded">Open</string>
     <string name="tag_group_collapsed">Closed</string>
+    <string name="tag_group_count">(%1$d)</string>
     <string name="tag_groups_open">Open groups</string>
     <string name="tag_groups_open_all">All groups</string>
     <string name="tag_groups_open_none">No groups</string>

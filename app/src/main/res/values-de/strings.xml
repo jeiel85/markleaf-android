@@ -362,6 +362,7 @@
     <string name="tag_group_untagged">Ohne Tag</string>
     <string name="tag_group_expanded">Aufgeklappt</string>
     <string name="tag_group_collapsed">Zugeklappt</string>
+    <string name="tag_group_count">(%1$d)</string>
     <string name="tag_groups_open">Aufgeklappte Gruppen</string>
     <string name="tag_groups_open_all">Alle Gruppen</string>
     <string name="tag_groups_open_none">Keine Gruppe</string>

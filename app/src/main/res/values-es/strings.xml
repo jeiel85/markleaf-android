@@ -362,6 +362,7 @@
     <string name="tag_group_untagged">Sin etiqueta</string>
     <string name="tag_group_expanded">Abierto</string>
     <string name="tag_group_collapsed">Cerrado</string>
+    <string name="tag_group_count">(%1$d)</string>
     <string name="tag_groups_open">Grupos abiertos</string>
     <string name="tag_groups_open_all">Todos los grupos</string>
     <string name="tag_groups_open_none">Ningún grupo</string>

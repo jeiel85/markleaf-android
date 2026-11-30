@@ -373,6 +373,7 @@
     <string name="tag_group_untagged">Bez štítka</string>
     <string name="tag_group_expanded">Otvorené</string>
     <string name="tag_group_collapsed">Zatvorené</string>
+    <string name="tag_group_count">(%1$d)</string>
     <string name="tag_groups_open">Otvorené skupiny</string>
     <string name="tag_groups_open_all">Všetky skupiny</string>
     <string name="tag_groups_open_none">Žiadna skupina</string>

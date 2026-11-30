@@ -352,6 +352,7 @@
     <string name="tag_group_untagged">태그 없음</string>
     <string name="tag_group_expanded">펼쳐짐</string>
     <string name="tag_group_collapsed">접힘</string>
+    <string name="tag_group_count">(%1$d)</string>
     <string name="tag_groups_open">펼쳐 둘 그룹</string>
     <string name="tag_groups_open_all">모든 그룹</string>
     <string name="tag_groups_open_none">모두 접기</string>

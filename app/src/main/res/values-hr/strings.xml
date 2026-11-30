@@ -382,6 +382,7 @@
     <string name="tag_group_untagged">Bez oznake</string>
     <string name="tag_group_expanded">Otvoreno</string>
     <string name="tag_group_collapsed">Zatvoreno</string>
+    <string name="tag_group_count">(%1$d)</string>
     <string name="tag_groups_open">Otvorene grupe</string>
     <string name="tag_groups_open_all">Sve grupe</string>
     <string name="tag_groups_open_none">Nijedna grupa</string>

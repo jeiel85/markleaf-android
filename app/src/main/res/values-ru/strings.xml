@@ -393,6 +393,7 @@
     <string name="tag_group_untagged">Без тега</string>
     <string name="tag_group_expanded">Развёрнуто</string>
     <string name="tag_group_collapsed">Свёрнуто</string>
+    <string name="tag_group_count">(%1$d)</string>
     <string name="tag_groups_open">Открытые группы</string>
     <string name="tag_groups_open_all">Все группы</string>
     <string name="tag_groups_open_none">Ни одной</string>

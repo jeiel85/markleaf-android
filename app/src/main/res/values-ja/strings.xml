@@ -352,6 +352,7 @@
     <string name="tag_group_untagged">タグなし</string>
     <string name="tag_group_expanded">展開中</string>
     <string name="tag_group_collapsed">折りたたみ中</string>
+    <string name="tag_group_count">（%1$d）</string>
     <string name="tag_groups_open">最初に開くグループ</string>
     <string name="tag_groups_open_all">すべてのグループ</string>
     <string name="tag_groups_open_none">すべて閉じる</string>

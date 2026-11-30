@@ -1197,7 +1197,7 @@ private fun TagGroupHeader(
         )
         Spacer(Modifier.width(6.dp))
         Text(
-            text = "(${group.count})",
+            text = stringResource(R.string.tag_group_count, group.count),
             style = MaterialTheme.typography.titleSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

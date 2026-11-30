@@ -353,6 +353,7 @@
     <string name="tag_group_untagged">Không có thẻ</string>
     <string name="tag_group_expanded">Đang mở</string>
     <string name="tag_group_collapsed">Đang đóng</string>
+    <string name="tag_group_count">(%1$d)</string>
     <string name="tag_groups_open">Nhóm được mở</string>
     <string name="tag_groups_open_all">Tất cả các nhóm</string>
     <string name="tag_groups_open_none">Không nhóm nào</string>

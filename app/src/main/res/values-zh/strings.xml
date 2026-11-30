@@ -358,6 +358,7 @@
     <string name="tag_group_untagged">无标签</string>
     <string name="tag_group_expanded">已展开</string>
     <string name="tag_group_collapsed">已收起</string>
+    <string name="tag_group_count">（%1$d）</string>
     <string name="tag_groups_open">默认展开的分组</string>
     <string name="tag_groups_open_all">所有分组</string>
     <string name="tag_groups_open_none">全部收起</string>

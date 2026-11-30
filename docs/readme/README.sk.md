@@ -1,7 +1,7 @@
-# <img src="docs/assets/logo.svg" width="48" height="48" align="center" /> Markleaf
+# <img src="../assets/logo.svg" width="48" height="48" align="center" /> Markleaf
 
 <p align="center">
-  <img src="docs/assets/logo.svg" width="160" height="160" alt="Logo Markleaf" />
+  <img src="../assets/logo.svg" width="160" height="160" alt="Logo Markleaf" />
 </p>
 
 <p align="center">
@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> ·
+  <a href="../../README.md">English</a> ·
   <a href="README.ko.md">한국어</a> ·
   <a href="README.ja.md">日本語</a> ·
   <a href="README.zh.md">简体中文</a> ·
@@ -45,7 +45,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/markleaf-demo.gif" width="300" alt="Napísanie / v editore Markleaf otvorí paletu rýchleho vloženia; výber zoznamu úloh vloží obyčajný Markdown a náhľad ho vykreslí" />
+  <img src="../assets/markleaf-demo.gif" width="300" alt="Napísanie / v editore Markleaf otvorí paletu rýchleho vloženia; výber zoznamu úloh vloží obyčajný Markdown a náhľad ho vykreslí" />
 </p>
 
 <p align="center">
@@ -53,7 +53,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/markleaf-tablet-sk.gif" width="760" alt="Markleaf na tablete: panel značiek, zoznam poznámok a editor na jednej obrazovke počas písania tabuľky, zoznamu úloh a zvýrazneného bloku v Markdowne, ktoré náhľad vykreslí" />
+  <img src="../assets/markleaf-tablet-sk.gif" width="760" alt="Markleaf na tablete: panel značiek, zoznam poznámok a editor na jednej obrazovke počas písania tabuľky, zoznamu úloh a zvýrazneného bloku v Markdowne, ktoré náhľad vykreslí" />
 </p>
 
 <p align="center">
@@ -190,7 +190,7 @@ cd markleaf-android
 ./gradlew installDebug
 ```
 
-Opravy chýb v Markleafe sa väčšinou začínajú hlásením od niekoho iného. Ľudia, ktorí ich napísali, sú uvedení v súbore [THANKS.md](THANKS.md).
+Opravy chýb v Markleafe sa väčšinou začínajú hlásením od niekoho iného. Ľudia, ktorí ich napísali, sú uvedení v súbore [THANKS.md](../../THANKS.md).
 
 ---
 
@@ -205,9 +205,9 @@ Markleaf nemá žiadny backend a žiadna z vašich poznámok nikdy sama neopust�
 - ✅ Údaje sa presúvajú len cez mechanizmy operačného systému, keď *vy sami* exportujete, zdieľate, otvoríte externý odkaz alebo vyberiete priečinok SAF
 - ✅ Úplne otvorený zdrojový kód pod licenciou Apache 2.0, ktorý môže ktokoľvek skontrolovať
 
-**Jedna výnimka, a iba jedna.** APK v [GitHub Releases](https://github.com/jeiel85/markleaf-android/releases/latest) deklaruje `INTERNET` (pre kontrolu aktualizácií, ktorá je **voliteľná a predvolene vypnutá**) a `REQUEST_INSTALL_PACKAGES` (aby mohla nainštalovať aktualizáciu, ktorú sa sami rozhodnete stiahnuť, po overení jej SHA-256). Buildy pre F-Droid a Google Play neobsahujú ani tieto povolenia, ani príslušný kód — nie sú vypnuté, vôbec v nich nie sú. **Poznámky, značky, prílohy, metadáta, identifikátory ani údaje o používaní sa nikdy neodosielajú — v žiadnom builde ani žiadnou z týchto požiadaviek.** Táto hranica je zapísaná v [`docs/AGENT_SPEC.md` §15.9](docs/AGENT_SPEC.md).
+**Jedna výnimka, a iba jedna.** APK v [GitHub Releases](https://github.com/jeiel85/markleaf-android/releases/latest) deklaruje `INTERNET` (pre kontrolu aktualizácií, ktorá je **voliteľná a predvolene vypnutá**) a `REQUEST_INSTALL_PACKAGES` (aby mohla nainštalovať aktualizáciu, ktorú sa sami rozhodnete stiahnuť, po overení jej SHA-256). Buildy pre F-Droid a Google Play neobsahujú ani tieto povolenia, ani príslušný kód — nie sú vypnuté, vôbec v nich nie sú. **Poznámky, značky, prílohy, metadáta, identifikátory ani údaje o používaní sa nikdy neodosielajú — v žiadnom builde ani žiadnou z týchto požiadaviek.** Táto hranica je zapísaná v [`docs/AGENT_SPEC.md` §15.9](../AGENT_SPEC.md).
 
-Ako presne funguje „nikdy neopustí vaše zariadenie“, je opísané v [Zásadách ochrany osobných údajov](docs/PRIVACY.md) a v [certifikácii No-Cloud](docs/NOCLOUD_CERTIFICATION.md).
+Ako presne funguje „nikdy neopustí vaše zariadenie“, je opísané v [Zásadách ochrany osobných údajov](../PRIVACY.md) a v [certifikácii No-Cloud](../NOCLOUD_CERTIFICATION.md).
 
 ---
 
@@ -254,7 +254,7 @@ Väčšinu prekladov Markleafu ešte nikdy nečítal rodený hovoriaci. Ak je ni
 - [Nahlásiť opravu prekladu](https://github.com/jeiel85/markleaf-android/issues/new?template=translation-fix.yml)
 - [Požiadať o jazyk alebo ho pridať](https://github.com/jeiel85/markleaf-android/issues/new?template=new-language.yml)
 
-Chcete súbory upraviť sami? [CONTRIBUTING.md](CONTRIBUTING.md#translations) (v angličtine) vysvetľuje, ktoré to sú a čo build kontroluje.
+Chcete súbory upraviť sami? [CONTRIBUTING.md](../../CONTRIBUTING.md#translations) (v angličtine) vysvetľuje, ktoré to sú a čo build kontroluje.
 
 ---
 

@@ -1,7 +1,7 @@
-# <img src="docs/assets/logo.svg" width="48" height="48" align="center" /> Markleaf
+# <img src="../assets/logo.svg" width="48" height="48" align="center" /> Markleaf
 
 <p align="center">
-  <img src="docs/assets/logo.svg" width="160" height="160" alt="Markleaf Logo" />
+  <img src="../assets/logo.svg" width="160" height="160" alt="Markleaf Logo" />
 </p>
 
 <p align="center">
@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> ·
+  <a href="../../README.md">English</a> ·
   <strong>한국어</strong> ·
   <a href="README.ja.md">日本語</a> ·
   <a href="README.zh.md">简体中文</a> ·
@@ -45,7 +45,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/markleaf-demo.gif" width="300" alt="Markleaf 편집기에서 /를 입력하면 빠른 삽입 팔레트가 열리고, 체크리스트를 고르면 표준 Markdown이 삽입되어 미리보기에 렌더링됩니다" />
+  <img src="../assets/markleaf-demo.gif" width="300" alt="Markleaf 편집기에서 /를 입력하면 빠른 삽입 팔레트가 열리고, 체크리스트를 고르면 표준 Markdown이 삽입되어 미리보기에 렌더링됩니다" />
 </p>
 
 <p align="center">
@@ -53,7 +53,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/markleaf-tablet-ko.gif" width="760" alt="태블릿의 Markleaf: 태그 레일·노트 목록·편집기가 한 화면에 놓인 채 표와 체크리스트, 콜아웃을 입력하면 미리보기가 그대로 렌더링합니다" />
+  <img src="../assets/markleaf-tablet-ko.gif" width="760" alt="태블릿의 Markleaf: 태그 레일·노트 목록·편집기가 한 화면에 놓인 채 표와 체크리스트, 콜아웃을 입력하면 미리보기가 그대로 렌더링합니다" />
 </p>
 
 <p align="center">
@@ -190,7 +190,7 @@ cd markleaf-android
 ./gradlew installDebug
 ```
 
-Markleaf의 버그 수정은 대부분 누군가의 제보에서 시작합니다. 그 사람들을 [THANKS.md](THANKS.md)에 기록해 두었습니다.
+Markleaf의 버그 수정은 대부분 누군가의 제보에서 시작합니다. 그 사람들을 [THANKS.md](../../THANKS.md)에 기록해 두었습니다.
 
 ---
 
@@ -205,9 +205,9 @@ Markleaf는 자체 백엔드가 없으며, 노트가 저절로 기기를 떠나�
 - ✅ 사용자가 직접 export, share, 외부 링크 열기, SAF 폴더 선택을 수행할 때만 OS 경로를 통해 데이터가 이동
 - ✅ 완전한 오픈소스, Apache 2.0 라이선스로 누구나 감사 가능
 
-**예외는 딱 하나입니다.** [GitHub Releases](https://github.com/jeiel85/markleaf-android/releases/latest)의 APK는 `INTERNET` 권한을 선언하며, 그 권한은 두 개입니다 — `INTERNET`은 **기본으로 꺼져 있는 옵트인 업데이트 확인**용이고, `REQUEST_INSTALL_PACKAGES`는 사용자가 SHA-256까지 대조한 뒤 고른 업데이트를 설치하기 위한 것입니다. F-Droid·Google Play 빌드에는 그 권한도 그 코드도 — 꺼져 있는 것이 아니라 — **아예 들어 있지 않습니다.** **어느 빌드에서도, 이 요청들 중 어느 하나에도 노트·태그·첨부·메타데이터·식별자·사용 기록은 전송되지 않습니다.** 이 경계는 [`docs/AGENT_SPEC.md` §15.9](docs/AGENT_SPEC.md)에 적혀 있습니다.
+**예외는 딱 하나입니다.** [GitHub Releases](https://github.com/jeiel85/markleaf-android/releases/latest)의 APK는 `INTERNET` 권한을 선언하며, 그 권한은 두 개입니다 — `INTERNET`은 **기본으로 꺼져 있는 옵트인 업데이트 확인**용이고, `REQUEST_INSTALL_PACKAGES`는 사용자가 SHA-256까지 대조한 뒤 고른 업데이트를 설치하기 위한 것입니다. F-Droid·Google Play 빌드에는 그 권한도 그 코드도 — 꺼져 있는 것이 아니라 — **아예 들어 있지 않습니다.** **어느 빌드에서도, 이 요청들 중 어느 하나에도 노트·태그·첨부·메타데이터·식별자·사용 기록은 전송되지 않습니다.** 이 경계는 [`docs/AGENT_SPEC.md` §15.9](../AGENT_SPEC.md)에 적혀 있습니다.
 
-"never leaves your device" 가 어떻게 정확히 작동하는지는 [Privacy Policy](docs/PRIVACY.md) 와 [No-Cloud Certification](docs/NOCLOUD_CERTIFICATION.md) 에 정리되어 있습니다.
+"never leaves your device" 가 어떻게 정확히 작동하는지는 [Privacy Policy](../PRIVACY.md) 와 [No-Cloud Certification](../NOCLOUD_CERTIFICATION.md) 에 정리되어 있습니다.
 
 ---
 
@@ -254,7 +254,7 @@ Markleaf의 번역은 대부분 원어민이 읽어 본 적이 없습니다. 쓰
 - [번역 수정 제보](https://github.com/jeiel85/markleaf-android/issues/new?template=translation-fix.yml)
 - [새 언어 요청·추가](https://github.com/jeiel85/markleaf-android/issues/new?template=new-language.yml)
 
-파일을 직접 고치고 싶다면 [CONTRIBUTING.md](CONTRIBUTING.md#translations)(영어)에 어떤 파일을 고치는지와 빌드가 무엇을 검사하는지 적혀 있습니다.
+파일을 직접 고치고 싶다면 [CONTRIBUTING.md](../../CONTRIBUTING.md#translations)(영어)에 어떤 파일을 고치는지와 빌드가 무엇을 검사하는지 적혀 있습니다.
 
 ---
 

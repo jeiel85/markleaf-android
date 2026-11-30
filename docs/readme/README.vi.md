@@ -1,7 +1,7 @@
-# <img src="docs/assets/logo.svg" width="48" height="48" align="center" /> Markleaf
+# <img src="../assets/logo.svg" width="48" height="48" align="center" /> Markleaf
 
 <p align="center">
-  <img src="docs/assets/logo.svg" width="160" height="160" alt="Logo Markleaf" />
+  <img src="../assets/logo.svg" width="160" height="160" alt="Logo Markleaf" />
 </p>
 
 <p align="center">
@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> ·
+  <a href="../../README.md">English</a> ·
   <a href="README.ko.md">한국어</a> ·
   <a href="README.ja.md">日本語</a> ·
   <a href="README.zh.md">简体中文</a> ·
@@ -45,7 +45,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/markleaf-demo.gif" width="300" alt="Gõ / trong trình soạn thảo Markleaf sẽ mở bảng chèn nhanh; chọn Danh sách việc cần làm sẽ chèn Markdown thuần, và bản xem trước hiển thị nó" />
+  <img src="../assets/markleaf-demo.gif" width="300" alt="Gõ / trong trình soạn thảo Markleaf sẽ mở bảng chèn nhanh; chọn Danh sách việc cần làm sẽ chèn Markdown thuần, và bản xem trước hiển thị nó" />
 </p>
 
 <p align="center">
@@ -53,7 +53,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/markleaf-tablet-vi.gif" width="760" alt="Markleaf trên máy tính bảng: thanh thẻ, danh sách ghi chú và trình soạn thảo cùng nằm trên một màn hình trong khi gõ một bảng Markdown, danh sách việc cần làm và khung chú thích, và bản xem trước hiển thị chúng" />
+  <img src="../assets/markleaf-tablet-vi.gif" width="760" alt="Markleaf trên máy tính bảng: thanh thẻ, danh sách ghi chú và trình soạn thảo cùng nằm trên một màn hình trong khi gõ một bảng Markdown, danh sách việc cần làm và khung chú thích, và bản xem trước hiển thị chúng" />
 </p>
 
 <p align="center">
@@ -190,7 +190,7 @@ cd markleaf-android
 ./gradlew installDebug
 ```
 
-Phần lớn các bản sửa lỗi của Markleaf bắt đầu từ báo cáo của người khác. Những người đã viết các báo cáo đó được liệt kê trong [THANKS.md](THANKS.md).
+Phần lớn các bản sửa lỗi của Markleaf bắt đầu từ báo cáo của người khác. Những người đã viết các báo cáo đó được liệt kê trong [THANKS.md](../../THANKS.md).
 
 ---
 
@@ -205,9 +205,9 @@ Markleaf không có backend, và không ghi chú nào của bạn tự rời kh�
 - ✅ Dữ liệu chỉ di chuyển qua các đường của hệ điều hành khi *chính bạn* xuất, chia sẻ, mở liên kết ngoài hoặc chọn thư mục SAF
 - ✅ Mã nguồn mở hoàn toàn, ai cũng có thể kiểm tra theo giấy phép Apache 2.0
 
-**Chỉ có một ngoại lệ duy nhất.** APK trên [GitHub Releases](https://github.com/jeiel85/markleaf-android/releases/latest) khai báo `INTERNET` (cho tính năng kiểm tra cập nhật **do bạn tự bật, tắt theo mặc định**) và `REQUEST_INSTALL_PACKAGES` (để có thể cài bản cập nhật bạn chọn tải về, sau khi xác minh SHA-256 của nó). Bản build F-Droid và Google Play không chứa quyền nào trong hai quyền đó cũng như đoạn mã tương ứng — không phải bị vô hiệu hóa, mà là không có. **Không có ghi chú, thẻ, tệp đính kèm, siêu dữ liệu, mã định danh hay dữ liệu sử dụng nào bị gửi đi, ở bất kỳ bản build nào hay qua bất kỳ yêu cầu nào trong hai yêu cầu đó.** Ranh giới này được ghi rõ trong [`docs/AGENT_SPEC.md` §15.9](docs/AGENT_SPEC.md).
+**Chỉ có một ngoại lệ duy nhất.** APK trên [GitHub Releases](https://github.com/jeiel85/markleaf-android/releases/latest) khai báo `INTERNET` (cho tính năng kiểm tra cập nhật **do bạn tự bật, tắt theo mặc định**) và `REQUEST_INSTALL_PACKAGES` (để có thể cài bản cập nhật bạn chọn tải về, sau khi xác minh SHA-256 của nó). Bản build F-Droid và Google Play không chứa quyền nào trong hai quyền đó cũng như đoạn mã tương ứng — không phải bị vô hiệu hóa, mà là không có. **Không có ghi chú, thẻ, tệp đính kèm, siêu dữ liệu, mã định danh hay dữ liệu sử dụng nào bị gửi đi, ở bất kỳ bản build nào hay qua bất kỳ yêu cầu nào trong hai yêu cầu đó.** Ranh giới này được ghi rõ trong [`docs/AGENT_SPEC.md` §15.9](../AGENT_SPEC.md).
 
-Cơ chế "không bao giờ rời khỏi thiết bị" hoạt động chính xác ra sao được mô tả trong [Chính sách quyền riêng tư](docs/PRIVACY.md) và [Chứng nhận không đám mây](docs/NOCLOUD_CERTIFICATION.md).
+Cơ chế "không bao giờ rời khỏi thiết bị" hoạt động chính xác ra sao được mô tả trong [Chính sách quyền riêng tư](../PRIVACY.md) và [Chứng nhận không đám mây](../NOCLOUD_CERTIFICATION.md).
 
 ---
 
@@ -254,7 +254,7 @@ Phần lớn bản dịch của Markleaf chưa từng được người bản ng
 - [Báo lỗi bản dịch](https://github.com/jeiel85/markleaf-android/issues/new?template=translation-fix.yml)
 - [Yêu cầu hoặc thêm ngôn ngữ](https://github.com/jeiel85/markleaf-android/issues/new?template=new-language.yml)
 
-Muốn tự sửa tệp? [CONTRIBUTING.md](CONTRIBUTING.md#translations) (tiếng Anh) cho biết cần sửa tệp nào và bản dựng kiểm tra những gì.
+Muốn tự sửa tệp? [CONTRIBUTING.md](../../CONTRIBUTING.md#translations) (tiếng Anh) cho biết cần sửa tệp nào và bản dựng kiểm tra những gì.
 
 ---
 

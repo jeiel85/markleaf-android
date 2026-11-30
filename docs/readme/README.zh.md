@@ -1,7 +1,7 @@
-# <img src="docs/assets/logo.svg" width="48" height="48" align="center" /> Markleaf
+# <img src="../assets/logo.svg" width="48" height="48" align="center" /> Markleaf
 
 <p align="center">
-  <img src="docs/assets/logo.svg" width="160" height="160" alt="Markleaf Logo" />
+  <img src="../assets/logo.svg" width="160" height="160" alt="Markleaf Logo" />
 </p>
 
 <p align="center">
@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> ·
+  <a href="../../README.md">English</a> ·
   <a href="README.ko.md">한국어</a> ·
   <a href="README.ja.md">日本語</a> ·
   <strong>简体中文</strong> ·
@@ -45,7 +45,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/markleaf-demo.gif" width="300" alt="在 Markleaf 编辑器中输入 / 会打开快速插入面板；选择任务列表后插入的是纯 Markdown，预览会直接渲染出来" />
+  <img src="../assets/markleaf-demo.gif" width="300" alt="在 Markleaf 编辑器中输入 / 会打开快速插入面板；选择任务列表后插入的是纯 Markdown，预览会直接渲染出来" />
 </p>
 
 <p align="center">
@@ -53,7 +53,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/markleaf-tablet-zh.gif" width="760" alt="平板上的 Markleaf：标签栏、笔记列表与编辑器同屏显示，输入 Markdown 表格、任务列表和提示块后预览会渲染出来" />
+  <img src="../assets/markleaf-tablet-zh.gif" width="760" alt="平板上的 Markleaf：标签栏、笔记列表与编辑器同屏显示，输入 Markdown 表格、任务列表和提示块后预览会渲染出来" />
 </p>
 
 <p align="center">
@@ -190,7 +190,7 @@ cd markleaf-android
 ./gradlew installDebug
 ```
 
-Markleaf 的缺陷修复大多始于别人的一份报告。写下这些报告的人都记录在 [THANKS.md](THANKS.md) 中。
+Markleaf 的缺陷修复大多始于别人的一份报告。写下这些报告的人都记录在 [THANKS.md](../../THANKS.md) 中。
 
 ---
 
@@ -205,9 +205,9 @@ Markleaf 没有自己的后端，你的笔记也不会自行离开设备。你�
 - ✅ 只有当 *你* 导出、分享、打开外部链接或选择 SAF 文件夹时，数据才会经由系统路径移动
 - ✅ 完全开源，任何人都可依据 Apache 2.0 审查
 
-**只有一个例外。** [GitHub Releases](https://github.com/jeiel85/markleaf-android/releases/latest) 上的 APK 声明了两个权限 —— `INTERNET` 用于**默认关闭、需你主动开启**的更新检查，`REQUEST_INSTALL_PACKAGES` 用于在核对 SHA-256 之后安装你选择的更新。F-Droid 和 Google Play 版本两者皆无，也没有对应代码 —— 不是被禁用，而是**根本不存在**。**任何版本、这些请求中的任何一个，都不会发送笔记、标签、附件、元数据、标识符或使用记录。** 这条界线写在 [`docs/AGENT_SPEC.md` §15.9](docs/AGENT_SPEC.md)。
+**只有一个例外。** [GitHub Releases](https://github.com/jeiel85/markleaf-android/releases/latest) 上的 APK 声明了两个权限 —— `INTERNET` 用于**默认关闭、需你主动开启**的更新检查，`REQUEST_INSTALL_PACKAGES` 用于在核对 SHA-256 之后安装你选择的更新。F-Droid 和 Google Play 版本两者皆无，也没有对应代码 —— 不是被禁用，而是**根本不存在**。**任何版本、这些请求中的任何一个，都不会发送笔记、标签、附件、元数据、标识符或使用记录。** 这条界线写在 [`docs/AGENT_SPEC.md` §15.9](../AGENT_SPEC.md)。
 
-“绝不离开你的设备”具体是如何做到的，记录在 [隐私政策](docs/PRIVACY.md) 和 [No-Cloud 认证](docs/NOCLOUD_CERTIFICATION.md) 中。
+“绝不离开你的设备”具体是如何做到的，记录在 [隐私政策](../PRIVACY.md) 和 [No-Cloud 认证](../NOCLOUD_CERTIFICATION.md) 中。
 
 ---
 
@@ -254,7 +254,7 @@ Markleaf 的大部分译文还没有经过母语者审阅。如果你在自己�
 - [报告翻译问题](https://github.com/jeiel85/markleaf-android/issues/new?template=translation-fix.yml)
 - [请求或添加新语言](https://github.com/jeiel85/markleaf-android/issues/new?template=new-language.yml)
 
-想直接修改文件？[CONTRIBUTING.md](CONTRIBUTING.md#translations)（英文）说明了要改哪些文件以及构建会检查什么。
+想直接修改文件？[CONTRIBUTING.md](../../CONTRIBUTING.md#translations)（英文）说明了要改哪些文件以及构建会检查什么。
 
 ---
 

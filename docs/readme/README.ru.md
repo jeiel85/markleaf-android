@@ -1,7 +1,7 @@
-# <img src="docs/assets/logo.svg" width="48" height="48" align="center" /> Markleaf
+# <img src="../assets/logo.svg" width="48" height="48" align="center" /> Markleaf
 
 <p align="center">
-  <img src="docs/assets/logo.svg" width="160" height="160" alt="Логотип Markleaf" />
+  <img src="../assets/logo.svg" width="160" height="160" alt="Логотип Markleaf" />
 </p>
 
 <p align="center">
@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> ·
+  <a href="../../README.md">English</a> ·
   <a href="README.ko.md">한국어</a> ·
   <a href="README.ja.md">日本語</a> ·
   <a href="README.zh.md">简体中文</a> ·
@@ -45,7 +45,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/markleaf-demo.gif" width="300" alt="Ввод / в редакторе Markleaf открывает палитру быстрой вставки; выбор чек-листа вставляет обычный Markdown, а предпросмотр его отображает" />
+  <img src="../assets/markleaf-demo.gif" width="300" alt="Ввод / в редакторе Markleaf открывает палитру быстрой вставки; выбор чек-листа вставляет обычный Markdown, а предпросмотр его отображает" />
 </p>
 
 <p align="center">
@@ -53,7 +53,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/markleaf-tablet-ru.gif" width="760" alt="Markleaf на планшете: панель тегов, список заметок и редактор на одном экране, пока набираются таблица, чек-лист и выноска в Markdown, а предпросмотр их отображает" />
+  <img src="../assets/markleaf-tablet-ru.gif" width="760" alt="Markleaf на планшете: панель тегов, список заметок и редактор на одном экране, пока набираются таблица, чек-лист и выноска в Markdown, а предпросмотр их отображает" />
 </p>
 
 <p align="center">
@@ -190,7 +190,7 @@ cd markleaf-android
 ./gradlew installDebug
 ```
 
-Исправления ошибок в Markleaf чаще всего начинаются с чужого отчёта. Люди, которые их написали, перечислены в [THANKS.md](THANKS.md).
+Исправления ошибок в Markleaf чаще всего начинаются с чужого отчёта. Люди, которые их написали, перечислены в [THANKS.md](../../THANKS.md).
 
 ---
 
@@ -205,9 +205,9 @@ cd markleaf-android
 - ✅ Данные перемещаются только через механизмы ОС, когда *вы сами* экспортируете, делитесь, открываете внешнюю ссылку или выбираете папку SAF
 - ✅ Полностью открытый исходный код под Apache 2.0, который может проверить любой
 
-**Одно исключение, и только одно.** APK в [GitHub Releases](https://github.com/jeiel85/markleaf-android/releases/latest) объявляет `INTERNET` (для проверки обновлений, которая **включается по желанию и по умолчанию выключена**) и `REQUEST_INSTALL_PACKAGES` (чтобы установить обновление, которое вы сами решили скачать, после проверки его SHA-256). Сборки для F-Droid и Google Play не содержат ни этих разрешений, ни этого кода — они не отключены, их там просто нет. **Ни заметки, ни теги, ни вложения, ни метаданные, ни идентификаторы, ни данные об использовании никогда не отправляются — ни в одной сборке и ни одним из этих запросов.** Эта граница зафиксирована в [`docs/AGENT_SPEC.md` §15.9](docs/AGENT_SPEC.md).
+**Одно исключение, и только одно.** APK в [GitHub Releases](https://github.com/jeiel85/markleaf-android/releases/latest) объявляет `INTERNET` (для проверки обновлений, которая **включается по желанию и по умолчанию выключена**) и `REQUEST_INSTALL_PACKAGES` (чтобы установить обновление, которое вы сами решили скачать, после проверки его SHA-256). Сборки для F-Droid и Google Play не содержат ни этих разрешений, ни этого кода — они не отключены, их там просто нет. **Ни заметки, ни теги, ни вложения, ни метаданные, ни идентификаторы, ни данные об использовании никогда не отправляются — ни в одной сборке и ни одним из этих запросов.** Эта граница зафиксирована в [`docs/AGENT_SPEC.md` §15.9](../AGENT_SPEC.md).
 
-Как именно устроено «никогда не покидает устройство», описано в [Политике конфиденциальности](docs/PRIVACY.md) и [Сертификации No-Cloud](docs/NOCLOUD_CERTIFICATION.md).
+Как именно устроено «никогда не покидает устройство», описано в [Политике конфиденциальности](../PRIVACY.md) и [Сертификации No-Cloud](../NOCLOUD_CERTIFICATION.md).
 
 ---
 
@@ -254,7 +254,7 @@ cd markleaf-android
 - [Сообщить об ошибке перевода](https://github.com/jeiel85/markleaf-android/issues/new?template=translation-fix.yml)
 - [Запросить или добавить язык](https://github.com/jeiel85/markleaf-android/issues/new?template=new-language.yml)
 
-Хотите сами править файлы? В [CONTRIBUTING.md](CONTRIBUTING.md#translations) (на английском) сказано, какие именно и что проверяет сборка.
+Хотите сами править файлы? В [CONTRIBUTING.md](../../CONTRIBUTING.md#translations) (на английском) сказано, какие именно и что проверяет сборка.
 
 ---
 

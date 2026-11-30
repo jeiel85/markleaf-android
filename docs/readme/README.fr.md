@@ -1,7 +1,7 @@
-# <img src="docs/assets/logo.svg" width="48" height="48" align="center" /> Markleaf
+# <img src="../assets/logo.svg" width="48" height="48" align="center" /> Markleaf
 
 <p align="center">
-  <img src="docs/assets/logo.svg" width="160" height="160" alt="Markleaf Logo" />
+  <img src="../assets/logo.svg" width="160" height="160" alt="Markleaf Logo" />
 </p>
 
 <p align="center">
@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> ·
+  <a href="../../README.md">English</a> ·
   <a href="README.ko.md">한국어</a> ·
   <a href="README.ja.md">日本語</a> ·
   <a href="README.zh.md">简体中文</a> ·
@@ -45,7 +45,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/markleaf-demo.gif" width="300" alt="Taper / dans l'éditeur Markleaf ouvre la palette d'insertion rapide ; choisir Liste de tâches insère du Markdown standard que l'aperçu affiche" />
+  <img src="../assets/markleaf-demo.gif" width="300" alt="Taper / dans l'éditeur Markleaf ouvre la palette d'insertion rapide ; choisir Liste de tâches insère du Markdown standard que l'aperçu affiche" />
 </p>
 
 <p align="center">
@@ -53,7 +53,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/markleaf-tablet-fr.gif" width="760" alt="Markleaf sur une tablette : la barre de tags, la liste de notes et l'éditeur partagent l'écran pendant la saisie d'un tableau, d'une liste de tâches et d'un encadré, que l'aperçu affiche" />
+  <img src="../assets/markleaf-tablet-fr.gif" width="760" alt="Markleaf sur une tablette : la barre de tags, la liste de notes et l'éditeur partagent l'écran pendant la saisie d'un tableau, d'une liste de tâches et d'un encadré, que l'aperçu affiche" />
 </p>
 
 <p align="center">
@@ -190,7 +190,7 @@ cd markleaf-android
 ./gradlew installDebug
 ```
 
-Les corrections de Markleaf commencent presque toujours par le signalement de quelqu'un d'autre. Ces personnes sont listées dans [THANKS.md](THANKS.md).
+Les corrections de Markleaf commencent presque toujours par le signalement de quelqu'un d'autre. Ces personnes sont listées dans [THANKS.md](../../THANKS.md).
 
 ---
 
@@ -205,9 +205,9 @@ Markleaf n'a aucun backend, et vos notes ne quittent jamais l'appareil d'elles-m
 - ✅ Les données ne circulent par les chemins du système que lorsque *vous* exportez, partagez, ouvrez un lien externe ou choisissez un dossier SAF
 - ✅ Entièrement open source, vérifiable par n'importe qui sous licence Apache 2.0
 
-**Une seule exception.** L'APK publié sur [GitHub Releases](https://github.com/jeiel85/markleaf-android/releases/latest) déclare deux permissions : `INTERNET` pour une vérification de mise à jour **désactivée par défaut, à activer explicitement**, et `REQUEST_INSTALL_PACKAGES` pour pouvoir installer la mise à jour choisie, une fois son SHA-256 vérifié. Les versions F-Droid et Google Play ne contiennent ni l'une de ces permissions ni le code correspondant — non pas désactivés, mais **absents**. **Aucune version, pour aucune de ces requêtes, n'envoie de notes, d'étiquettes, de pièces jointes, de métadonnées, d'identifiants ni de données d'usage.** Cette limite est consignée dans [`docs/AGENT_SPEC.md` §15.9](docs/AGENT_SPEC.md).
+**Une seule exception.** L'APK publié sur [GitHub Releases](https://github.com/jeiel85/markleaf-android/releases/latest) déclare deux permissions : `INTERNET` pour une vérification de mise à jour **désactivée par défaut, à activer explicitement**, et `REQUEST_INSTALL_PACKAGES` pour pouvoir installer la mise à jour choisie, une fois son SHA-256 vérifié. Les versions F-Droid et Google Play ne contiennent ni l'une de ces permissions ni le code correspondant — non pas désactivés, mais **absents**. **Aucune version, pour aucune de ces requêtes, n'envoie de notes, d'étiquettes, de pièces jointes, de métadonnées, d'identifiants ni de données d'usage.** Cette limite est consignée dans [`docs/AGENT_SPEC.md` §15.9](../AGENT_SPEC.md).
 
-Le fonctionnement exact de « never leaves your device » est documenté dans la [Politique de confidentialité](docs/PRIVACY.md) et la [No-Cloud Certification](docs/NOCLOUD_CERTIFICATION.md).
+Le fonctionnement exact de « never leaves your device » est documenté dans la [Politique de confidentialité](../PRIVACY.md) et la [No-Cloud Certification](../NOCLOUD_CERTIFICATION.md).
 
 ---
 
@@ -254,7 +254,7 @@ La plupart des traductions de Markleaf n'ont jamais été relues par un locuteur
 - [Signaler une correction](https://github.com/jeiel85/markleaf-android/issues/new?template=translation-fix.yml)
 - [Demander ou ajouter une langue](https://github.com/jeiel85/markleaf-android/issues/new?template=new-language.yml)
 
-Vous préférez modifier les fichiers vous-même ? [CONTRIBUTING.md](CONTRIBUTING.md#translations) (en anglais) indique lesquels et ce que vérifie la compilation.
+Vous préférez modifier les fichiers vous-même ? [CONTRIBUTING.md](../../CONTRIBUTING.md#translations) (en anglais) indique lesquels et ce que vérifie la compilation.
 
 ---
 

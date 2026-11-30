@@ -570,7 +570,7 @@ Count before translating, not after:
 `verify-release-notes.ps1` warns from 450 (90% of the limit) so a note that
 squeaks in still says so — but the warning has no teeth, and four of six
 locales sat in that band at v2.31.0 (#252, #255, #262).
-- `CHANGELOG.md` and `CHANGELOG.ko.md` carry the same version sections in the
+- `CHANGELOG.md` and `docs/changelog/CHANGELOG.ko.md` carry the same version sections in the
   same order with the same dates, and both have a section for the current
   `versionName`. Titles are translations, so they are not compared.
 
@@ -586,7 +586,7 @@ the release title, and passes the remaining lines to `gh release create
 Two consequences follow:
 
 - `CHANGELOG.md` is written in **English**, so GitHub releases read in English
-  by default. The Korean edition is kept in `CHANGELOG.ko.md`.
+  by default. The Korean edition is kept in `docs/changelog/CHANGELOG.ko.md`.
 - The heading must stay in `## vX.Y.Z - Title - YYYY-MM-DD` form. A heading the
   parser cannot match yields an empty title file, and the job fails at
   `test -s release-title.txt` before anything is published.

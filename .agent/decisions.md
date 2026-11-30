@@ -2081,3 +2081,30 @@ Implications:
 - Raising the PBKDF2 count needs no format change; older files carry their own count.
 - A wrong password and a damaged file look the same to the reader.
 - A backup made before a note was deleted brings that note back on restore.
+
+### D091 - Note Categories Are Tag Groups In The List, Not A New Kind Of Folder
+
+Date: 2026-11-30. Request: #632. Chosen by the maintainer.
+
+Decision:
+- "Categories" are the notes list folded by top-level tag, behind Settings → Notes → Group notes
+  by tag (off by default). Nothing new is stored per note: a note's category is the `#tag` it
+  already carries, so categories reach a synced folder, Obsidian and every export as they are.
+- Groups: Pinned first (every pinned note, and only there), Untagged next, then one group per
+  top-level tag (`#work/site` under `work`, case-insensitive). A note with two tags is in both
+  groups. Each header has an arrow, the name and the count; tapping it opens or closes the group.
+- The order of the tag groups is a setting (normalized names, comma-joined); tags not in it follow
+  alphabetically. Pinned and Untagged are fixed at the top.
+- Which groups start open is a setting: all, none, or one group (Untagged by default). Groups the
+  reader flips by hand stay flipped while the list lives; reopening the app starts from the setting.
+- While grouping is on, it replaces the date headings.
+
+Rejected:
+- A category column on the note, exclusive per note. It would be a second way to file notes next to
+  tags, invisible to the synced folder unless written into each file, and the request's "move to
+  category" is already what changing a tag does.
+
+Not done:
+- Changing a note's category from the list's long-press menu, and picking a category for a new
+  note: today a note moves by editing its `#tag`. Bulk tagging is tracked in #596.
+

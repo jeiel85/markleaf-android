@@ -68,6 +68,10 @@ internal enum class SettingsItem(
     SNIPPET_BUTTONS(SettingsCategory.EDITOR, R.string.snippet_buttons_label, R.string.snippet_buttons_description),
     NOTE_PREVIEWS(SettingsCategory.NOTES, R.string.show_note_previews, R.string.show_note_previews_description),
     SECTION_HEADINGS(SettingsCategory.NOTES, R.string.show_section_headings, R.string.show_section_headings_description),
+    GROUP_BY_TAG(
+        SettingsCategory.NOTES, R.string.group_notes_by_tag, R.string.group_notes_by_tag_description,
+        listOf(R.string.tag_groups_open, R.string.tag_groups_order)
+    ),
     LIST_DATE(
         SettingsCategory.NOTES, R.string.list_date_label, R.string.list_date_description,
         listOf(R.string.list_date_field_updated, R.string.list_date_field_created)

@@ -108,7 +108,20 @@ internal enum class NoteSource {
     }
 }
 
-internal data class NoteOrigin(val noteId: String, val source: NoteSource)
+internal data class NoteOrigin(
+    val noteId: String,
+    val source: NoteSource,
+    /** Which of a note's rows was tapped when it is shown more than once —
+     *  the tag group, in a list grouped by tag (#632). Null otherwise. */
+    val occurrence: String? = null
+) {
+    /** The shared-element key of the tapped row, as [noteSharedBounds] names it. */
+    val sharedKey: String get() = sharedKeyOf(noteId, source, occurrence)
+}
+
+/** [NoteSource.keyFor], qualified by the row's [occurrence] when a note has more than one. */
+internal fun sharedKeyOf(noteId: String, source: NoteSource, occurrence: String?): String =
+    source.keyFor(noteId) + (occurrence?.let { "@$it" } ?: "")
 
 /**
  * Input: a [NoteOrigin] or null. Output: an `ArrayList<String>` the saved-instance-state
@@ -116,11 +129,13 @@ internal data class NoteOrigin(val noteId: String, val source: NoteSource)
  * saved) restores as null, which is the "no tapped row" state the host already handles.
  */
 internal val NoteOriginSaver: Saver<NoteOrigin?, ArrayList<String>> = Saver(
-    save = { origin -> origin?.let { arrayListOf(it.noteId, it.source.name) } },
+    save = { origin ->
+        origin?.let { arrayListOf(it.noteId, it.source.name).apply { it.occurrence?.let(::add) } }
+    },
     restore = { saved ->
         val noteId = saved.getOrNull(0)
         val source = NoteSource.entries.firstOrNull { it.name == saved.getOrNull(1) }
-        if (noteId != null && source != null) NoteOrigin(noteId, source) else null
+        if (noteId != null && source != null) NoteOrigin(noteId, source, saved.getOrNull(2)) else null
     }
 )
 
@@ -317,8 +332,9 @@ private fun rememberContainerClip(): SharedTransitionScope.OverlayClip {
 @Composable
 internal fun Modifier.noteSharedBounds(
     noteId: String,
-    source: NoteSource = NoteSource.LIST
-): Modifier = sourceSharedBounds(source.keyFor(noteId))
+    source: NoteSource = NoteSource.LIST,
+    occurrence: String? = null
+): Modifier = sourceSharedBounds(sharedKeyOf(noteId, source, occurrence))
 
 /** The FAB variant of [noteSharedBounds]; it owns a fixed key (see [NoteSource.keyFor]). */
 @Composable
@@ -468,7 +484,7 @@ internal fun NoteEditorDestination(
 ) {
     if (noteId != null && origin != null && origin.noteId == noteId) {
         NoteContainerTarget(
-            sharedKey = origin.source.keyFor(noteId),
+            sharedKey = origin.sharedKey,
             startSurface = origin.source.startSurface(MaterialTheme.colorScheme),
             animatedVisibilityScope = animatedVisibilityScope
         ) { content() }

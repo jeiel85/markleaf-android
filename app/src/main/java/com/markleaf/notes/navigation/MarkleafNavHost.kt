@@ -16,6 +16,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -36,11 +37,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.Icons
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
@@ -540,6 +545,29 @@ fun MarkleafNavHost(
                 // morph. Phone path only — the tablet branch above opens the editor
                 // in-pane and provides no scope.
                 val phoneSelectedTag by viewModel.selectedTag.collectAsState()
+                // Phones get the tablet's tag rail as a drawer (#545). It opens
+                // only from the app-bar button: an edge swipe from the left is the
+                // system Back gesture on gesture navigation, so the drawer takes
+                // swipes just while it is open (to swipe it shut).
+                val tagDrawerState = rememberDrawerState(DrawerValue.Closed)
+                BackHandler(enabled = tagDrawerState.isOpen) {
+                    coroutineScope.launch { tagDrawerState.close() }
+                }
+                ModalNavigationDrawer(
+                    drawerState = tagDrawerState,
+                    gesturesEnabled = tagDrawerState.isOpen,
+                    drawerContent = {
+                        ModalDrawerSheet(modifier = Modifier.widthIn(max = 300.dp)) {
+                            TagRail(
+                                selectedTag = phoneSelectedTag,
+                                onSelectTag = { tag ->
+                                    viewModel.selectTag(tag)
+                                    coroutineScope.launch { tagDrawerState.close() }
+                                }
+                            )
+                        }
+                    }
+                ) {
                 CompositionLocalProvider(LocalNavAnimatedVisibilityScope provides this) {
                 // A grid tile has a fill of its own that the container has to
                 // start as; a list row does not (see NoteSource.startSurface).
@@ -581,11 +609,13 @@ fun MarkleafNavHost(
                     },
                     lockPasscodeSet = appSettings.lockPasscodeSet,
                     onRequestSetPasscode = { navController.navigate(NavRoutes.SETTINGS_PASSCODE) },
-                    // Phones have no tag rail; the filter is set only by "Open the
-                    // list on" (#545) and is shown and cleared by the chip.
+                    // The filter is set from the tag drawer or by "Open the list
+                    // on" (#545), and is shown and cleared by the chip.
+                    onShowTagRail = { coroutineScope.launch { tagDrawerState.open() } },
                     selectedTag = phoneSelectedTag,
                     onClearTag = { viewModel.selectTag(null) }
                 )
+                }
                 }
             }
         }

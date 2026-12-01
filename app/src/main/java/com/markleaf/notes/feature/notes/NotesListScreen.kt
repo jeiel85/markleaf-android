@@ -153,8 +153,8 @@ fun NotesListScreen(
     selectedNoteId: String? = null,
     selectedTag: String? = null,
     // Clears [selectedTag] from a chip under the app bar. Passed where nothing
-    // else shows the filter: on phones, which have no tag rail, and on a tablet
-    // whose rail is hidden. A list opened on a tag by "Open the list on" (#545)
+    // else shows the filter: on phones, whose tag rail is a closed drawer, and
+    // on a tablet whose rail is hidden. A list opened on a tag by "Open the list on" (#545)
     // would otherwise be filtered with no sign of it and no way back.
     onClearTag: (() -> Unit)? = null,
     // Injectable like EditorScreen's (#158): the production DataStore is one
@@ -187,8 +187,8 @@ fun NotesListScreen(
         }
     }
     // The quick switcher and the "create your first note" state consider every
-    // note; the list itself shows the tag-filtered subset (which equals the full
-    // list on phones, where there is no tag rail to set a filter).
+    // note; the list itself shows the tag-filtered subset (the full list until
+    // a tag is picked in the rail, the phone tag drawer, or "Open the list on").
     val notes = notesState.value
     val displayed = displayedState.value
     val listState = rememberLazyListState()
@@ -459,9 +459,10 @@ fun NotesListScreen(
                         )
                     },
                     navigationIcon = {
-                        // Re-show the tag rail after it was hidden (tablet only — the
-                        // host passes this just when the rail is collapsed). Paired with
-                        // the rail's own "<" hide button.
+                        // Re-show the tag rail: on a tablet after it was hidden (the
+                        // host passes this just when the rail is collapsed, paired with
+                        // the rail's own "<" hide button); on a phone it opens the tag
+                        // drawer (#545).
                         if (onShowTagRail != null) {
                             IconButton(onClick = onShowTagRail) {
                                 Icon(

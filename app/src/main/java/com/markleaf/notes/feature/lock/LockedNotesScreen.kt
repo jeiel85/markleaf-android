@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -15,10 +16,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -69,6 +73,7 @@ import com.markleaf.notes.R
 import com.markleaf.notes.data.settings.AppSettings
 import com.markleaf.notes.data.settings.AppSettingsRepository
 import com.markleaf.notes.data.settings.LockPasscodeAttempt
+import com.markleaf.notes.data.settings.NotesLayout
 import com.markleaf.notes.data.sync.NoteFolderMirror
 import com.markleaf.notes.data.sync.syncFolderUriOrNull
 import com.markleaf.notes.data.sync.mirrorMetadata
@@ -359,47 +364,64 @@ private fun LockedNotesList(
             hint = stringResource(R.string.locked_notes_empty_hint)
         )
     } else {
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
-            items(lockedNotes, key = { it.id }) { note ->
-                LockedNoteRow(
-                    note = note,
-                    onClick = { onNoteClick(note.id) },
-                    onRemoveLock = {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        viewModel.removeLock(note.id)
-                        // Locking deleted the note's mirror file, so unlocking has to
-                        // put it back — otherwise the note would stay missing from the
-                        // sync folder until its next edit (#156).
-                        appSettings.syncFolderUriOrNull()?.let { uri ->
-                            scope.launch {
-                                withContext(Dispatchers.IO) {
-                                    // Re-mirror with the user's chosen extension, not
-                                    // writeNote's .md default — otherwise unlocking a
-                                    // note always rewrote it as .md even when .txt was
-                                    // selected (#181). writeNoteAndStamp so the note
-                                    // does not stay "locally edited since last import"
-                                    // and turn the next remote edit into a conflict
-                                    // copy (#217).
-                                    NoteFolderMirror.writeNoteAndStamp(
-                                        context,
-                                        uri,
-                                        note.copy(locked = false),
-                                        appSettings.syncFileExtension,
-                                        appSettings.mirrorMetadata(),
-                                        appSettings.keepsFileNames
-                                    ) { stamped -> viewModel.stampMirrored(stamped) }
-                                }
+        // One row or tile, whichever layout the Notes list uses (#644): the
+        // "Notes list layout" setting applies here too, so the two lists never
+        // look like different apps and there is no second toggle to keep in step.
+        val noteItem: @Composable (Note, Boolean) -> Unit = { note, tile ->
+            LockedNoteRow(
+                note = note,
+                tile = tile,
+                onClick = { onNoteClick(note.id) },
+                onRemoveLock = {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    viewModel.removeLock(note.id)
+                    // Locking deleted the note's mirror file, so unlocking has to
+                    // put it back — otherwise the note would stay missing from the
+                    // sync folder until its next edit (#156).
+                    appSettings.syncFolderUriOrNull()?.let { uri ->
+                        scope.launch {
+                            withContext(Dispatchers.IO) {
+                                // Re-mirror with the user's chosen extension, not
+                                // writeNote's .md default — otherwise unlocking a
+                                // note always rewrote it as .md even when .txt was
+                                // selected (#181). writeNoteAndStamp so the note
+                                // does not stay "locally edited since last import"
+                                // and turn the next remote edit into a conflict
+                                // copy (#217).
+                                NoteFolderMirror.writeNoteAndStamp(
+                                    context,
+                                    uri,
+                                    note.copy(locked = false),
+                                    appSettings.syncFileExtension,
+                                    appSettings.mirrorMetadata(),
+                                    appSettings.keepsFileNames
+                                ) { stamped -> viewModel.stampMirrored(stamped) }
                             }
                         }
-                    },
-                    onMoveToTrash = {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        viewModel.moveToTrash(note.id)
-                    },
-                    onLongPress = {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     }
-                )
+                },
+                onMoveToTrash = {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                    viewModel.moveToTrash(note.id)
+                },
+                onLongPress = {
+                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                }
+            )
+        }
+        when (appSettings.notesLayout) {
+            NotesLayout.LIST -> LazyColumn(modifier = Modifier.fillMaxSize()) {
+                items(lockedNotes, key = { it.id }) { note -> noteItem(note, false) }
+            }
+            // The same adaptive columns and spacing as the Notes list grid.
+            NotesLayout.GRID -> LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 180.dp),
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                gridItems(lockedNotes, key = { it.id }) { note -> noteItem(note, true) }
             }
         }
     }
@@ -409,6 +431,9 @@ private fun LockedNotesList(
 @Composable
 private fun LockedNoteRow(
     note: Note,
+    // A grid tile (#644) rather than a full-width row: a filled card like the
+    // Notes list's grid, with room for a second title line and more excerpt.
+    tile: Boolean,
     onClick: () -> Unit,
     onRemoveLock: () -> Unit,
     onMoveToTrash: () -> Unit,
@@ -419,9 +444,22 @@ private fun LockedNoteRow(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 4.dp)
+                .then(
+                    if (tile) {
+                        // The grid pads and spaces its tiles itself.
+                        Modifier.heightIn(min = 120.dp)
+                    } else {
+                        Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                    }
+                )
                 .clip(MaterialTheme.shapes.medium)
-                .background(Color.Transparent)
+                .background(
+                    if (tile) {
+                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+                    } else {
+                        Color.Transparent
+                    }
+                )
                 .combinedClickable(
                     onClick = onClick,
                     onLongClick = {
@@ -429,7 +467,7 @@ private fun LockedNoteRow(
                         menuExpanded = true
                     }
                 )
-                .padding(horizontal = 12.dp, vertical = 12.dp)
+                .padding(12.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -437,9 +475,13 @@ private fun LockedNoteRow(
             ) {
                 Text(
                     text = note.title.ifEmpty { stringResource(R.string.untitled) },
-                    style = MaterialTheme.typography.titleMedium,
+                    style = if (tile) {
+                        MaterialTheme.typography.titleSmall
+                    } else {
+                        MaterialTheme.typography.titleMedium
+                    },
                     color = MaterialTheme.colorScheme.primary,
-                    maxLines = 1,
+                    maxLines = if (tile) 2 else 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
@@ -447,9 +489,13 @@ private fun LockedNoteRow(
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = note.excerpt,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = if (tile) {
+                        MaterialTheme.typography.bodySmall
+                    } else {
+                        MaterialTheme.typography.bodyMedium
+                    },
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
+                    maxLines = if (tile) 4 else 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }

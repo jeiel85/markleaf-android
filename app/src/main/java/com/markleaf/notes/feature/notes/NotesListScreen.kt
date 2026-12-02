@@ -107,6 +107,7 @@ import com.markleaf.notes.data.settings.AppSettingsRepository
 import com.markleaf.notes.data.settings.NotesLayout
 import com.markleaf.notes.data.settings.NotesSortMode
 import com.markleaf.notes.update.UpdateSurface
+import com.markleaf.notes.core.text.NoteNames
 import com.markleaf.notes.data.repository.LocalNoteRepository
 import com.markleaf.notes.data.local.AppDatabase
 import com.markleaf.notes.data.sync.NoteFolderMirror
@@ -338,15 +339,27 @@ fun NotesListScreen(
             val copy = withContext(Dispatchers.IO) {
                 val saved = NoteDuplicate.duplicate(context, note.id) ?: return@withContext null
                 settingsNow.syncFolderUriOrNull()?.let { uri ->
-                    val wrote = NoteFolderMirror.writeNoteAndStamp(
+                    var fileName: String? = null
+                    val wrote = NoteFolderMirror.writeNote(
                         context,
                         uri,
                         saved,
                         settingsNow.syncFileExtension,
                         settingsNow.mirrorMetadata(),
                         settingsNow.keepsFileNames
-                    ) { stamped -> LocalNoteRepository(AppDatabase.getInstance(context)).updateNote(stamped) }
+                    ) { fileName = it }
                     if (wrote) {
+                        // Stamped as in sync, as the editor's save does. Under
+                        // File name the copy is called what its file is: a copy
+                        // of "Template" lands as "Template (2)", and stamped
+                        // under the old name the next import would take that
+                        // for a rename made in the folder (D088, Codex on #652).
+                        val kept = if (settingsNow.noteTitleSource.isNamedByHand) {
+                            fileName?.let { NoteNames.nameTheFolderKept(saved.title, it) }
+                        } else null
+                        LocalNoteRepository(AppDatabase.getInstance(context)).updateNote(
+                            saved.copy(title = kept ?: saved.title, lastImportedAt = saved.updatedAt)
+                        )
                         val attachments = AttachmentManager.filesForNote(context, saved.id)
                         if (attachments.isNotEmpty()) {
                             NoteFolderMirror.mirrorAttachments(context, uri, saved.id, attachments)

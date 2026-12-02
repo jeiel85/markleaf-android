@@ -136,6 +136,14 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
+/**
+ * The narrowest a grid tile gets, here and in Locked notes. With the grid's
+ * 12dp side padding and 8dp gaps, two tiles need 2 x 156 + 8 + 24 = 344dp, so
+ * a 360dp phone shows two columns. At 180dp they needed 392dp, and most phones
+ * (360 to 384dp wide) showed the "grid" as one column of cards (#641).
+ */
+internal val NOTES_GRID_MIN_TILE = 156.dp
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotesListScreen(
@@ -812,7 +820,7 @@ fun NotesListScreen(
                     // Adaptive, not a fixed column count: this screen is also the
                     // tablet's narrow list pane beside the editor, where a fixed
                     // two columns would leave nothing readable in either.
-                    columns = GridCells.Adaptive(minSize = 180.dp),
+                    columns = GridCells.Adaptive(minSize = NOTES_GRID_MIN_TILE),
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(paddingValues),

@@ -80,6 +80,7 @@ import com.markleaf.notes.data.sync.mirrorMetadata
 import com.markleaf.notes.domain.model.Note
 import com.markleaf.notes.ui.component.EmptyState
 import com.markleaf.notes.ui.viewmodel.LockedNotesViewModel
+import com.markleaf.notes.feature.notes.NOTES_GRID_MIN_TILE
 import androidx.compose.runtime.collectAsState
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
@@ -415,7 +416,7 @@ private fun LockedNotesList(
             }
             // The same adaptive columns and spacing as the Notes list grid.
             NotesLayout.GRID -> LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 180.dp),
+                columns = GridCells.Adaptive(minSize = NOTES_GRID_MIN_TILE),
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

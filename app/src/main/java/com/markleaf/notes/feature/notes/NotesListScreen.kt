@@ -36,6 +36,7 @@ import androidx.compose.material.icons.automirrored.filled.Label
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.Inventory2
@@ -106,6 +107,8 @@ import com.markleaf.notes.data.settings.AppSettingsRepository
 import com.markleaf.notes.data.settings.NotesLayout
 import com.markleaf.notes.data.settings.NotesSortMode
 import com.markleaf.notes.update.UpdateSurface
+import com.markleaf.notes.data.repository.LocalNoteRepository
+import com.markleaf.notes.data.local.AppDatabase
 import com.markleaf.notes.data.sync.NoteFolderMirror
 import com.markleaf.notes.data.sync.syncFolderUriOrNull
 import com.markleaf.notes.data.sync.mirrorMetadata
@@ -119,12 +122,15 @@ import com.markleaf.notes.ui.component.SelectionTopAppBar
 import com.markleaf.notes.ui.component.rememberNoteSelection
 import com.markleaf.notes.ui.component.pressScale
 import com.markleaf.notes.ui.viewmodel.NotesViewModel
+import com.markleaf.notes.util.AttachmentManager
+import com.markleaf.notes.util.NoteDuplicate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalContext
+import android.widget.Toast
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
@@ -317,6 +323,44 @@ fun NotesListScreen(
             }
         }
         return true
+    }
+
+    /**
+     * Saves a copy of [note] with its attachments and opens it (#645), so a
+     * note kept as a template can be copied and edited in one step. With a
+     * folder linked the copy is written there at once, as a restored note is;
+     * otherwise it would reach the folder only when next edited.
+     */
+    fun duplicateNote(note: Note) {
+        hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+        val settingsNow = appSettings
+        scope.launch {
+            val copy = withContext(Dispatchers.IO) {
+                val saved = NoteDuplicate.duplicate(context, note.id) ?: return@withContext null
+                settingsNow.syncFolderUriOrNull()?.let { uri ->
+                    val wrote = NoteFolderMirror.writeNoteAndStamp(
+                        context,
+                        uri,
+                        saved,
+                        settingsNow.syncFileExtension,
+                        settingsNow.mirrorMetadata(),
+                        settingsNow.keepsFileNames
+                    ) { stamped -> LocalNoteRepository(AppDatabase.getInstance(context)).updateNote(stamped) }
+                    if (wrote) {
+                        val attachments = AttachmentManager.filesForNote(context, saved.id)
+                        if (attachments.isNotEmpty()) {
+                            NoteFolderMirror.mirrorAttachments(context, uri, saved.id, attachments)
+                        }
+                    }
+                }
+                saved
+            }
+            if (copy == null) {
+                Toast.makeText(context, R.string.duplicate_note_failed, Toast.LENGTH_SHORT).show()
+            } else {
+                onNoteClick(copy.id)
+            }
+        }
     }
 
     if (showQuickSwitcher) {
@@ -694,6 +738,7 @@ fun NotesListScreen(
                 viewModel.setArchived(note.id, true)
             }
             val lock: (Note) -> Unit = { note -> lockNotes(listOf(note)) }
+            val duplicate: (Note) -> Unit = { note -> duplicateNote(note) }
             val moveToTrash: (Note) -> Unit = { note -> trashNotes(listOf(note.id)) }
             val longPress: () -> Unit = {
                 hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -741,6 +786,7 @@ fun NotesListScreen(
                                 onTogglePin = { togglePin(note) },
                                 onArchive = { archive(note) },
                                 onLock = { lock(note) },
+                                onDuplicate = { duplicate(note) },
                                 onMoveToTrash = { moveToTrash(note) },
                                 onLongPress = longPress
                             )
@@ -804,6 +850,7 @@ fun NotesListScreen(
                                 onTogglePin = { togglePin(note) },
                                 onArchive = { archive(note) },
                                 onLock = { lock(note) },
+                                onDuplicate = { duplicate(note) },
                                 onMoveToTrash = { moveToTrash(note) },
                                 onLongPress = longPress
                             )
@@ -851,6 +898,7 @@ private fun NoteRow(
     onTogglePin: () -> Unit,
     onArchive: () -> Unit,
     onLock: () -> Unit,
+    onDuplicate: () -> Unit,
     onMoveToTrash: () -> Unit,
     onLongPress: () -> Unit,
     modifier: Modifier = Modifier
@@ -943,6 +991,7 @@ private fun NoteRow(
             onTogglePin = onTogglePin,
             onArchive = onArchive,
             onLock = onLock,
+            onDuplicate = onDuplicate,
             onMoveToTrash = onMoveToTrash
         )
     }
@@ -971,6 +1020,7 @@ private fun NoteCard(
     onTogglePin: () -> Unit,
     onArchive: () -> Unit,
     onLock: () -> Unit,
+    onDuplicate: () -> Unit,
     onMoveToTrash: () -> Unit,
     onLongPress: () -> Unit,
     modifier: Modifier = Modifier
@@ -1065,6 +1115,7 @@ private fun NoteCard(
             onTogglePin = onTogglePin,
             onArchive = onArchive,
             onLock = onLock,
+            onDuplicate = onDuplicate,
             onMoveToTrash = onMoveToTrash
         )
     }
@@ -1080,6 +1131,7 @@ private fun NoteContextMenu(
     onTogglePin: () -> Unit,
     onArchive: () -> Unit,
     onLock: () -> Unit,
+    onDuplicate: () -> Unit,
     onMoveToTrash: () -> Unit
 ) {
     DropdownMenu(
@@ -1128,6 +1180,14 @@ private fun NoteContextMenu(
             onClick = {
                 onDismiss()
                 onLock()
+            }
+        )
+        DropdownMenuItem(
+            leadingIcon = { Icon(Icons.Default.ContentCopy, contentDescription = null) },
+            text = { Text(stringResource(R.string.duplicate_note)) },
+            onClick = {
+                onDismiss()
+                onDuplicate()
             }
         )
         DropdownMenuItem(

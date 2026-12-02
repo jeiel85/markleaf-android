@@ -572,6 +572,8 @@
     <!-- Locked notes (#155) -->
     <string name="locked_notes_title">Locked notes</string>
     <string name="move_to_locked">Move to Locked</string>
+    <string name="duplicate_note">Duplicate</string>
+    <string name="duplicate_note_failed">Couldn\'t duplicate the note</string>
     <string name="remove_from_locked">Remove from Locked</string>
     <string name="locked_notes_empty">No locked notes</string>
     <string name="locked_notes_empty_hint">Notes you move to Locked appear here, behind your passcode.</string>

@@ -37,12 +37,15 @@ import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -360,6 +363,11 @@ private fun EditorScreenContent(
     // colour that arrived from the folder is what the picker opens on.
     var noteColor by rememberSaveable(noteId) { mutableStateOf<String?>(null) }
     var isPickingColor by rememberSaveable(noteId) { mutableStateOf(false) }
+    // Whether the note lives in Locked notes, for the padlock in the top bar
+    // (#646) and for leaving "Move to Locked" out of the menu (#648). Follows
+    // the row, like the colour above.
+    var noteLocked by remember(noteId) { mutableStateOf(false) }
+    var showSetPasscodePrompt by remember { mutableStateOf(false) }
     // Renaming and the body's autosave each read the row and write it back
     // whole, so one running in the other's suspension (a slow SAF write, a
     // duplicate-name check) would write back a stale copy — the rename undoing
@@ -1271,6 +1279,7 @@ private fun EditorScreenContent(
             if (row != null) {
                 storedName = row.title
                 noteColor = row.backgroundColor
+                noteLocked = row.locked
             }
             val incoming = editorLiveRefreshText(
                 storedText(editorState.text, seededThisVisit),
@@ -1629,6 +1638,40 @@ private fun EditorScreenContent(
         }
     }
 
+    // "Move to Locked" from the editor's menu (#648), so a note can be locked
+    // without going back to the list and long-pressing it. The editor closes:
+    // a locked note is opened from Locked notes, behind the passcode, and the
+    // tablet's pane already drops a note the moment it is locked.
+    //
+    // On hostScope, which outlives this screen, so leaving cannot cancel the
+    // removal of the note's file from a synced folder. Under the autosave's
+    // lock: a save that is already writing that file finishes first and is
+    // then removed, and every later save reads the row as locked and writes
+    // nothing (#155, #156).
+    val moveToLocked: () -> Unit = {
+        val id = noteId
+        if (id != null) {
+            if (!appSettings.lockPasscodeSet) {
+                showSetPasscodePrompt = true
+            } else {
+                val syncUri = appSettings.syncFolderUriOrNull()
+                val metadata = appSettings.mirrorMetadata()
+                val appContext = context.applicationContext
+                hostScope.launch {
+                    renameOrSaveLock.withLock {
+                        repo.setLocked(id, true)
+                        if (syncUri != null) {
+                            withContext(Dispatchers.IO) {
+                                NoteFolderMirror.deleteNote(appContext, syncUri, id, metadata)
+                            }
+                        }
+                    }
+                }
+                onBack()
+            }
+        }
+    }
+
     // The top bar's Preview / Edit button, and the row's Preview button (#614).
     val togglePreview: () -> Unit = {
         val returningToEdit = isPreviewMode
@@ -1657,6 +1700,7 @@ private fun EditorScreenContent(
                 onBack = onBack,
                 onTogglePreview = togglePreview,
                 isViewModeLocked = appSettings.openNotesInPreview,
+                isNoteLocked = noteLocked,
                 onToggleLock = {
                     // Long-press flips the persistent lock and mirrors it onto
                     // this note straight away: locking jumps to preview and makes
@@ -1804,6 +1848,18 @@ private fun EditorScreenContent(
                                 isPickingColor = true
                             }
                         )
+                        // Unlocking stays in Locked notes, which also puts the
+                        // note's file back in a synced folder (#156).
+                        if (!noteLocked) {
+                            DropdownMenuItem(
+                                leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
+                                text = { Text(stringResource(R.string.move_to_locked)) },
+                                onClick = {
+                                    overflowExpanded = false
+                                    moveToLocked()
+                                }
+                            )
+                        }
                         DropdownMenuItem(
                             leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) },
                             text = { Text(stringResource(R.string.move_to_trash)) },
@@ -2561,6 +2617,22 @@ private fun EditorScreenContent(
                 }
             },
             onDismiss = { showDeleteConfirm = false }
+        )
+    }
+
+    if (showSetPasscodePrompt) {
+        // The list's prompt (#155) without its "Open Settings" button: the
+        // editor has no route to Settings of its own.
+        AlertDialog(
+            onDismissRequest = { showSetPasscodePrompt = false },
+            icon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
+            title = { Text(stringResource(R.string.locked_need_passcode_title)) },
+            text = { Text(stringResource(R.string.locked_need_passcode_message)) },
+            confirmButton = {
+                TextButton(onClick = { showSetPasscodePrompt = false }) {
+                    Text(stringResource(R.string.close))
+                }
+            }
         )
     }
 

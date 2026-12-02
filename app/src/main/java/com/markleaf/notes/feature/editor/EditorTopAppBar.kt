@@ -5,6 +5,8 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Toc
@@ -14,6 +16,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -35,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.markleaf.notes.R
 
 /** Tint applied to the view-toggle icon while "open notes in preview" is locked
@@ -85,6 +89,8 @@ internal fun EditorTopAppBar(
     modifier: Modifier = Modifier,
     isViewModeLocked: Boolean = false,
     onToggleLock: () -> Unit = {},
+    // The note is in Locked notes: a padlock sits before the overflow button (#646).
+    isNoteLocked: Boolean = false,
     // Non-null: undo and redo take the outline and information slots, which
     // the caller then offers in the overflow menu instead.
     undo: TopBarUndo? = null
@@ -191,6 +197,20 @@ internal fun EditorTopAppBar(
                             contentDescription = stringResource(R.string.note_information)
                         )
                     }
+                }
+                if (isNoteLocked) {
+                    // A status mark, not a button, and smaller than the
+                    // buttons beside it so it does not read as one. The note
+                    // was opened from Locked notes; nothing else in the editor
+                    // said so (#646).
+                    Icon(
+                        Icons.Outlined.Lock,
+                        contentDescription = stringResource(R.string.locked_notes_title),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .padding(horizontal = 4.dp)
+                            .size(20.dp)
+                    )
                 }
                 if (showMore) {
                     Box {

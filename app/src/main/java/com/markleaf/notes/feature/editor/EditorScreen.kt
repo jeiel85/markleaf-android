@@ -61,7 +61,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -2606,7 +2606,10 @@ private fun EditorScreenContent(
  * the scheme's outlineVariant, which the note colour also sets (D089).
  */
 private fun Modifier.hairline(color: Color, atTop: Boolean, extend: Dp = 0.dp): Modifier =
-    drawBehind {
+    // Over the content, not behind it: the top bar paints its own container
+    // colour, which would cover a line drawn behind it.
+    drawWithContent {
+        drawContent()
         val stroke = 1.dp.toPx()
         val y = if (atTop) stroke / 2 else size.height - stroke / 2
         val reach = extend.toPx()

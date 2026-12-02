@@ -58,6 +58,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -368,6 +369,31 @@ private fun EditorScreenContent(
     // the row, like the colour above.
     var noteLocked by remember(noteId) { mutableStateOf(false) }
     var showSetPasscodePrompt by remember { mutableStateOf(false) }
+    // Whether the note was outside Locked notes when this editor first showed
+    // it; null until its row has been read. Saveable, because it has to outlive
+    // this editor leaving the screen: after A -> [[B]] -> [[A]], the first A
+    // waits under B, and a lock made in the second A must still close it.
+    var openedUnlocked by rememberSaveable(noteId) { mutableStateOf<Boolean?>(null) }
+    val closeEditor by rememberUpdatedState(onBack)
+    // An editor that opened a note as an ordinary one closes when the note is
+    // locked: by Move to Locked here (#648), by another editor of the same note
+    // further up the back stack, or by the list pane beside it. A locked note
+    // is reached through Locked notes, behind the passcode (#158). An editor
+    // opened from there read the note as locked from the start and stays.
+    // Not gated on the load, so an editor returned to by Back leaves at once.
+    LaunchedEffect(noteId) {
+        if (noteId == null) return@LaunchedEffect
+        repo.observeNote(noteId).map { it?.locked }.distinctUntilChanged().collect { locked ->
+            if (locked == null) return@collect
+            noteLocked = locked
+            val unlockedAtOpen = openedUnlocked
+            if (unlockedAtOpen == null) {
+                openedUnlocked = !locked
+            } else if (unlockedAtOpen && locked) {
+                closeEditor()
+            }
+        }
+    }
     // Renaming and the body's autosave each read the row and write it back
     // whole, so one running in the other's suspension (a slow SAF write, a
     // duplicate-name check) would write back a stale copy — the rename undoing
@@ -1279,7 +1305,6 @@ private fun EditorScreenContent(
             if (row != null) {
                 storedName = row.title
                 noteColor = row.backgroundColor
-                noteLocked = row.locked
             }
             val incoming = editorLiveRefreshText(
                 storedText(editorState.text, seededThisVisit),
@@ -1639,9 +1664,9 @@ private fun EditorScreenContent(
     }
 
     // "Move to Locked" from the editor's menu (#648), so a note can be locked
-    // without going back to the list and long-pressing it. The editor closes:
-    // a locked note is opened from Locked notes, behind the passcode, and the
-    // tablet's pane already drops a note the moment it is locked.
+    // without going back to the list and long-pressing it. The editor closes
+    // once the row reads as locked (see openedUnlocked), not from here: one
+    // way out, so Back is never called twice for one lock.
     //
     // On hostScope, which outlives this screen, so leaving cannot cancel any
     // of it. In this order:
@@ -1681,7 +1706,6 @@ private fun EditorScreenContent(
                         Log.w("EditorScreen", "move to Locked failed", error)
                     }
                 }
-                onBack()
             }
         }
     }

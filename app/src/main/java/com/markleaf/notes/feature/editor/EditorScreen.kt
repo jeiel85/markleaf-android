@@ -1643,11 +1643,16 @@ private fun EditorScreenContent(
     // a locked note is opened from Locked notes, behind the passcode, and the
     // tablet's pane already drops a note the moment it is locked.
     //
-    // On hostScope, which outlives this screen, so leaving cannot cancel the
-    // removal of the note's file from a synced folder. Under the autosave's
-    // lock: a save that is already writing that file finishes first and is
-    // then removed, and every later save reads the row as locked and writes
-    // nothing (#155, #156).
+    // On hostScope, which outlives this screen, so leaving cannot cancel any
+    // of it. In this order:
+    // 1. The row is locked, under the autosave's lock: a save that is already
+    //    writing the note's file to a synced folder finishes first, and every
+    //    later save reads the row as locked and writes nothing there (#155).
+    // 2. The text on screen is saved. Closing the editor cancels the debounced
+    //    save, so anything typed in its last second would be left out of the
+    //    locked note (Codex on #654).
+    // 3. The file is removed from the folder (#156), and the widgets are told:
+    //    a single-note widget must stop showing a note that is now locked.
     val moveToLocked: () -> Unit = {
         val id = noteId
         if (id != null) {
@@ -1657,14 +1662,23 @@ private fun EditorScreenContent(
                 val syncUri = appSettings.syncFolderUriOrNull()
                 val metadata = appSettings.mirrorMetadata()
                 val appContext = context.applicationContext
+                val typed = if (isLoaded) storedText(editorState.text, seededThisVisit) else null
                 hostScope.launch {
-                    renameOrSaveLock.withLock {
-                        repo.setLocked(id, true)
+                    try {
+                        renameOrSaveLock.withLock { repo.setLocked(id, true) }
+                        if (typed != null) autosave(typed)
                         if (syncUri != null) {
-                            withContext(Dispatchers.IO) {
-                                NoteFolderMirror.deleteNote(appContext, syncUri, id, metadata)
+                            renameOrSaveLock.withLock {
+                                withContext(Dispatchers.IO) {
+                                    NoteFolderMirror.deleteNote(appContext, syncUri, id, metadata)
+                                }
                             }
                         }
+                        WidgetRefresh.notesChanged(appContext)
+                    } catch (cancellation: CancellationException) {
+                        throw cancellation
+                    } catch (error: Exception) {
+                        Log.w("EditorScreen", "move to Locked failed", error)
                     }
                 }
                 onBack()

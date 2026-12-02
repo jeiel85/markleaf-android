@@ -1,3 +1,16 @@
+## 2026-12-02 — Locked notes, the grid and the editor: seven requests from one reporter (#641, #642, #644–#648)
+
+- **Why.** @nichousha123 filed #641–#648 on 2026-12-01. The issue bot opened PRs for four of them (#649 for #642, #650 for #644, #651 for #647, #652 for #645); the maintainer asked for the rest to be handled and everything merged before the 2026-12-03 weekly release.
+- **What.**
+  - #642 (PR #649): the Locked notes unlock gate takes `imePadding()`, centres in the space above the keyboard and scrolls when that is short.
+  - #644 (PR #650): Locked notes follows the *Notes list layout* setting; no toggle of its own.
+  - #647 (PR #651): a 1dp `outlineVariant` line under the editor's top bar and over the formatting row, drawn after the content because the top bar paints its own container.
+  - #645 (PR #652): **Duplicate** on the list's long-press menu (`NoteDuplicate`). The copy gets its own attachment files and rows, its links are moved to its own folder, and it is saved 1 ms after it is created so the editor does not take it for a just-created draft.
+  - #641 (PR #653): the reporter's screenshot showed Grid already on, as one column. Two 180dp tiles need 392dp with the grid's padding and gap, and most phones are 360 to 384dp wide. `NOTES_GRID_MIN_TILE` is 156dp (two columns from 344dp), shared with the Locked notes grid. Still adaptive, for the tablet's list pane.
+  - #648, #646 (PR #654): **Move to Locked** in the editor's ⋮ menu, and a padlock before ⋮ for a note opened from Locked notes. The editor closes after locking: an editor left open on a locked note would be a way to it with no passcode gate under it (#158). The lock runs on `hostScope` in three steps: lock the row under `renameOrSaveLock`, save the text on screen (the debounced save is cancelled when the editor leaves), then remove the mirror file and refresh the widgets.
+- **Checks.** CI on each PR (`build`, `instrumented-tests`). New unit tests only in #652 (`NoteDuplicateTest`). Codex: #651 one finding fixed, #652 three findings (two fixed, one answered), #654 three findings fixed, the rest none.
+- **Not done.** None of this was checked on a device. #643 (a pattern to unlock Locked notes) is not started: it adds a kind of secret to the settings and the backup format, and waits for the maintainer's decision. Unlocking from the editor is not offered; it stays in Locked notes, which puts the mirror file back (#156). Closing the editor with Back within the autosave's one-second debounce was not examined beyond the lock path.
+
 ## 2026-11-30 — A tag drawer on phones (#545)
 
 - **Why.** #545 asked for a way to switch tags without leaving the notes list. Piece 2 ("Open the list on") shipped in v2.71.0. Piece 1, a tag drawer on phones, was still open. In the thread the maintainer described it as opened with a button, because a left-edge swipe is the system Back gesture.

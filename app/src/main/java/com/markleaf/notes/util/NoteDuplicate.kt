@@ -25,6 +25,13 @@ object NoteDuplicate {
      * The copy's row, before it is saved. Same title, text, excerpt and colour;
      * new id and times; not pinned, archived, trashed, locked or a conflict copy;
      * no sync stamps, since the copy has never been written to the folder.
+     *
+     * Saved one millisecond after it is created, the smallest step the database
+     * keeps. `createdAt == updatedAt` is how the editor recognises a note the
+     * new-note flow has just made ([com.markleaf.notes.feature.editor.isJustCreated]):
+     * under File name it would rename that note from its body and could discard
+     * it when left empty. A copy holds a note the user kept, so it must not look
+     * like one (Codex on #652).
      */
     internal fun copyOf(source: Note, newId: String, now: Instant): Note = Note(
         id = newId,
@@ -32,7 +39,7 @@ object NoteDuplicate {
         contentMarkdown = moveAttachmentLinks(source.contentMarkdown, source.id, newId),
         excerpt = source.excerpt,
         createdAt = now,
-        updatedAt = now,
+        updatedAt = now.plusMillis(1),
         backgroundColor = source.backgroundColor
     )
 

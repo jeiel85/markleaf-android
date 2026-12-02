@@ -1,6 +1,7 @@
 package com.markleaf.notes.util
 
 import com.markleaf.notes.domain.model.Note
+import com.markleaf.notes.feature.editor.isJustCreated
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -37,7 +38,14 @@ class NoteDuplicateTest {
         assertEquals("excerpt", copy.excerpt)
         assertEquals("#FFE0B2", copy.backgroundColor)
         assertEquals(now, copy.createdAt)
-        assertEquals(now, copy.updatedAt)
+        assertEquals(now.plusMillis(1), copy.updatedAt)
+    }
+
+    @Test
+    fun copyIsNotTakenForANoteTheNewNoteFlowJustMade() {
+        // Otherwise the editor would rename it from its body under File name
+        // and could discard it when left empty (Codex on #652).
+        assertFalse(isJustCreated(NoteDuplicate.copyOf(source, "new-id", now)))
     }
 
     @Test

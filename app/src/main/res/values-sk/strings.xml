@@ -568,6 +568,8 @@
     <string name="biometric_lock_locked_message">Aplikácia Markleaf je uzamknutá.</string>
     <string name="locked_notes_title">Uzamknuté poznámky</string>
     <string name="move_to_locked">Presunúť do uzamknutých</string>
+    <string name="duplicate_note">Duplikovať</string>
+    <string name="duplicate_note_failed">Poznámku sa nepodarilo duplikovať</string>
     <string name="remove_from_locked">Odstrániť z uzamknutých</string>
     <string name="locked_notes_empty">Žiadne uzamknuté poznámky</string>
     <string name="locked_notes_empty_hint">Poznámky, ktoré presuniete do uzamknutých sa zobrazia tu, chránené vaším prístupovým kódom.</string>

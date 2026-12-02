@@ -7,7 +7,9 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,8 +22,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.LockOpen
@@ -142,7 +147,11 @@ fun LockedNotesScreen(
         Surface(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues),
+                .padding(paddingValues)
+                // So the unlock gate's imePadding() below counts only the part of
+                // the keyboard that is not already under the navigation-bar inset
+                // the Scaffold padded for (#642).
+                .consumeWindowInsets(paddingValues),
             color = MaterialTheme.colorScheme.background
         ) {
             when {
@@ -258,68 +267,80 @@ private fun UnlockGate(
         }
     }
 
-    Column(
+    // The gate centres itself in the space *above* the keyboard and scrolls when
+    // that space is shorter than the gate (#642). Without this the column was
+    // centred in the whole screen, so a keyboard taller than half of it covered
+    // the passcode field and the Unlock button.
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .imePadding()
     ) {
-        Icon(
-            imageVector = Icons.Outlined.Lock,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.height(48.dp)
-        )
-        Spacer(Modifier.height(16.dp))
-        Text(
-            text = stringResource(R.string.locked_unlock_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
-        Spacer(Modifier.height(20.dp))
-        OutlinedTextField(
-            value = passcode,
-            onValueChange = {
-                passcode = it
-                error = false
-            },
-            label = { Text(stringResource(R.string.locked_passcode_label)) },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Password,
-                imeAction = ImeAction.Done
-            ),
-            keyboardActions = KeyboardActions(onDone = { submit() }),
-            enabled = lockoutRemaining == 0L,
-            isError = error || lockoutRemaining > 0L,
-            supportingText = when {
-                lockoutRemaining > 0L -> {
-                    {
-                        Text(
-                            stringResource(
-                                R.string.locked_too_many_attempts,
-                                formatLockoutWait(lockoutRemaining)
-                            )
-                        )
-                    }
-                }
-                error -> {
-                    { Text(stringResource(R.string.locked_wrong_passcode)) }
-                }
-                else -> null
-            },
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(Modifier.height(16.dp))
-        Button(
-            onClick = { submit() },
-            enabled = passcode.isNotEmpty() && !checking && lockoutRemaining == 0L,
-            modifier = Modifier.fillMaxWidth()
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .heightIn(min = maxHeight)
+                .padding(horizontal = 32.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
-            Text(stringResource(R.string.locked_unlock_button))
+            Icon(
+                imageVector = Icons.Outlined.Lock,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.height(48.dp)
+            )
+            Spacer(Modifier.height(16.dp))
+            Text(
+                text = stringResource(R.string.locked_unlock_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(20.dp))
+            OutlinedTextField(
+                value = passcode,
+                onValueChange = {
+                    passcode = it
+                    error = false
+                },
+                label = { Text(stringResource(R.string.locked_passcode_label)) },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Password,
+                    imeAction = ImeAction.Done
+                ),
+                keyboardActions = KeyboardActions(onDone = { submit() }),
+                enabled = lockoutRemaining == 0L,
+                isError = error || lockoutRemaining > 0L,
+                supportingText = when {
+                    lockoutRemaining > 0L -> {
+                        {
+                            Text(
+                                stringResource(
+                                    R.string.locked_too_many_attempts,
+                                    formatLockoutWait(lockoutRemaining)
+                                )
+                            )
+                        }
+                    }
+                    error -> {
+                        { Text(stringResource(R.string.locked_wrong_passcode)) }
+                    }
+                    else -> null
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(16.dp))
+            Button(
+                onClick = { submit() },
+                enabled = passcode.isNotEmpty() && !checking && lockoutRemaining == 0L,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(R.string.locked_unlock_button))
+            }
         }
     }
 }

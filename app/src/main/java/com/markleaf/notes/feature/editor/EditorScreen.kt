@@ -61,9 +61,11 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
@@ -88,6 +90,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.markleaf.notes.R
 import com.markleaf.notes.core.markdown.CheckedItemOrder
@@ -1675,6 +1678,8 @@ private fun EditorScreenContent(
                     ).show()
                 },
                 onExitFocusMode = { isFocusMode = false },
+                // Keeps the bar from running into the text below (#647).
+                modifier = Modifier.hairline(MaterialTheme.colorScheme.outlineVariant, atTop = false),
                 undo = if (undoInTopBar) {
                     TopBarUndo(
                         canUndo = undoHistory.canUndo,
@@ -2502,7 +2507,14 @@ private fun EditorScreenContent(
                             onRedo = performRedo,
                             onSnippet = applySnippet,
                             onMoveLine = moveLine,
-                            onPreview = togglePreview
+                            onPreview = togglePreview,
+                            // The same line over the row as under the top bar, drawn
+                            // across the body's 20dp side padding to the screen edges (#647).
+                            modifier = Modifier.hairline(
+                                MaterialTheme.colorScheme.outlineVariant,
+                                atTop = true,
+                                extend = 20.dp
+                            )
                         )
                     }
                 }
@@ -2586,3 +2598,20 @@ private fun EditorScreenContent(
         )
     }
 }
+
+/**
+ * A 1dp line along the top or bottom edge, the editor's divider between its bars
+ * and the text (#647). [extend] reaches past each side, for a row that sits inside
+ * the body's horizontal padding but should divide the whole width. [color] is
+ * the scheme's outlineVariant, which the note colour also sets (D089).
+ */
+private fun Modifier.hairline(color: Color, atTop: Boolean, extend: Dp = 0.dp): Modifier =
+    // Over the content, not behind it: the top bar paints its own container
+    // colour, which would cover a line drawn behind it.
+    drawWithContent {
+        drawContent()
+        val stroke = 1.dp.toPx()
+        val y = if (atTop) stroke / 2 else size.height - stroke / 2
+        val reach = extend.toPx()
+        drawLine(color, Offset(-reach, y), Offset(size.width + reach, y), strokeWidth = stroke)
+    }

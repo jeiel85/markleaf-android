@@ -8,7 +8,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The headings the notes list splits into, and the continuous list without them (#600). */
+/**
+ * The headings the notes list splits into, the list without them (#600), and
+ * the pinned notes kept apart from the rest either way (#665).
+ */
 class NotesSectionsTest {
 
     private fun note(id: String, title: String, updatedAt: Long, pinned: Boolean = false) = Note(
@@ -35,17 +38,19 @@ class NotesSectionsTest {
         assertEquals(listOf("newer", "older"), sections[1].notes.map { it.id })
     }
 
+    // #665 changed these two from one header-less section to two: the pinned
+    // notes and the rest, so the list can draw a line between them.
     @Test
-    fun withoutHeadingsNewestEditsIsOneListWithPinnedFirst() {
+    fun withoutHeadingsNewestEditsHasNoHeadingsAndPinnedFirst() {
         val sections = groupNotesForDisplay(
             listOf(older, pinned, newer),
             NotesSortMode.UPDATED_DESC,
             headings = false
         )
 
-        assertEquals(1, sections.size)
-        assertEquals(null, sections[0].titleResId)
-        assertEquals(listOf("pinned", "newer", "older"), sections[0].notes.map { it.id })
+        assertEquals(listOf(null, null), sections.map { it.titleResId })
+        assertEquals(listOf("pinned"), sections[0].notes.map { it.id })
+        assertEquals(listOf("newer", "older"), sections[1].notes.map { it.id })
     }
 
     @Test
@@ -53,10 +58,26 @@ class NotesSectionsTest {
         NotesSortMode.entries.forEach { mode ->
             val sections = groupNotesForDisplay(listOf(older, newer, pinned), mode, headings = false)
 
-            assertEquals("$mode", listOf(null), sections.map { it.titleResId })
-            assertEquals("$mode", "pinned", sections[0].notes.first().id)
-            assertEquals("$mode", 3, sections[0].notes.size)
+            assertEquals("$mode", listOf(null, null), sections.map { it.titleResId })
+            assertEquals("$mode", listOf("pinned"), sections[0].notes.map { it.id })
+            assertEquals("$mode", 2, sections[1].notes.size)
         }
+    }
+
+    @Test
+    fun withoutPinnedNotesThereIsNothingToSetApart() {
+        val sections = groupNotesForDisplay(listOf(older, newer), NotesSortMode.TITLE_ASC, headings = false)
+
+        assertEquals(1, sections.size)
+        assertEquals(listOf("newer", "older"), sections[0].notes.map { it.id })
+    }
+
+    @Test
+    fun onlyPinnedNotesAreOneSectionToo() {
+        val sections = groupNotesForDisplay(listOf(pinned), NotesSortMode.UPDATED_DESC, headings = false)
+
+        assertEquals(1, sections.size)
+        assertEquals(listOf("pinned"), sections[0].notes.map { it.id })
     }
 
     @Test

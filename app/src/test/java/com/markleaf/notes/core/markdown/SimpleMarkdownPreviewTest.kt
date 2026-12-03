@@ -511,4 +511,24 @@ class SimpleMarkdownPreviewTest {
         assertEquals("first line", lines[0].text)
         assertEquals("second line", lines[1].text)
     }
+
+    @Test
+    fun parse_keepsExtraBlankLinesBetweenBlocksAsSpace() {
+        // #658: one blank line only separates two paragraphs; each blank line
+        // past it is kept as space above the next block.
+        val lines = SimpleMarkdownPreview.parse("1\n\n2\n\n\n3\n \n\t\n\n- item")
+
+        assertEquals(listOf("1", "2", "3"), lines.take(3).map { it.text })
+        assertEquals(PreviewLineType.BULLET, lines[3].type)
+        assertEquals(listOf(0, 0, 1, 2), lines.map { it.blankLinesAbove })
+    }
+
+    @Test
+    fun parse_doesNotAddSpaceAboveTheFirstBlockOrInsideABlock() {
+        // Blank lines at the top of the note have nothing above them, and the
+        // blank lines inside a fence are the code block's own text.
+        val lines = SimpleMarkdownPreview.parse("\n\n\n```\na\n\n\nb\n```\nafter")
+
+        assertEquals(listOf(0, 0), lines.map { it.blankLinesAbove })
+    }
 }

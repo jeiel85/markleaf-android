@@ -135,6 +135,15 @@ data class PreviewLine(
      */
     val looseList: Boolean = false,
     /**
+     * Blank lines written above this row beyond the one that separates two
+     * blocks (#658). Markdown folds any run of blank lines into one break, so
+     * `a`, two blank lines, `b` would draw exactly like one blank line between
+     * them; the preview adds a body line of space for each extra one instead,
+     * as the editor shows it. Only set on the first row of a top-level block;
+     * the note's text and every export are untouched.
+     */
+    val blankLinesAbove: Int = 0,
+    /**
      * Text-size multiplier for this row (#346), stamped by
      * `MarkdownPreviewList` from the user's setting. Defaults to 1f so the
      * parser, tests, and every existing call site render exactly as before.

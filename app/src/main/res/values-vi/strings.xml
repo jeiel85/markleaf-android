@@ -427,6 +427,7 @@
     <string name="backup_password_repeat">Nhập lại mật khẩu</string>
     <string name="backup_password_mismatch">Mật khẩu không khớp.</string>
     <string name="backup_lock_passcode_hint">Nhập mã để đưa ghi chú đã khoá vào. Để trống để bỏ chúng ra.</string>
+    <string name="backup_lock_pattern_hint">Vẽ hình để đưa ghi chú đã khoá vào. Để trống để bỏ chúng ra.</string>
     <string name="backup_choose_location">Chọn nơi lưu</string>
     <string name="backup_in_progress">Đang sao lưu…</string>
     <string name="backup_done_format">Đã lưu bản sao lưu (ghi chú: %1$d, tệp đính kèm: %2$d).</string>
@@ -578,6 +579,15 @@
     <string name="locked_passcode_removed_done">Đã gỡ mật mã. Ghi chú đã khóa đã được chuyển về danh sách ghi chú của bạn.</string>
     <string name="locked_passcode_remove_confirm_title">Gỡ mật mã?</string>
     <string name="locked_passcode_remove_confirm_message">Thao tác này sẽ chuyển tất cả ghi chú đã khóa về danh sách ghi chú của bạn.</string>
+    <string name="locked_passcode_kind_password">Mật khẩu</string>
+    <string name="locked_passcode_kind_pattern">Hình mở khóa</string>
+    <string name="locked_pattern_draw">Vẽ hình mở khóa nối ít nhất %1$d điểm.</string>
+    <string name="locked_pattern_draw_again">Vẽ lại hình mở khóa để xác nhận.</string>
+    <string name="locked_pattern_too_short">Hãy nối ít nhất %1$d điểm.</string>
+    <string name="locked_pattern_mismatch">Hai hình không khớp. Hãy vẽ hình mới.</string>
+    <string name="locked_pattern_unlock_hint">Vẽ hình mở khóa để mở Ghi chú đã khóa.</string>
+    <string name="locked_wrong_pattern">Hình mở khóa không đúng.</string>
+    <string name="locked_pattern_pad_description">Lưới hình mở khóa gồm 12 điểm. Vẽ nối ít nhất %1$d điểm trong đó.</string>
 
     <!-- Note information sheet accessibility (#152) -->
     <string name="note_information_heading_action">Chuyển đến mục</string>

@@ -432,6 +432,7 @@
     <string name="backup_password_repeat">再次输入密码</string>
     <string name="backup_password_mismatch">两次输入的密码不一致。</string>
     <string name="backup_lock_passcode_hint">输入后会包含锁定的笔记；留空则不包含。</string>
+    <string name="backup_lock_pattern_hint">绘制后会包含锁定的笔记；留空则不包含。</string>
     <string name="backup_choose_location">选择保存位置</string>
     <string name="backup_in_progress">正在备份…</string>
     <string name="backup_done_format">备份已保存（笔记 %1$d 条，附件 %2$d 个）。</string>
@@ -583,6 +584,15 @@
     <string name="locked_passcode_removed_done">密码已移除。已锁定笔记已移回笔记列表。</string>
     <string name="locked_passcode_remove_confirm_title">移除密码？</string>
     <string name="locked_passcode_remove_confirm_message">这会将所有已锁定笔记移回笔记列表。</string>
+    <string name="locked_passcode_kind_password">密码</string>
+    <string name="locked_passcode_kind_pattern">图案</string>
+    <string name="locked_pattern_draw">连接至少 %1$d 个点，绘制解锁图案。</string>
+    <string name="locked_pattern_draw_again">请再绘制一次图案以确认。</string>
+    <string name="locked_pattern_too_short">请至少连接 %1$d 个点。</string>
+    <string name="locked_pattern_mismatch">两次图案不一致，请重新绘制。</string>
+    <string name="locked_pattern_unlock_hint">绘制图案以打开已锁定笔记。</string>
+    <string name="locked_wrong_pattern">图案错误。</string>
+    <string name="locked_pattern_pad_description">由 12 个点组成的解锁图案网格。至少连接其中 %1$d 个点。</string>
 
     <!-- Note information sheet accessibility (#152) -->
     <string name="note_information_heading_action">跳转到章节</string>

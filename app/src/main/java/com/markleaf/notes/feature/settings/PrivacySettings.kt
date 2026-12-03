@@ -60,10 +60,11 @@ internal fun PrivacySettings(
     Spacer(Modifier.height(12.dp))
     LockedNotesPasscodeSetting(
         passcodeSet = appSettings.lockPasscodeSet,
+        passcodeKind = appSettings.lockPasscodeKind,
         titleModifier = anchors.item(SettingsItem.LOCKED_PASSCODE),
-        onSetPasscode = { passcode ->
+        onSetPasscode = { passcode, kind ->
             scope.launch {
-                settingsRepository.setLockPasscode(passcode)
+                settingsRepository.setLockPasscode(passcode, kind)
                 Toast.makeText(
                     context,
                     R.string.locked_passcode_set_done,

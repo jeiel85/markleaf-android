@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.markleaf.notes.core.security.LockPasscodeKind
 import com.markleaf.notes.core.security.PasscodeBackoff
 import com.markleaf.notes.core.security.PasscodeHasher
 import com.markleaf.notes.core.text.NoteTitleSource
@@ -88,6 +89,9 @@ class AppSettingsRepository internal constructor(
             onboardingCompleted = preferences[ONBOARDING_COMPLETED] ?: false,
             biometricLockEnabled = preferences[BIOMETRIC_LOCK_ENABLED] ?: false,
             lockPasscodeSet = !preferences[LOCK_PASSCODE_HASH].isNullOrBlank(),
+            lockPasscodeKind = preferences[LOCK_PASSCODE_KIND]
+                ?.let { value -> enumValueOrDefault(value, LockPasscodeKind.PASSWORD) }
+                ?: LockPasscodeKind.PASSWORD,
             notesShowPreview = preferences[NOTES_SHOW_PREVIEW] ?: true,
             notesSectionHeadings = preferences[NOTES_SECTION_HEADINGS] ?: true,
             notesGroupByTag = preferences[NOTES_GROUP_BY_TAG] ?: false,
@@ -167,14 +171,20 @@ class AppSettingsRepository internal constructor(
     /**
      * Set (or replace) the "Locked notes" passcode (#155). A fresh salt is drawn
      * per call and the PBKDF2 digest — never the passcode — is persisted. Hashing
-     * runs off the main thread.
+     * runs off the main thread. [kind] only says how the passcode is entered: a
+     * pattern arrives here already encoded by `LockPattern.encode` (#643).
      */
-    suspend fun setLockPasscode(passcode: String) {
+    suspend fun setLockPasscode(passcode: String, kind: LockPasscodeKind = LockPasscodeKind.PASSWORD) {
         val salt = PasscodeHasher.newSaltBase64()
         val hash = withContext(Dispatchers.Default) { PasscodeHasher.hash(passcode, salt) }
         persist { preferences ->
             preferences[LOCK_PASSCODE_SALT] = salt
             preferences[LOCK_PASSCODE_HASH] = hash
+            if (kind == LockPasscodeKind.PASSWORD) {
+                preferences.remove(LOCK_PASSCODE_KIND)
+            } else {
+                preferences[LOCK_PASSCODE_KIND] = kind.name
+            }
             // A new passcode starts a clean streak; the owner just proved intent.
             preferences.remove(LOCK_FAILED_ATTEMPTS)
             preferences.remove(LOCK_RETRY_AT)
@@ -187,6 +197,7 @@ class AppSettingsRepository internal constructor(
         persist { preferences ->
             preferences.remove(LOCK_PASSCODE_HASH)
             preferences.remove(LOCK_PASSCODE_SALT)
+            preferences.remove(LOCK_PASSCODE_KIND)
             preferences.remove(LOCK_FAILED_ATTEMPTS)
             preferences.remove(LOCK_RETRY_AT)
         }
@@ -765,11 +776,13 @@ class AppSettingsRepository internal constructor(
             if ((preferences[NOTE_TITLE_SOURCE] ?: NoteTitleSource.FIRST_HEADING.name) != titleRuleBefore) {
                 preferences[RETITLE_PENDING] = true
             }
-            // A backup's passcode only makes sense as a pair.
+            // A backup's passcode only makes sense as a pair, and how it is
+            // entered only with a passcode to enter.
             if (!hasPasscode && (preferences[LOCK_PASSCODE_HASH] == null) != (preferences[LOCK_PASSCODE_SALT] == null)) {
                 preferences.remove(LOCK_PASSCODE_HASH)
                 preferences.remove(LOCK_PASSCODE_SALT)
             }
+            if (preferences[LOCK_PASSCODE_HASH] == null) preferences.remove(LOCK_PASSCODE_KIND)
         }
     }
 
@@ -805,6 +818,7 @@ class AppSettingsRepository internal constructor(
         val BIOMETRIC_LOCK_ENABLED = booleanPreferencesKey("biometric_lock_enabled")
         val LOCK_PASSCODE_HASH = stringPreferencesKey("lock_passcode_hash")
         val LOCK_PASSCODE_SALT = stringPreferencesKey("lock_passcode_salt")
+        val LOCK_PASSCODE_KIND = stringPreferencesKey("lock_passcode_kind")
         val LOCK_FAILED_ATTEMPTS = intPreferencesKey("lock_failed_attempts")
         val LOCK_RETRY_AT = longPreferencesKey("lock_retry_at")
         val NOTES_SHOW_PREVIEW = booleanPreferencesKey("notes_show_preview")
@@ -854,6 +868,6 @@ class AppSettingsRepository internal constructor(
             LAST_OPENED_NOTE_ID, CUSTOM_FONT_FILE, CUSTOM_FONT_NAME
         ).map { it.name }.toSet()
 
-        internal val PASSCODE_KEYS = setOf(LOCK_PASSCODE_HASH.name, LOCK_PASSCODE_SALT.name)
+        internal val PASSCODE_KEYS = setOf(LOCK_PASSCODE_HASH.name, LOCK_PASSCODE_SALT.name, LOCK_PASSCODE_KIND.name)
     }
 }

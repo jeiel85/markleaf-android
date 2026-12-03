@@ -4,7 +4,9 @@ All notable changes to Markleaf are documented in this file. This English editio
 
 > 💬 **Questions or feedback?** Start a thread in [GitHub Discussions](https://github.com/jeiel85/markleaf-android/discussions). Bug reports still belong in [Issues](https://github.com/jeiel85/markleaf-android/issues).
 
-## Unreleased
+## v2.76.0 - Backups, tag groups and coloured notes - 2026-12-03
+
+This week: back up every note, attachment and setting to one file (encrypted if you like) and restore it, fold the notes list into groups by tag, give a note its own background colour, and name notes yourself with a File name title rule that follows the file in a synced folder. Attach any file or record audio into a note, see Obsidian-style highlights (coloured ones too), comments and heading links, duplicate a note, lock it from the editor, pick dates with a date format of your own, and switch tags from a drawer on phones. Many editor options arrive, all off by default. Fixed: two crashes (formatting at the very start of a note, PDF export with many images), a blank row flickering when you start a note, the passcode field behind the keyboard, and a one-column grid on phones. No new permissions; a note without a colour or a name of its own is stored exactly as before.
 
 ### Added
 - **Name notes yourself, and use the file name as the title.** Settings → Notes → Note title has a third choice, **File name**. Each note then gets a name field above its text, and the name shows at the top of Preview too. The name is not taken from the note's first line. In a synced folder that name is the file's name: rename the note and its file is renamed, rename the file on your computer and the note takes the new name, and a file you add is titled by its name, as Obsidian does. Characters a file name can't hold are left out as you type, and two notes can't share a name. A note you start on the phone keeps its first line as a name until you give it one. First heading stays the default, and switching back from File name retitles every note from its text, so the app asks before it does. Thanks to @ajmhp and @Jackson-Nickk for asking. (#429, #611)

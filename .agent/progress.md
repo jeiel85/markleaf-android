@@ -2944,3 +2944,8 @@ Verification: `verify-release-notes.ps1`, `verify-landing-versions.ps1`, `verify
 
 Selected task: weekly release of what merged since v2.74.0 (#600 section headings toggle, #602 case-insensitive wikilink taps, #262 hardening batch #601; #603 landing/privacy page refresh).
 Verification: `verify-release-notes.ps1`, `verify-landing-versions.ps1`, `verify-locales.ps1` locally; CI `build` + `instrumented-tests` on the release PR.
+
+## 2026-12-03 - v2.76.0: backups, tag groups and coloured notes
+
+Selected task: weekly release of what merged since v2.75.0 (#612 hanging indent and Obsidian syntax, #613 File name title rule, #621 editor options, #628 attachments and colours, #629 formatting fixes, #630 backup and restore, #635 list date and fixes, #636 tag groups, #638 Room schema 19, #640 phone tag drawer, #649 passcode field above the keyboard, #650 locked-notes grid, #651 editor dividers, #652 duplicate note, #653 two-column grid, #654 lock from the editor; #637/#639 docs moves).
+Verification: `verify-release-notes.ps1`, `verify-landing-versions.ps1`, `verify-locales.ps1` locally; CI `build` + `instrumented-tests` on the release PR.

@@ -1,7 +1,8 @@
 package com.markleaf.notes.feature.lock
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
@@ -66,29 +67,34 @@ internal fun PatternPad(
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     return (drawn + dot).also { currentOnDotsChange(it) }
                 }
-                var drawn = emptyList<Int>()
-                detectDragGestures(
-                    onDragStart = { start ->
-                        drawn = emptyList()
-                        currentOnDotsChange(drawn)
-                        drawn = addDotAt(start, drawn)
-                        pointer = start
-                    },
-                    onDrag = { change, _ ->
+                // From the finger-down point, not from where a drag would pass
+                // its touch slop: a quick stroke can leave the first dot before
+                // the slop is crossed, and the pattern would lose it (Codex).
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    var drawn = addDotAt(down.position, emptyList())
+                    if (drawn.isEmpty()) currentOnDotsChange(drawn)
+                    pointer = down.position
+                    while (true) {
+                        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id }
+                        if (change == null) {
+                            // The gesture was taken away: nothing was drawn.
+                            pointer = null
+                            currentOnDotsChange(emptyList())
+                            break
+                        }
+                        if (!change.pressed) {
+                            pointer = null
+                            currentOnFinished(drawn)
+                            break
+                        }
+                        // Consumed, so a scrolling dialog around the pad
+                        // doesn't scroll while a pattern is drawn.
                         change.consume()
                         pointer = change.position
                         drawn = addDotAt(change.position, drawn)
-                    },
-                    onDragEnd = {
-                        pointer = null
-                        currentOnFinished(drawn)
-                    },
-                    onDragCancel = {
-                        pointer = null
-                        drawn = emptyList()
-                        currentOnDotsChange(drawn)
                     }
-                )
+                }
             }
     ) {
         val cellWidth = size.width / LockPattern.COLUMNS

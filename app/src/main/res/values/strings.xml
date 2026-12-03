@@ -449,6 +449,7 @@
     <string name="backup_password_repeat">Repeat password</string>
     <string name="backup_password_mismatch">The passwords don\'t match.</string>
     <string name="backup_lock_passcode_hint">Enter it to include locked notes. Leave it empty to leave them out.</string>
+    <string name="backup_lock_pattern_hint">Draw it to include locked notes. Leave it empty to leave them out.</string>
     <string name="backup_choose_location">Choose where to save</string>
     <string name="backup_in_progress">Backing up…</string>
     <string name="backup_done_format">Backup saved (notes: %1$d, attachments: %2$d).</string>
@@ -603,6 +604,15 @@
     <string name="locked_passcode_removed_done">Passcode removed. Locked notes moved back to your notes.</string>
     <string name="locked_passcode_remove_confirm_title">Remove passcode?</string>
     <string name="locked_passcode_remove_confirm_message">This moves all locked notes back to your notes.</string>
+    <string name="locked_passcode_kind_password">Password</string>
+    <string name="locked_passcode_kind_pattern">Pattern</string>
+    <string name="locked_pattern_draw">Draw an unlock pattern through at least %1$d dots.</string>
+    <string name="locked_pattern_draw_again">Draw the pattern again to confirm.</string>
+    <string name="locked_pattern_too_short">Connect at least %1$d dots.</string>
+    <string name="locked_pattern_mismatch">The patterns don\'t match. Draw a new one.</string>
+    <string name="locked_pattern_unlock_hint">Draw your pattern to open Locked notes.</string>
+    <string name="locked_wrong_pattern">Incorrect pattern.</string>
+    <string name="locked_pattern_pad_description">Unlock pattern grid of 12 dots. Draw through at least %1$d of them.</string>
 
     <!-- Note information sheet accessibility (#152) -->
     <string name="note_information_heading_action">Jump to section</string>

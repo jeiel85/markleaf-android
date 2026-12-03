@@ -70,6 +70,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.markleaf.notes.R
+import com.markleaf.notes.core.security.LockPasscodeKind
+import com.markleaf.notes.core.security.LockPattern
 import com.markleaf.notes.data.settings.AppSettings
 import com.markleaf.notes.data.settings.AppSettingsRepository
 import com.markleaf.notes.data.settings.LockPasscodeAttempt
@@ -158,6 +160,7 @@ fun LockedNotesScreen(
             when {
                 !appSettings.lockPasscodeSet -> NoPasscodeState(onOpenSettings = onOpenSettings)
                 !unlocked -> UnlockGate(
+                    pattern = appSettings.lockPasscodeKind == LockPasscodeKind.PATTERN,
                     attempt = { settingsRepository.attemptLockPasscode(it) },
                     retryAtMillis = { settingsRepository.lockPasscodeRetryAtMillis() },
                     onUnlocked = { unlocked = true }
@@ -218,12 +221,16 @@ internal fun formatLockoutWait(millis: Long): String {
 
 @Composable
 private fun UnlockGate(
+    pattern: Boolean,
     attempt: suspend (String) -> LockPasscodeAttempt,
     retryAtMillis: suspend () -> Long,
     onUnlocked: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
     var passcode by rememberSaveable { mutableStateOf("") }
+    // The dots of a pattern being drawn (#643); a finished one goes in as its
+    // encoded passcode.
+    var patternDots by remember { mutableStateOf(emptyList<Int>()) }
     var error by remember { mutableStateOf(false) }
     var checking by remember { mutableStateOf(false) }
     // Millis remaining on the persisted brute-force backoff, 0 when attempts are
@@ -257,11 +264,13 @@ private fun UnlockGate(
                     checking = false
                     error = true
                     passcode = ""
+                    patternDots = emptyList()
                     applyRetryAt(result.retryAtMillis)
                 }
                 is LockPasscodeAttempt.LockedOut -> {
                     checking = false
                     passcode = ""
+                    patternDots = emptyList()
                     applyRetryAt(result.retryAtMillis)
                 }
             }
@@ -294,53 +303,90 @@ private fun UnlockGate(
             )
             Spacer(Modifier.height(16.dp))
             Text(
-                text = stringResource(R.string.locked_unlock_hint),
+                text = stringResource(
+                    if (pattern) R.string.locked_pattern_unlock_hint else R.string.locked_unlock_hint
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(20.dp))
-            OutlinedTextField(
-                value = passcode,
-                onValueChange = {
-                    passcode = it
-                    error = false
-                },
-                label = { Text(stringResource(R.string.locked_passcode_label)) },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Password,
-                    imeAction = ImeAction.Done
-                ),
-                keyboardActions = KeyboardActions(onDone = { submit() }),
-                enabled = lockoutRemaining == 0L,
-                isError = error || lockoutRemaining > 0L,
-                supportingText = when {
-                    lockoutRemaining > 0L -> {
-                        {
-                            Text(
-                                stringResource(
-                                    R.string.locked_too_many_attempts,
-                                    formatLockoutWait(lockoutRemaining)
-                                )
-                            )
+            if (pattern) {
+                PatternPad(
+                    dots = patternDots,
+                    onDotsChange = {
+                        patternDots = it
+                        error = false
+                    },
+                    onFinished = { dots ->
+                        if (dots.size < LockPattern.MIN_DOTS) {
+                            // Too short to be any saved pattern: not an attempt.
+                            patternDots = emptyList()
+                        } else {
+                            passcode = LockPattern.encode(dots)
+                            submit()
                         }
-                    }
-                    error -> {
-                        { Text(stringResource(R.string.locked_wrong_passcode)) }
-                    }
-                    else -> null
-                },
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(Modifier.height(16.dp))
-            Button(
-                onClick = { submit() },
-                enabled = passcode.isNotEmpty() && !checking && lockoutRemaining == 0L,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(stringResource(R.string.locked_unlock_button))
+                    },
+                    enabled = !checking && lockoutRemaining == 0L,
+                    isError = error || lockoutRemaining > 0L
+                )
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = when {
+                        lockoutRemaining > 0L -> stringResource(
+                            R.string.locked_too_many_attempts,
+                            formatLockoutWait(lockoutRemaining)
+                        )
+                        error -> stringResource(R.string.locked_wrong_pattern)
+                        else -> ""
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Center
+                )
+            } else {
+                OutlinedTextField(
+                    value = passcode,
+                    onValueChange = {
+                        passcode = it
+                        error = false
+                    },
+                    label = { Text(stringResource(R.string.locked_passcode_label)) },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(onDone = { submit() }),
+                    enabled = lockoutRemaining == 0L,
+                    isError = error || lockoutRemaining > 0L,
+                    supportingText = when {
+                        lockoutRemaining > 0L -> {
+                            {
+                                Text(
+                                    stringResource(
+                                        R.string.locked_too_many_attempts,
+                                        formatLockoutWait(lockoutRemaining)
+                                    )
+                                )
+                            }
+                        }
+                        error -> {
+                            { Text(stringResource(R.string.locked_wrong_passcode)) }
+                        }
+                        else -> null
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(16.dp))
+                Button(
+                    onClick = { submit() },
+                    enabled = passcode.isNotEmpty() && !checking && lockoutRemaining == 0L,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.locked_unlock_button))
+                }
             }
         }
     }

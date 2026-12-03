@@ -1,6 +1,8 @@
 package com.markleaf.notes.data.settings
 
 import androidx.datastore.core.DataStore
+import com.markleaf.notes.core.security.LockPasscodeKind
+import com.markleaf.notes.core.security.LockPattern
 import com.markleaf.notes.core.security.PasscodeBackoff
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -138,5 +140,42 @@ class AppSettingsRepositoryLockTest {
     fun verifyReturnsFalseWhenNoPasscodeWasEverSet() = runTest {
         assertFalse(repo.verifyLockPasscode("anything"))
         assertEquals(0L, repo.lockPasscodeRetryAtMillis())
+    }
+
+    @Test
+    fun aPatternIsCheckedLikeAPasscodeAndRemembersItIsAPattern() = runTest {
+        val pattern = LockPattern.encode(listOf(0, 1, 2, 5, 8))
+        repo.setLockPasscode(pattern, LockPasscodeKind.PATTERN)
+
+        assertEquals(LockPasscodeKind.PATTERN, repo.settings.first().lockPasscodeKind)
+        assertEquals(LockPasscodeAttempt.Success, repo.attemptLockPasscode(pattern, now = now))
+        assertEquals(
+            LockPasscodeAttempt.Wrong(retryAtMillis = 0L),
+            repo.attemptLockPasscode(LockPattern.encode(listOf(0, 1, 2, 5)), now = now)
+        )
+    }
+
+    @Test
+    fun aPatternCountsTowardsTheSameAttemptLimit() = runTest {
+        repo.setLockPasscode(LockPattern.encode(listOf(0, 1, 2, 5)), LockPasscodeKind.PATTERN)
+        failUntilLockedOut(repo)
+
+        assertEquals(lockoutDeadline, repo.lockPasscodeRetryAtMillis())
+    }
+
+    @Test
+    fun aTypedPasscodeReplacingAPatternIsTypedAgain() = runTest {
+        repo.setLockPasscode(LockPattern.encode(listOf(0, 1, 2, 5)), LockPasscodeKind.PATTERN)
+        repo.setLockPasscode("4711")
+
+        assertEquals(LockPasscodeKind.PASSWORD, repo.settings.first().lockPasscodeKind)
+    }
+
+    @Test
+    fun removingThePasscodeForgetsItWasAPattern() = runTest {
+        repo.setLockPasscode(LockPattern.encode(listOf(0, 1, 2, 5)), LockPasscodeKind.PATTERN)
+        repo.clearLockPasscode()
+
+        assertEquals(LockPasscodeKind.PASSWORD, repo.settings.first().lockPasscodeKind)
     }
 }

@@ -1,5 +1,6 @@
 package com.markleaf.notes.data.settings
 
+import com.markleaf.notes.core.security.LockPasscodeKind
 import com.markleaf.notes.core.text.NoteTitleSource
 
 data class AppSettings(
@@ -42,6 +43,9 @@ data class AppSettings(
      *  derived flag is exposed so UI can decide whether to offer locking and
      *  whether to prompt for setup. */
     val lockPasscodeSet: Boolean = false,
+    /** How the Locked-notes passcode is entered: typed, or drawn as a pattern
+     *  on a 3x4 grid (#643). Meaningful only while [lockPasscodeSet]. */
+    val lockPasscodeKind: LockPasscodeKind = LockPasscodeKind.PASSWORD,
     /** Show the excerpt and edit-time lines under each title in the notes list
      *  and search results. Off collapses rows to title-only so more notes fit
      *  on screen (#188). */

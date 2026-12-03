@@ -1,0 +1,133 @@
+package com.markleaf.notes.feature.lock
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.markleaf.notes.R
+import com.markleaf.notes.core.security.LockPattern
+
+/**
+ * The 3x4 dot grid an unlock pattern is drawn on (#643). The dots drawn so far
+ * are the caller's state ([dots]): the pad reports each new dot through
+ * [onDotsChange] and the whole pattern through [onFinished] when the finger
+ * lifts. The caller decides what a finished pattern means and when to clear it.
+ */
+@Composable
+internal fun PatternPad(
+    dots: List<Int>,
+    onDotsChange: (List<Int>) -> Unit,
+    onFinished: (List<Int>) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    isError: Boolean = false
+) {
+    val haptics = LocalHapticFeedback.current
+    val currentDots by rememberUpdatedState(dots)
+    val currentOnDotsChange by rememberUpdatedState(onDotsChange)
+    val currentOnFinished by rememberUpdatedState(onFinished)
+    // Where the finger is while drawing, for the line from the last dot to it.
+    var pointer by remember { mutableStateOf<Offset?>(null) }
+
+    val idleColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val drawnColor = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+    val description = stringResource(R.string.locked_pattern_pad_description, LockPattern.MIN_DOTS)
+
+    Canvas(
+        modifier = modifier
+            .widthIn(max = 260.dp)
+            .fillMaxWidth()
+            .aspectRatio(LockPattern.COLUMNS.toFloat() / LockPattern.ROWS)
+            .semantics { contentDescription = description }
+            .pointerInput(enabled) {
+                if (!enabled) return@pointerInput
+                fun addDotAt(position: Offset, drawn: List<Int>): List<Int> {
+                    val dot = dotAt(position, Size(size.width.toFloat(), size.height.toFloat()))
+                    if (dot == null || dot in drawn) return drawn
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    return (drawn + dot).also { currentOnDotsChange(it) }
+                }
+                var drawn = emptyList<Int>()
+                detectDragGestures(
+                    onDragStart = { start ->
+                        drawn = emptyList()
+                        currentOnDotsChange(drawn)
+                        drawn = addDotAt(start, drawn)
+                        pointer = start
+                    },
+                    onDrag = { change, _ ->
+                        change.consume()
+                        pointer = change.position
+                        drawn = addDotAt(change.position, drawn)
+                    },
+                    onDragEnd = {
+                        pointer = null
+                        currentOnFinished(drawn)
+                    },
+                    onDragCancel = {
+                        pointer = null
+                        drawn = emptyList()
+                        currentOnDotsChange(drawn)
+                    }
+                )
+            }
+    ) {
+        val cellWidth = size.width / LockPattern.COLUMNS
+        val cellHeight = size.height / LockPattern.ROWS
+        val unit = minOf(cellWidth, cellHeight)
+        val drawnDots = currentDots
+        val stroke = unit * 0.08f
+        drawnDots.zipWithNext().forEach { (from, to) ->
+            drawLine(drawnColor, dotCenter(from, size), dotCenter(to, size), stroke, StrokeCap.Round)
+        }
+        val tip = pointer
+        if (tip != null && drawnDots.isNotEmpty()) {
+            drawLine(drawnColor, dotCenter(drawnDots.last(), size), tip, stroke, StrokeCap.Round)
+        }
+        for (dot in 0 until LockPattern.DOT_COUNT) {
+            val center = dotCenter(dot, size)
+            if (dot in drawnDots) {
+                drawCircle(drawnColor.copy(alpha = 0.24f), radius = unit * 0.26f, center = center)
+                drawCircle(drawnColor, radius = unit * 0.1f, center = center)
+            } else {
+                drawCircle(idleColor, radius = unit * 0.07f, center = center)
+            }
+        }
+    }
+}
+
+private fun dotCenter(dot: Int, size: Size): Offset {
+    val cellWidth = size.width / LockPattern.COLUMNS
+    val cellHeight = size.height / LockPattern.ROWS
+    return Offset(
+        x = (dot % LockPattern.COLUMNS + 0.5f) * cellWidth,
+        y = (dot / LockPattern.COLUMNS + 0.5f) * cellHeight
+    )
+}
+
+/** The dot under [position], if the finger is close enough to one. */
+private fun dotAt(position: Offset, size: Size): Int? {
+    val radius = minOf(size.width / LockPattern.COLUMNS, size.height / LockPattern.ROWS) * 0.32f
+    return (0 until LockPattern.DOT_COUNT).firstOrNull { dot ->
+        (dotCenter(dot, size) - position).getDistance() <= radius
+    }
+}

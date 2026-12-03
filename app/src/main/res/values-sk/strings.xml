@@ -450,6 +450,7 @@
     <string name="backup_password_repeat">Zopakujte heslo</string>
     <string name="backup_password_mismatch">Heslá sa nezhodujú.</string>
     <string name="backup_lock_passcode_hint">Zadajte ho, ak chcete zahrnúť zamknuté poznámky. Ak ho necháte prázdny, vynechajú sa.</string>
+    <string name="backup_lock_pattern_hint">Nakreslite ho, ak chcete zahrnúť zamknuté poznámky. Ak ho necháte prázdny, vynechajú sa.</string>
     <string name="backup_choose_location">Vybrať umiestnenie</string>
     <string name="backup_in_progress">Zálohuje sa…</string>
     <string name="backup_done_format">Záloha uložená (poznámky: %1$d, prílohy: %2$d).</string>
@@ -599,6 +600,15 @@
     <string name="locked_passcode_removed_done">Heslo bolo odstránené. Uzamknuté poznámky boli presunuté späť do vašich poznámok.</string>
     <string name="locked_passcode_remove_confirm_title">Odstrániť prístupové heslo?</string>
     <string name="locked_passcode_remove_confirm_message">Týmto sa všetky uzamknuté poznámky presunú späť do vašich poznámok.</string>
+    <string name="locked_passcode_kind_password">Heslo</string>
+    <string name="locked_passcode_kind_pattern">Vzor</string>
+    <string name="locked_pattern_draw">Nakreslite vzor na odomknutie cez aspoň %1$d body.</string>
+    <string name="locked_pattern_draw_again">Na potvrdenie nakreslite vzor ešte raz.</string>
+    <string name="locked_pattern_too_short">Spojte aspoň %1$d body.</string>
+    <string name="locked_pattern_mismatch">Vzory sa nezhodujú. Nakreslite nový.</string>
+    <string name="locked_pattern_unlock_hint">Nakreslite svoj vzor, aby ste otvorili uzamknuté poznámky.</string>
+    <string name="locked_wrong_pattern">Nesprávny vzor.</string>
+    <string name="locked_pattern_pad_description">Mriežka vzoru na odomknutie s 12 bodmi. Spojte aspoň %1$d z nich.</string>
     <string name="note_information_heading_action">Prejsť na časť</string>
     <string name="note_information_backlink_action">Otvoriť poznámku</string>
     <string name="export_pdf">Exportovať ako PDF…</string>

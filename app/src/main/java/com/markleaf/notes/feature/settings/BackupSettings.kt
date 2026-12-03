@@ -12,7 +12,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -36,11 +39,14 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.markleaf.notes.R
+import com.markleaf.notes.core.security.LockPasscodeKind
+import com.markleaf.notes.core.security.LockPattern
 import com.markleaf.notes.data.backup.BackupArchive
 import com.markleaf.notes.data.backup.BackupCrypto
 import com.markleaf.notes.data.backup.BackupManager
 import com.markleaf.notes.data.settings.AppSettingsRepository
 import com.markleaf.notes.data.settings.LockPasscodeAttempt
+import com.markleaf.notes.feature.lock.PatternPad
 import com.markleaf.notes.feature.lock.formatLockoutWait
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.map
@@ -64,6 +70,9 @@ internal fun BackupSettings(anchors: SectionAnchors) {
     val settingsRepository = remember { AppSettingsRepository(context.applicationContext) }
     val lockPasscodeSet by remember { settingsRepository.settings.map { it.lockPasscodeSet } }
         .collectAsState(initial = false)
+    val lockPasscodeIsPattern by remember {
+        settingsRepository.settings.map { it.lockPasscodeKind == LockPasscodeKind.PATTERN }
+    }.collectAsState(initial = false)
 
     var askingBackupPassword by rememberSaveable { mutableStateOf(false) }
     var backupPassword by remember { mutableStateOf("") }
@@ -196,6 +205,7 @@ internal fun BackupSettings(anchors: SectionAnchors) {
         var password by remember { mutableStateOf("") }
         var repeat by remember { mutableStateOf("") }
         var lockPasscode by remember { mutableStateOf("") }
+        var lockPatternDots by remember { mutableStateOf(emptyList<Int>()) }
         var lockProblem by remember { mutableStateOf<String?>(null) }
         var checking by remember { mutableStateOf(false) }
         val mismatch = repeat.isNotEmpty() && password != repeat
@@ -214,7 +224,10 @@ internal fun BackupSettings(anchors: SectionAnchors) {
             onDismissRequest = { askingBackupPassword = false },
             title = { Text(stringResource(R.string.backup_dialog_title)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Text(stringResource(R.string.backup_dialog_message), style = MaterialTheme.typography.bodyMedium)
                     PasswordField(password, { password = it }, stringResource(R.string.backup_password))
                     PasswordField(
@@ -223,7 +236,39 @@ internal fun BackupSettings(anchors: SectionAnchors) {
                         stringResource(R.string.backup_password_repeat),
                         error = if (mismatch) stringResource(R.string.backup_password_mismatch) else null
                     )
-                    if (asksForLockPasscode) {
+                    if (asksForLockPasscode && lockPasscodeIsPattern) {
+                        // The lock is a drawn pattern (#643): draw it here the
+                        // same way. A pattern too short to be one counts as none.
+                        Text(
+                            stringResource(R.string.locked_passcode_setting_title),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        PatternPad(
+                            dots = lockPatternDots,
+                            onDotsChange = { lockPatternDots = it; lockProblem = null },
+                            onFinished = { dots ->
+                                if (dots.size < LockPattern.MIN_DOTS) {
+                                    lockPatternDots = emptyList()
+                                    lockPasscode = ""
+                                } else {
+                                    lockPasscode = LockPattern.encode(dots)
+                                }
+                            },
+                            modifier = Modifier
+                                .widthIn(max = 200.dp)
+                                .align(Alignment.CenterHorizontally),
+                            isError = lockProblem != null
+                        )
+                        Text(
+                            lockProblem ?: stringResource(R.string.backup_lock_pattern_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (lockProblem != null) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                    } else if (asksForLockPasscode) {
                         PasswordField(
                             lockPasscode,
                             { lockPasscode = it; lockProblem = null },
@@ -247,7 +292,13 @@ internal fun BackupSettings(anchors: SectionAnchors) {
                                 when (val attempt = settingsRepository.attemptLockPasscode(lockPasscode)) {
                                     LockPasscodeAttempt.Success -> proceed(true)
                                     is LockPasscodeAttempt.Wrong ->
-                                        lockProblem = context.getString(R.string.locked_wrong_passcode)
+                                        lockProblem = context.getString(
+                                            if (lockPasscodeIsPattern) {
+                                                R.string.locked_wrong_pattern
+                                            } else {
+                                                R.string.locked_wrong_passcode
+                                            }
+                                        )
                                     is LockPasscodeAttempt.LockedOut ->
                                         lockProblem = context.getString(
                                             R.string.locked_too_many_attempts,

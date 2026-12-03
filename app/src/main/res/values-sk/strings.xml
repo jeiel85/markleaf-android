@@ -602,6 +602,7 @@
     <string name="note_information_heading_action">Prejsť na časť</string>
     <string name="note_information_backlink_action">Otvoriť poznámku</string>
     <string name="export_pdf">Exportovať ako PDF…</string>
+    <string name="export_html">Exportovať ako HTML…</string>
     <string name="export_pdf_job_name">Markleaf — %1$s</string>
     <string name="export_pdf_unavailable">Export do formátu PDF je k dispozícii iba v systéme Android 5 a novších verziách.</string>
     <string name="quick_note_widget_label">Rýchla poznámka</string>

@@ -282,7 +282,7 @@ object ExportPdf {
         }
     }
 
-    private fun calloutLabel(context: Context, kind: CalloutKind?, raw: String): String = when (kind) {
+    internal fun calloutLabel(context: Context, kind: CalloutKind?, raw: String): String = when (kind) {
         CalloutKind.NOTE -> context.getString(R.string.callout_note)
         CalloutKind.TIP -> context.getString(R.string.callout_tip)
         CalloutKind.IMPORTANT -> context.getString(R.string.callout_important)

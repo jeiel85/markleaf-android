@@ -627,6 +627,7 @@
 
     <!-- PDF export -->
     <string name="export_pdf">Exportar como PDF…</string>
+    <string name="export_html">Exportar como HTML…</string>
     <string name="export_pdf_job_name">Markleaf — %1$s</string>
     <string name="export_pdf_unavailable">La exportación a PDF solo está disponible en Android 5 y posteriores.</string>
 

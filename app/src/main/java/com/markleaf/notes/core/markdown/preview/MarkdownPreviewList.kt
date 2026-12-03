@@ -768,6 +768,28 @@ fun PreviewLineRenderer(
     isSectionToggled: (Int) -> Boolean = { false },
     onToggleSection: (Int) -> Unit = {}
 ) {
+    if (line.blankLinesAbove > 0) {
+        // One body line of space per extra blank line in the source (#658),
+        // at the user's text size and line spacing.
+        val bodyLine = MaterialTheme.typography.bodyLarge.lineHeight
+        val gap = with(LocalDensity.current) {
+            (bodyLine * line.fontScale * line.lineSpacing).toDp()
+        } * line.blankLinesAbove
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Spacer(Modifier.height(gap))
+            PreviewLineRenderer(
+                line = line.copy(blankLinesAbove = 0),
+                isFirstBlock = isFirstBlock,
+                onWikilinkClick = onWikilinkClick,
+                onImageLongPress = onImageLongPress,
+                onFootnoteRefClick = onFootnoteRefClick,
+                onToggleTask = onToggleTask,
+                isSectionToggled = isSectionToggled,
+                onToggleSection = onToggleSection
+            )
+        }
+        return
+    }
     val inQuoteOrCallout = line.quoteDepth > 0 || line.callout != null
     val indent = ListIndentPerLevel * min(line.depth, MaxIndentDepth)
     val content: @Composable () -> Unit = {

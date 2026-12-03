@@ -224,12 +224,40 @@ internal object CommonMarkPreviewAdapter {
             out += PreviewLine(text = frontmatter, type = PreviewLineType.FRONTMATTER, startLine = 0)
         }
 
+        val sourceLines = markdown.lines()
         var node: Node? = document.firstChild
         while (node != null) {
+            val firstRow = out.size
             renderBlock(node, out, depth = 0)
+            // A block with something drawn above it keeps the extra blank
+            // lines the note has between them (#658).
+            if (firstRow > 0 && firstRow < out.size) {
+                val extra = extraBlankLinesAbove(node, sourceLines)
+                if (extra > 0) out[firstRow] = out[firstRow].copy(blankLinesAbove = extra)
+            }
             node = node.next
         }
         return applyCollapsibleRanges(out)
+    }
+
+    /**
+     * How many blank lines sit right above [node] in the source, minus the one
+     * Markdown needs to separate two blocks (#658). Counted from the text, not
+     * from where the block above ends: a list's or quote's span can reach past
+     * its last line of text. Lines of only spaces or tabs are blank, as they
+     * are to Markdown.
+     */
+    private fun extraBlankLinesAbove(node: Node, sourceLines: List<String>): Int {
+        val start = sourceLineOf(node) ?: return 0
+        var blank = 0
+        var line = start - 1
+        while (line >= 0 && line < sourceLines.size && sourceLines[line].isBlank()) {
+            blank++
+            line--
+        }
+        // Blank lines at the very top of the note have nothing above them.
+        if (line < 0) return 0
+        return (blank - 1).coerceAtLeast(0)
     }
 
     /**

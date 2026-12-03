@@ -61,18 +61,22 @@ internal fun PatternPad(
             .semantics { contentDescription = description }
             .pointerInput(enabled) {
                 if (!enabled) return@pointerInput
-                fun addDotAt(position: Offset, drawn: List<Int>): List<Int> {
-                    val dot = dotAt(position, Size(size.width.toFloat(), size.height.toFloat()))
-                    if (dot == null || dot in drawn) return drawn
+                // Every dot the finger passed over between two pointer events,
+                // in the order it passed them: a quick stroke can cross a dot
+                // with neither event landing on it (Codex).
+                fun addDotsAlong(from: Offset, to: Offset, drawn: List<Int>): List<Int> {
+                    val crossed = dotsAlong(from, to, Size(size.width.toFloat(), size.height.toFloat()))
+                        .filter { it !in drawn }
+                    if (crossed.isEmpty()) return drawn
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    return (drawn + dot).also { currentOnDotsChange(it) }
+                    return (drawn + crossed).also { currentOnDotsChange(it) }
                 }
                 // From the finger-down point, not from where a drag would pass
                 // its touch slop: a quick stroke can leave the first dot before
                 // the slop is crossed, and the pattern would lose it (Codex).
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
-                    var drawn = addDotAt(down.position, emptyList())
+                    var drawn = addDotsAlong(down.position, down.position, emptyList())
                     if (drawn.isEmpty()) currentOnDotsChange(drawn)
                     pointer = down.position
                     while (true) {
@@ -91,8 +95,8 @@ internal fun PatternPad(
                         // Consumed, so a scrolling dialog around the pad
                         // doesn't scroll while a pattern is drawn.
                         change.consume()
+                        drawn = addDotsAlong(pointer ?: change.position, change.position, drawn)
                         pointer = change.position
-                        drawn = addDotAt(change.position, drawn)
                     }
                 }
             }
@@ -130,10 +134,22 @@ private fun dotCenter(dot: Int, size: Size): Offset {
     )
 }
 
-/** The dot under [position], if the finger is close enough to one. */
-private fun dotAt(position: Offset, size: Size): Int? {
+/**
+ * The dots within reach of the segment [from]..[to], ordered by how far along
+ * it each one comes. A single point when the two are the same.
+ */
+internal fun dotsAlong(from: Offset, to: Offset, size: Size): List<Int> {
     val radius = minOf(size.width / LockPattern.COLUMNS, size.height / LockPattern.ROWS) * 0.32f
-    return (0 until LockPattern.DOT_COUNT).firstOrNull { dot ->
-        (dotCenter(dot, size) - position).getDistance() <= radius
-    }
+    val segment = to - from
+    val lengthSquared = segment.x * segment.x + segment.y * segment.y
+    return (0 until LockPattern.DOT_COUNT).mapNotNull { dot ->
+        val center = dotCenter(dot, size)
+        val t = if (lengthSquared == 0f) {
+            0f
+        } else {
+            (((center.x - from.x) * segment.x + (center.y - from.y) * segment.y) / lengthSquared).coerceIn(0f, 1f)
+        }
+        val closest = Offset(from.x + segment.x * t, from.y + segment.y * t)
+        if ((center - closest).getDistance() <= radius) dot to t else null
+    }.sortedBy { it.second }.map { it.first }
 }

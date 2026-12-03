@@ -88,6 +88,9 @@ internal fun PatternPad(
                             break
                         }
                         if (!change.pressed) {
+                            // The lift can land past the last move event, on
+                            // the stroke's last dot (Codex).
+                            drawn = addDotsAlong(pointer ?: change.position, change.position, drawn)
                             pointer = null
                             currentOnFinished(drawn)
                             break

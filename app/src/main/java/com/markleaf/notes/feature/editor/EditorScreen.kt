@@ -625,7 +625,34 @@ private fun EditorScreenContent(
                 storedName.isNotBlank() &&
                 storedName != TitleExtractor.extractTitle("", appSettings.noteTitleSource)
             val named = namedThisVisit || pendingName != null || namedBefore
-            if (id != null && isLoaded && !named && isEmptyNoteText(editorState.text, seededThisVisit)) {
+            // Text typed inside the autosave's debounce is saved on the way
+            // out: leaving cancels the debounced save that would have stored
+            // it (#655). On hostScope, after the rename launched above, and
+            // under the same lock, so it is the same save the debounce would
+            // have made. Not into a note that went to the trash meanwhile —
+            // that would write its file back to a synced folder.
+            val unsavedText = if (id != null && isLoaded && saver.hasPendingSave) {
+                storedText(editorState.text, seededThisVisit)
+            } else {
+                null
+            }
+            suspend fun saveOnLeave(leftId: String, text: String) {
+                val current = repo.getNote(leftId) ?: return
+                if (!current.trashed) autosave(text)
+            }
+            val discarding = id != null && isLoaded && !named && isEmptyNoteText(editorState.text, seededThisVisit)
+            if (id != null && unsavedText != null && !discarding) {
+                hostScope.launch {
+                    try {
+                        saveOnLeave(id, unsavedText)
+                    } catch (cancellation: CancellationException) {
+                        throw cancellation
+                    } catch (error: Exception) {
+                        Log.w("EditorScreen", "save on leave failed", error)
+                    }
+                }
+            }
+            if (id != null && discarding) {
                 hostScope.launch {
                     // Best-effort cleanup: a failure here (a revoked SAF grant
                     // on the sync folder, a disk error) must not crash the
@@ -674,6 +701,12 @@ private fun EditorScreenContent(
                                 }
                             }
                             WidgetRefresh.notesChanged(context)
+                        } else if (unsavedText != null) {
+                            // A blank note that is kept (pinned, locked, ...)
+                            // is still saved as cleared, as the debounce would
+                            // have done. The row was read before this save, so
+                            // a save can never make a discarded note look kept.
+                            saveOnLeave(id, unsavedText)
                         }
                     } catch (cancellation: CancellationException) {
                         throw cancellation

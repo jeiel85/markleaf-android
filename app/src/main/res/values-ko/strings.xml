@@ -584,6 +584,7 @@
 
     <!-- PDF export -->
     <string name="export_pdf">PDF로 내보내기…</string>
+    <string name="export_html">HTML로 내보내기…</string>
     <string name="export_pdf_job_name">Markleaf — %1$s</string>
     <string name="export_pdf_unavailable">PDF 내보내기는 Android 5 이상에서만 사용할 수 있습니다.</string>
 

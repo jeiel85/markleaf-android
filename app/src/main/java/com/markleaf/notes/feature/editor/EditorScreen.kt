@@ -140,6 +140,7 @@ import com.markleaf.notes.util.ExportUtil
 import com.markleaf.notes.util.HapticFeedback
 import com.markleaf.notes.util.LocalMarkdownLink
 import com.markleaf.notes.util.ExportPdf
+import com.markleaf.notes.util.ExportHtml
 import com.markleaf.notes.util.ShareNoteUtil
 import com.markleaf.notes.widget.WidgetRefresh
 import kotlinx.coroutines.sync.Mutex
@@ -927,6 +928,7 @@ private fun EditorScreenContent(
     }
     var overflowExpanded by remember(noteId) { mutableStateOf(false) }
     var pendingExport by remember(noteId) { mutableStateOf<Note?>(null) }
+    var pendingHtmlExport by remember(noteId) { mutableStateOf<Note?>(null) }
     var imageAltEditing by remember(noteId) { mutableStateOf<Pair<String, String>?>(null) }
     var isPickingDate by rememberSaveable(noteId) { mutableStateOf(false) }
     // An image, a picked file (#620) or a recording (#619): copied next to the
@@ -1050,6 +1052,29 @@ private fun EditorScreenContent(
                         // no separate title field), so write the Markdown as-is —
                         // prepending a heading would duplicate the title (#143).
                         os.write(note.contentMarkdown.toByteArray())
+                    }
+                    Toast.makeText(context, R.string.export_success, Toast.LENGTH_SHORT).show()
+                } catch (e: Exception) {
+                    Toast.makeText(context, R.string.export_failed, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+    // The same page the PDF prints, saved as one .html file wherever the user
+    // picks (#657). Rendered on IO: images are read and encoded into the page.
+    val exportHtmlLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/html")
+    ) { uri ->
+        val note = pendingHtmlExport
+        pendingHtmlExport = null
+        if (uri != null && note != null) {
+            coroutineScope.launch {
+                try {
+                    withContext(Dispatchers.IO) {
+                        val html = ExportHtml.render(context, note)
+                        context.contentResolver.openOutputStream(uri)?.use { os ->
+                            os.write(html.toByteArray())
+                        } ?: error("No output stream for $uri")
                     }
                     Toast.makeText(context, R.string.export_success, Toast.LENGTH_SHORT).show()
                 } catch (e: Exception) {
@@ -1875,6 +1900,22 @@ private fun EditorScreenContent(
                                         excerpt = TitleExtractor.generateExcerpt(editorState.text, titleSource)
                                     )
                                     ExportPdf.export(context, live)
+                                }
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.export_html)) },
+                            onClick = {
+                                overflowExpanded = false
+                                coroutineScope.launch {
+                                    val current = repo.getNote(noteId) ?: return@launch
+                                    val live = current.copy(
+                                        title = currentTitle,
+                                        contentMarkdown = editorState.text,
+                                        excerpt = TitleExtractor.generateExcerpt(editorState.text, titleSource)
+                                    )
+                                    pendingHtmlExport = live
+                                    exportHtmlLauncher.launch(ExportHtml.fileName(live))
                                 }
                             }
                         )

@@ -590,6 +590,7 @@
 
     <!-- PDF export -->
     <string name="export_pdf">导出为 PDF…</string>
+    <string name="export_html">导出为 HTML…</string>
     <string name="export_pdf_job_name">Markleaf — %1$s</string>
     <string name="export_pdf_unavailable">仅 Android 5 及更高版本支持导出 PDF。</string>
 

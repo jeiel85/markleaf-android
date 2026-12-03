@@ -585,6 +585,7 @@
 
     <!-- PDF export -->
     <string name="export_pdf">Xuất thành PDF…</string>
+    <string name="export_html">Xuất thành HTML…</string>
     <string name="export_pdf_job_name">Markleaf — %1$s</string>
     <string name="export_pdf_unavailable">Chỉ có thể xuất PDF trên Android 5 trở lên.</string>
 

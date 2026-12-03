@@ -51,7 +51,7 @@ object ExportHtml {
     ): String {
         val dataUris = HashMap<PdfImageInliner.EncodedImage, String>()
         var usedChars = 0L
-        return ExportPdf.renderDocument(
+        val page = ExportPdf.renderDocument(
             note,
             untitled,
             bodyFont = bodyFont,
@@ -70,7 +70,17 @@ object ExportHtml {
                 }
             }
         )
+        // The page carries a note's raw HTML as written, and the PDF's print
+        // WebView is what keeps that inert (no JavaScript, no network). A file
+        // opened in a browser has neither, so the page says so itself: no
+        // scripts or event handlers run, and nothing is fetched — images come
+        // only from the data: URIs above (review of #657).
+        return page.replaceFirst(CHARSET_META, "$CHARSET_META\n<meta http-equiv=\"Content-Security-Policy\" content=\"$CONTENT_POLICY\">")
     }
+
+    private const val CHARSET_META = "<meta charset=\"UTF-8\">"
+    internal const val CONTENT_POLICY =
+        "default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
 
     fun fileName(note: Note): String = ExportUtil.generateFileName(note).removeSuffix(".md") + ".html"
 }

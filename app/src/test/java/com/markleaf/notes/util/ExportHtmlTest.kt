@@ -65,4 +65,21 @@ class ExportHtmlTest {
         assertTrue(name.endsWith(".html"))
         assertFalse(name.endsWith(".md.html"))
     }
+
+    @Test
+    fun renderDocument_forbidsScriptsAndRemoteLoadsBeforeTheBody() {
+        // A note's raw HTML is kept as written; the policy is what keeps a
+        // <script> or onerror from running when the file is opened later.
+        val html = ExportHtml.renderDocument(
+            note("Hi\n\n<script>alert(1)</script>\n\n<img src=x onerror=alert(1)>"),
+            "Untitled",
+            EditorFont.SANS
+        ) { null }
+
+        val policy = html.indexOf("Content-Security-Policy")
+        assertTrue(policy in 0 until html.indexOf("<body>"))
+        assertTrue(html.contains("content=\"${ExportHtml.CONTENT_POLICY}\""))
+        assertTrue(ExportHtml.CONTENT_POLICY.startsWith("default-src 'none';"))
+        assertFalse(ExportHtml.CONTENT_POLICY.contains("script-src"))
+    }
 }

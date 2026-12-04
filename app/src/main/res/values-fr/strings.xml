@@ -562,6 +562,8 @@
     <string name="move_to_locked">Déplacer vers Verrouillées</string>
     <string name="duplicate_note">Dupliquer</string>
     <string name="duplicate_note_failed">Impossible de dupliquer la note</string>
+    <string name="note_duplicated">Note dupliquée</string>
+    <string name="open_duplicated_note">Ouvrir</string>
     <string name="remove_from_locked">Retirer de Verrouillées</string>
     <string name="locked_notes_empty">Aucune note verrouillée</string>
     <string name="locked_notes_empty_hint">Les notes déplacées vers Verrouillées apparaissent ici, derrière votre code.</string>

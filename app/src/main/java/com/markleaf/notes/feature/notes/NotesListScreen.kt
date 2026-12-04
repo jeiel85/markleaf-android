@@ -335,10 +335,11 @@ fun NotesListScreen(
     }
 
     /**
-     * Saves a copy of [note] with its attachments and opens it (#645), so a
-     * note kept as a template can be copied and edited in one step. With a
-     * folder linked the copy is written there at once, as a restored note is;
-     * otherwise it would reach the folder only when next edited.
+     * Saves a copy of [note] with its attachments (#645) and stays on the list
+     * (#672): the copy shows up there, and the snackbar's Open takes you into
+     * it, so a note kept as a template is still copied and edited in two taps.
+     * With a folder linked the copy is written there at once, as a restored
+     * note is; otherwise it would reach the folder only when next edited.
      */
     fun duplicateNote(note: Note) {
         hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -379,7 +380,20 @@ fun NotesListScreen(
             if (copy == null) {
                 Toast.makeText(context, R.string.duplicate_note_failed, Toast.LENGTH_SHORT).show()
             } else {
-                onNoteClick(copy.id)
+                val result = snackbarHostState.showSnackbar(
+                    message = context.getString(R.string.note_duplicated),
+                    actionLabel = context.getString(R.string.open_duplicated_note),
+                    duration = SnackbarDuration.Short
+                )
+                if (result == SnackbarResult.ActionPerformed) {
+                    // The copy may have been locked or trashed while the
+                    // snackbar was up; Open must not get past the Locked
+                    // passcode (Codex on #685), so read it again first.
+                    val current = withContext(Dispatchers.IO) {
+                        LocalNoteRepository(AppDatabase.getInstance(context)).getNote(copy.id)
+                    }
+                    if (current != null && !current.locked && !current.trashed) onNoteClick(copy.id)
+                }
             }
         }
     }

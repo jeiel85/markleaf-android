@@ -3,6 +3,8 @@ package com.markleaf.notes.feature.editor
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
@@ -14,7 +16,8 @@ import com.markleaf.notes.feature.settings.ColorPickerDialog
 
 /**
  * The note's colours with its own background (#618): the page, every surface
- * on it (bars, menus, sheets, dialogs, each a step further from the page) and
+ * on it (bars, sheets, dialogs, each a step further from the page; the ⋮ menu
+ * keeps the app's colours through [AppColorTheme], #676) and
  * the text on them, accents included. The text is
  * black or white, whichever reads better on the colour, so a note stays
  * readable whatever was picked and whichever theme the app is in; a menu in
@@ -105,8 +108,33 @@ internal fun contentColorOn(background: Color): Color {
  */
 @Composable
 internal fun NoteColorTheme(color: String?, content: @Composable () -> Unit) {
+    val base = MaterialTheme.colorScheme
+    CompositionLocalProvider(LocalAppColorScheme provides base) {
+        MaterialTheme(
+            colorScheme = noteColorScheme(base, color),
+            typography = MaterialTheme.typography,
+            shapes = MaterialTheme.shapes,
+            content = content
+        )
+    }
+}
+
+/**
+ * The app theme's colours under a [NoteColorTheme], or null outside one. Kept
+ * for what opens over the note rather than being part of it (#676).
+ */
+internal val LocalAppColorScheme = compositionLocalOf<ColorScheme?> { null }
+
+/**
+ * [content] in the app theme's colours rather than the note's: the editor's ⋮
+ * menu is the app's menu, not part of the note, and a menu tinted with the
+ * note's colour read as part of the page (#676). Outside a [NoteColorTheme]
+ * it changes nothing.
+ */
+@Composable
+internal fun AppColorTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = noteColorScheme(MaterialTheme.colorScheme, color),
+        colorScheme = LocalAppColorScheme.current ?: MaterialTheme.colorScheme,
         typography = MaterialTheme.typography,
         shapes = MaterialTheme.shapes,
         content = content

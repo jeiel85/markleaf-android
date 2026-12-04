@@ -385,7 +385,15 @@ fun NotesListScreen(
                     actionLabel = context.getString(R.string.open_duplicated_note),
                     duration = SnackbarDuration.Short
                 )
-                if (result == SnackbarResult.ActionPerformed) onNoteClick(copy.id)
+                if (result == SnackbarResult.ActionPerformed) {
+                    // The copy may have been locked or trashed while the
+                    // snackbar was up; Open must not get past the Locked
+                    // passcode (Codex on #685), so read it again first.
+                    val current = withContext(Dispatchers.IO) {
+                        LocalNoteRepository(AppDatabase.getInstance(context)).getNote(copy.id)
+                    }
+                    if (current != null && !current.locked && !current.trashed) onNoteClick(copy.id)
+                }
             }
         }
     }

@@ -151,6 +151,30 @@ class EditorScreenTest {
         composeTestRule.onNodeWithText(context.getString(R.string.quick_insert_title)).assertDoesNotExist()
     }
 
+    /**
+     * The close button on the `/` panel (#669) closes it without touching the
+     * text, keeps it closed while the same `/` is typed after, and gives the
+     * formatting row back.
+     */
+    @Test
+    fun editorScreen_quickInsertCloseButtonDismissesPanel() {
+        launchEditor()
+        val editor = composeTestRule.onNodeWithContentDescription(context.getString(R.string.note_content))
+        val title = context.getString(R.string.quick_insert_title)
+
+        editor.performTextInput("/")
+        composeTestRule.onNodeWithText(title).assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.close)).performClick()
+
+        composeTestRule.onNodeWithText(title).assertDoesNotExist()
+        editor.assertTextEquals("/")
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.formatting)).assertIsDisplayed()
+
+        editor.performTextInput("h")
+        composeTestRule.onNodeWithText(title).assertDoesNotExist()
+        editor.assertTextEquals("/h")
+    }
+
     @Test
     fun editorScreen_formattingPanelAppliesBold() {
         launchEditor()

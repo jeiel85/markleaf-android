@@ -586,6 +586,8 @@
     <string name="move_to_locked">Premjesti među zaključane</string>
     <string name="duplicate_note">Dupliciraj</string>
     <string name="duplicate_note_failed">Bilješku nije moguće duplicirati</string>
+    <string name="note_duplicated">Bilješka je duplicirana</string>
+    <string name="open_duplicated_note">Otvori</string>
     <string name="remove_from_locked">Ukloni iz zaključanih</string>
     <string name="locked_notes_empty">Nema zaključanih bilješki</string>
     <string name="locked_notes_empty_hint">Bilješke koje premjestite među zaključane PIN-om će se pojaviti ovdje.</string>

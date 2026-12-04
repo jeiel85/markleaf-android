@@ -591,6 +591,8 @@
     <string name="move_to_locked">Mover a Bloqueadas</string>
     <string name="duplicate_note">Duplicar</string>
     <string name="duplicate_note_failed">No se pudo duplicar la nota</string>
+    <string name="note_duplicated">Nota duplicada</string>
+    <string name="open_duplicated_note">Abrir</string>
     <string name="remove_from_locked">Quitar de Bloqueadas</string>
     <string name="locked_notes_empty">No hay notas bloqueadas</string>
     <string name="locked_notes_empty_hint">Las notas que muevas a Bloqueadas aparecen aquí, tras tu código.</string>

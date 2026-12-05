@@ -313,7 +313,7 @@
     <string name="formatting_hints">例の語をヒントとして表示</string>
     <string name="formatting_hints_description">何も選択せずに太字・斜体・取り消し線・インラインコード・リンクを入れると、記号だけを入れて例の語を灰色で表示します。入力するとその場所が埋まるので消す必要がなく、灰色の語はノートに保存されません。</string>
     <string name="row_formatting_actions_label">キーボード上の書式ボタン</string>
-    <string name="row_formatting_actions_description">書式パネルのボタンを、キーボード上の行の Aa の後ろに好きな順で置きます。スニペットボタンと一緒に横にスクロールします。</string>
+    <string name="row_formatting_actions_description">書式パネルのボタンを、キーボード上の行の Aa の後ろに好きな順で置きます。スニペットボタンと一緒に横にスクロールします。ボタンを長押ししてドラッグすると位置を変えられます。</string>
     <string name="row_formatting_actions_add">ボタンを追加</string>
     <string name="row_formatting_actions_move_up">%1$s を上へ移動</string>
     <string name="row_formatting_actions_move_down">%1$s を下へ移動</string>

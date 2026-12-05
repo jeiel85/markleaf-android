@@ -313,7 +313,7 @@
     <string name="formatting_hints">예시 단어를 힌트로 표시</string>
     <string name="formatting_hints_description">아무것도 선택하지 않고 굵게·기울임·취소선·인라인 코드·링크를 넣으면 기호만 넣고 예시 단어는 회색으로 보여 줍니다. 입력하면 그 자리를 채우므로 지울 것이 없고, 회색 단어는 노트에 저장되지 않습니다.</string>
     <string name="row_formatting_actions_label">키보드 위 서식 버튼</string>
-    <string name="row_formatting_actions_description">서식 패널의 버튼을 키보드 위 줄의 Aa 다음에 원하는 순서로 둡니다. 스니펫 버튼과 함께 옆으로 스크롤됩니다.</string>
+    <string name="row_formatting_actions_description">서식 패널의 버튼을 키보드 위 줄의 Aa 다음에 원하는 순서로 둡니다. 스니펫 버튼과 함께 옆으로 스크롤됩니다. 버튼을 길게 누른 채 끌어서 위치를 바꿀 수도 있습니다.</string>
     <string name="row_formatting_actions_add">버튼 추가</string>
     <string name="row_formatting_actions_move_up">%1$s 위로 이동</string>
     <string name="row_formatting_actions_move_down">%1$s 아래로 이동</string>

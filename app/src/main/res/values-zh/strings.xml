@@ -319,7 +319,7 @@
     <string name="formatting_hints">将示例文字显示为提示</string>
     <string name="formatting_hints_description">未选中文字时插入粗体、斜体、删除线、行内代码或链接，只会插入标记，示例文字以灰色显示。直接输入即可替换，无需删除，灰色文字也不会保存到笔记中。</string>
     <string name="row_formatting_actions_label">键盘上方的格式按钮</string>
-    <string name="row_formatting_actions_description">把格式面板中的按钮按你选择的顺序放到键盘上方一行的 Aa 之后。它们会和片段按钮一起左右滚动。</string>
+    <string name="row_formatting_actions_description">把格式面板中的按钮按你选择的顺序放到键盘上方一行的 Aa 之后。它们会和片段按钮一起左右滚动。长按按钮并拖动即可调整位置。</string>
     <string name="row_formatting_actions_add">添加按钮</string>
     <string name="row_formatting_actions_move_up">将 %1$s 上移</string>
     <string name="row_formatting_actions_move_down">将 %1$s 下移</string>

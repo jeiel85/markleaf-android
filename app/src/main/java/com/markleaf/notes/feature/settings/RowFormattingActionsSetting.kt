@@ -133,20 +133,27 @@ internal fun RowFormattingActionsSetting(
                             onDrag = { pointer, amount ->
                                 pointer.consume()
                                 dragOffset += amount.y
-                                val order = dragOrder ?: return@detectDragGesturesAfterLongPress
-                                val at = order.indexOf(action)
-                                // Past half of a neighbour's height, the two trade places.
-                                if (dragOffset > 0f && at < order.lastIndex) {
-                                    val next = rowHeights[order[at + 1].name] ?: return@detectDragGesturesAfterLongPress
-                                    if (dragOffset > next / 2f) {
+                                // Past half of a neighbour's height, the two trade
+                                // places. A fast move can cross several rows in one
+                                // event, so keep trading until the rest of the
+                                // offset is short of the next neighbour — otherwise
+                                // a drop right after would save fewer moves than
+                                // the row showed.
+                                while (true) {
+                                    val order = dragOrder ?: break
+                                    val at = order.indexOf(action)
+                                    if (dragOffset > 0f && at < order.lastIndex) {
+                                        val next = rowHeights[order[at + 1].name]?.takeIf { it > 0 } ?: break
+                                        if (dragOffset <= next / 2f) break
                                         dragOrder = order.swapped(at, at + 1)
                                         dragOffset -= next
-                                    }
-                                } else if (dragOffset < 0f && at > 0) {
-                                    val previous = rowHeights[order[at - 1].name] ?: return@detectDragGesturesAfterLongPress
-                                    if (-dragOffset > previous / 2f) {
+                                    } else if (dragOffset < 0f && at > 0) {
+                                        val previous = rowHeights[order[at - 1].name]?.takeIf { it > 0 } ?: break
+                                        if (-dragOffset <= previous / 2f) break
                                         dragOrder = order.swapped(at, at - 1)
                                         dragOffset += previous
+                                    } else {
+                                        break
                                     }
                                 }
                             },

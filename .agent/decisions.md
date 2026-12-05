@@ -2034,7 +2034,9 @@ Implications:
   content hash. Frontmatter mode carries every change.
 - A device on an older version does not show the colour, but keeps the key: to it `markleaf_color`
   is someone else's entry, which it writes back out unchanged (#226). The colour survives its edits.
-- The notes list does not show the colour yet; only the opened note does.
+- The notes list does not show the colour yet; only the opened note does. (#677 proposes filling the
+  list row and grid tile with it, through the same `NoteColorTheme`; the long-press menu keeps the
+  app's colours, and a checked or selected row shows that state instead.)
 
 ### D090 - A Full Backup Is One Zip, Optionally Sealed In 64 KiB AES-GCM Chunks, And A Restore Only Merges
 

@@ -88,6 +88,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.markleaf.notes.R
@@ -738,10 +739,16 @@ private fun FormattingActionRow(
             modifier = Modifier.weight(1f)
         )
         Spacer(Modifier.width(12.dp))
+        // Capped and kept to one line: the date row's example follows the
+        // user's Date format, and a long one at a large font would otherwise
+        // take the whole row and leave its label no width (Codex on #686).
         Text(
             text = item.syntax,
             style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
-            color = contentColor
+            color = contentColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.widthIn(max = FORMATTING_SYNTAX_MAX_WIDTH)
         )
     }
 }
@@ -822,6 +829,9 @@ internal fun formattingActionIcon(action: EditorFormattingAction): ImageVector? 
 /** Every action the panel can reach, for the parity gate. */
 internal val formattingPanelActions: List<EditorFormattingAction>
     get() = formattingPanelSpec.flatMap { group -> group.items.map { it.action } }
+
+/** The widest the syntax at the end of a panel row gets, so its label always keeps room (#686). */
+private val FORMATTING_SYNTAX_MAX_WIDTH = 144.dp
 
 /**
  * The Markdown [action] writes, in the `/` menu's short form (#667). The rows

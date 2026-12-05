@@ -908,7 +908,9 @@ private fun EditorScreenContent(
     }
     // Whether a recorder app takes the hand-off (#619); read once per screen.
     val canRecordAudio = remember { RecordAudioContract.isAvailable(context) }
-    val allQuickInsertItems = quickInsertDisplayItems(dateExample = formatDate(LocalDateTime.now()))
+    // What Today's date inserts, shown beside it in the `/` menu and the panel (#667).
+    val dateExample = formatDate(LocalDateTime.now())
+    val allQuickInsertItems = quickInsertDisplayItems(dateExample = dateExample)
         .filter { canRecordAudio || it.command != QuickInsertCommand.RECORD }
     val quickInsertItems = remember(quickInsertQuery, allQuickInsertItems) {
         val query = quickInsertQuery ?: return@remember emptyList()
@@ -2630,7 +2632,8 @@ private fun EditorScreenContent(
                                     MarkdownEditActions.canMoveLines(editorState, up = false),
                                 showPreview = showsRowPreview,
                                 canRecordAudio = canRecordAudio,
-                                rowActions = rowActions
+                                rowActions = rowActions,
+                                dateExample = dateExample
                             ),
                             onExpandedChange = { expanded ->
                                 isFormattingExpanded = expanded

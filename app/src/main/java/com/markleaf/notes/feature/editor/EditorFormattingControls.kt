@@ -86,6 +86,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -136,13 +137,18 @@ internal data class EditorFormattingUiState(
     val canRecordAudio: Boolean = false,
     // Panel actions the user put on the entry row, in order (#624). Like the
     // snippets they ride on the entry row only.
-    val rowActions: List<EditorFormattingAction> = emptyList()
+    val rowActions: List<EditorFormattingAction> = emptyList(),
+    // What the date row inserts in the user's Date format, shown beside it as
+    // the `/` menu shows it (#667).
+    val dateExample: String = "yyyy-MM-dd"
 )
 
 private data class FormattingItem(
     val action: EditorFormattingAction,
     val label: String,
-    val icon: ImageVector
+    val icon: ImageVector,
+    // The Markdown the row writes, drawn at its end like the `/` menu's (#667).
+    val syntax: String
 )
 
 private data class FormattingGroup(
@@ -209,7 +215,7 @@ internal fun EditorFormattingControls(
         Column(modifier = Modifier.fillMaxWidth()) {
             if (state.expanded) {
                 FormattingPanel(
-                    groups = formattingGroups(state.canRecordAudio),
+                    groups = formattingGroups(state.canRecordAudio, state.dateExample),
                     onAction = { action ->
                         onExpandedChange(false)
                         onAction(action)
@@ -725,7 +731,18 @@ private fun FormattingActionRow(
             tint = contentColor
         )
         Spacer(Modifier.width(12.dp))
-        Text(text = item.label, style = MaterialTheme.typography.bodyMedium, color = contentColor)
+        Text(
+            text = item.label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = contentColor,
+            modifier = Modifier.weight(1f)
+        )
+        Spacer(Modifier.width(12.dp))
+        Text(
+            text = item.syntax,
+            style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
+            color = contentColor
+        )
     }
 }
 
@@ -806,15 +823,50 @@ internal fun formattingActionIcon(action: EditorFormattingAction): ImageVector? 
 internal val formattingPanelActions: List<EditorFormattingAction>
     get() = formattingPanelSpec.flatMap { group -> group.items.map { it.action } }
 
-@Composable
-private fun formattingGroups(canRecordAudio: Boolean): List<FormattingGroup> = formattingPanelSpec.map { group ->
-    FormattingGroup(
-        label = stringResource(group.labelRes),
-        items = group.items.filter { canRecordAudio || it.action != EditorFormattingAction.RECORD_AUDIO }.map { item ->
-            FormattingItem(item.action, stringResource(item.labelRes), item.icon)
-        }
-    )
+/**
+ * The Markdown [action] writes, in the `/` menu's short form (#667). The rows
+ * that also have a `/` command use exactly what the menu shows beside it (see
+ * `quickInsertDisplayItems`); the inline ones wrap a selection, so they show
+ * the pair of marks they put around it.
+ */
+internal fun formattingActionSyntax(action: EditorFormattingAction, dateExample: String): String = when (action) {
+    EditorFormattingAction.BOLD -> "** **"
+    EditorFormattingAction.ITALIC -> "* *"
+    EditorFormattingAction.STRIKETHROUGH -> "~~ ~~"
+    EditorFormattingAction.INLINE_CODE -> "` `"
+    EditorFormattingAction.LINK -> "[]()"
+    EditorFormattingAction.WIKILINK -> "[[ ]]"
+    EditorFormattingAction.HEADING -> "#"
+    EditorFormattingAction.BULLET_LIST -> "-"
+    EditorFormattingAction.ORDERED_LIST -> "1."
+    EditorFormattingAction.CHECKLIST -> "- [ ]"
+    EditorFormattingAction.QUOTE -> ">"
+    EditorFormattingAction.CODE_BLOCK -> "```"
+    EditorFormattingAction.TABLE -> "| |"
+    EditorFormattingAction.CALLOUT -> "> [!NOTE]"
+    EditorFormattingAction.DIVIDER -> "---"
+    EditorFormattingAction.IMAGE -> "![]()"
+    EditorFormattingAction.ATTACH_FILE -> "[]()"
+    EditorFormattingAction.RECORD_AUDIO -> "🎙"
+    EditorFormattingAction.DATE -> dateExample
+    EditorFormattingAction.PICK_DATE -> "…"
 }
+
+@Composable
+private fun formattingGroups(canRecordAudio: Boolean, dateExample: String): List<FormattingGroup> =
+    formattingPanelSpec.map { group ->
+        FormattingGroup(
+            label = stringResource(group.labelRes),
+            items = group.items.filter { canRecordAudio || it.action != EditorFormattingAction.RECORD_AUDIO }.map { item ->
+                FormattingItem(
+                    action = item.action,
+                    label = stringResource(item.labelRes),
+                    icon = item.icon,
+                    syntax = formattingActionSyntax(item.action, dateExample)
+                )
+            }
+        )
+    }
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)

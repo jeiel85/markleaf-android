@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -1023,6 +1022,10 @@ private fun NoteRow(
  * as [NoteRow], laid out for a column narrower than the screen: the title gets
  * two lines instead of one and the excerpt four instead of two, because a tile
  * has height to spare and width it does not.
+ *
+ * Every tile is the same height (#674): the title always takes its two lines
+ * and, with previews on, the excerpt always takes its four, blank or not. Lines
+ * rather than a fixed dp keep the tiles even at any font size.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -1059,9 +1062,6 @@ private fun NoteCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                // A title-only tile is otherwise a thin sliver next to a tile
-                // with an excerpt; the minimum keeps a row of them even.
-                .heightIn(min = if (showPreview) 120.dp else 64.dp)
                 .pressScale(interactionSource)
                 .clip(MaterialTheme.shapes.medium)
                 .background(itemBackground)
@@ -1104,21 +1104,21 @@ private fun NoteCard(
                     } else {
                         MaterialTheme.colorScheme.primary
                     },
+                    minLines = 2,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
             if (showPreview) {
-                if (note.excerpt.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = note.excerpt,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
-                        maxLines = 4,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = note.excerpt,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                    minLines = 4,
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis
+                )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = date,

@@ -1,6 +1,8 @@
 package com.markleaf.notes.feature.settings
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,15 +26,27 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.markleaf.notes.R
 import com.markleaf.notes.feature.editor.EditorFormattingAction
 import com.markleaf.notes.feature.editor.formattingActionIcon
@@ -49,6 +63,9 @@ import com.markleaf.notes.feature.editor.formattingPanelActions
  * icons, so a button means the same thing on the row as in the panel. Names
  * this version doesn't know (a newer version's action, say) aren't listed and
  * are kept as they are, after the known ones.
+ *
+ * A button moves with its arrows or by a long press and a drag (#671). The
+ * arrows stay: they are what TalkBack and switch access can reach.
  */
 @Composable
 internal fun RowFormattingActionsSetting(
@@ -60,6 +77,19 @@ internal fun RowFormattingActionsSetting(
     val known = actions.mapNotNull { name -> formattingPanelActions.firstOrNull { it.name == name } }
     val unknown = actions.filter { name -> formattingPanelActions.none { it.name == name } }
     val change: (List<EditorFormattingAction>) -> Unit = { list -> onChange(list.map { it.name } + unknown) }
+
+    // The order while a drag is under way, and after a drop until the saved
+    // list comes back — the store writes asynchronously, and dropping the
+    // local order at once would flick the row back to its old place for a frame.
+    var dragOrder by remember { mutableStateOf<List<EditorFormattingAction>?>(null) }
+    var dragged by remember { mutableStateOf<EditorFormattingAction?>(null) }
+    var dragOffset by remember { mutableFloatStateOf(0f) }
+    val rowHeights = remember { mutableMapOf<String, Int>() }
+    val currentKnown by rememberUpdatedState(known)
+    val currentChange by rememberUpdatedState(change)
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(known) { if (dragged == null) dragOrder = null }
+    val shown = dragOrder ?: known
 
     Text(
         text = stringResource(R.string.row_formatting_actions_label),
@@ -75,42 +105,99 @@ internal fun RowFormattingActionsSetting(
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
     Spacer(Modifier.height(4.dp))
-    known.forEachIndexed { index, action ->
+    shown.forEachIndexed { index, action ->
         val labelRes = formattingActionLabelRes(action) ?: return@forEachIndexed
         val label = stringResource(labelRes)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 2.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            formattingActionIcon(action)?.let { icon ->
-                Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
-            }
-            Spacer(Modifier.width(12.dp))
-            Text(
-                text = label,
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1
-            )
-            IconButton(onClick = { change(known.swapped(index, index - 1)) }, enabled = index > 0) {
-                Icon(
-                    Icons.Filled.KeyboardArrowUp,
-                    contentDescription = stringResource(R.string.row_formatting_actions_move_up, label)
+        val isDragged = dragged == action
+        key(action.name) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    // Measured with its padding: a row that moves one place moves
+                    // by exactly its neighbour's height.
+                    .onSizeChanged { rowHeights[action.name] = it.height }
+                    .zIndex(if (isDragged) 1f else 0f)
+                    .graphicsLayer { translationY = if (isDragged) dragOffset else 0f }
+                    .clip(MaterialTheme.shapes.small)
+                    .background(
+                        if (isDragged) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent
+                    )
+                    .pointerInput(action) {
+                        detectDragGesturesAfterLongPress(
+                            onDragStart = {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                dragOrder = currentKnown
+                                dragged = action
+                                dragOffset = 0f
+                            },
+                            onDrag = { pointer, amount ->
+                                pointer.consume()
+                                dragOffset += amount.y
+                                val order = dragOrder ?: return@detectDragGesturesAfterLongPress
+                                val at = order.indexOf(action)
+                                // Past half of a neighbour's height, the two trade places.
+                                if (dragOffset > 0f && at < order.lastIndex) {
+                                    val next = rowHeights[order[at + 1].name] ?: return@detectDragGesturesAfterLongPress
+                                    if (dragOffset > next / 2f) {
+                                        dragOrder = order.swapped(at, at + 1)
+                                        dragOffset -= next
+                                    }
+                                } else if (dragOffset < 0f && at > 0) {
+                                    val previous = rowHeights[order[at - 1].name] ?: return@detectDragGesturesAfterLongPress
+                                    if (-dragOffset > previous / 2f) {
+                                        dragOrder = order.swapped(at, at - 1)
+                                        dragOffset += previous
+                                    }
+                                }
+                            },
+                            onDragEnd = {
+                                val order = dragOrder
+                                dragged = null
+                                dragOffset = 0f
+                                if (order == null || order == currentKnown) {
+                                    dragOrder = null
+                                } else {
+                                    currentChange(order)
+                                }
+                            },
+                            onDragCancel = {
+                                dragged = null
+                                dragOffset = 0f
+                                dragOrder = null
+                            }
+                        )
+                    }
+                    .padding(vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                formattingActionIcon(action)?.let { icon ->
+                    Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+                }
+                Spacer(Modifier.width(12.dp))
+                Text(
+                    text = label,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1
                 )
-            }
-            IconButton(onClick = { change(known.swapped(index, index + 1)) }, enabled = index < known.lastIndex) {
-                Icon(
-                    Icons.Filled.KeyboardArrowDown,
-                    contentDescription = stringResource(R.string.row_formatting_actions_move_down, label)
-                )
-            }
-            IconButton(onClick = { change(known.filterIndexed { i, _ -> i != index }) }) {
-                Icon(
-                    Icons.Filled.Delete,
-                    contentDescription = stringResource(R.string.row_formatting_actions_remove, label)
-                )
+                IconButton(onClick = { change(shown.swapped(index, index - 1)) }, enabled = index > 0) {
+                    Icon(
+                        Icons.Filled.KeyboardArrowUp,
+                        contentDescription = stringResource(R.string.row_formatting_actions_move_up, label)
+                    )
+                }
+                IconButton(onClick = { change(shown.swapped(index, index + 1)) }, enabled = index < shown.lastIndex) {
+                    Icon(
+                        Icons.Filled.KeyboardArrowDown,
+                        contentDescription = stringResource(R.string.row_formatting_actions_move_down, label)
+                    )
+                }
+                IconButton(onClick = { change(shown.filterIndexed { i, _ -> i != index }) }) {
+                    Icon(
+                        Icons.Filled.Delete,
+                        contentDescription = stringResource(R.string.row_formatting_actions_remove, label)
+                    )
+                }
             }
         }
     }

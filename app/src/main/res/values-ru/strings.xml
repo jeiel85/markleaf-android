@@ -354,7 +354,7 @@
     <string name="formatting_hints">Показывать слова-примеры подсказкой</string>
     <string name="formatting_hints_description">Жирный, курсив, зачёркнутый, встроенный код и ссылка без выделения вставляют только символы разметки, а слово-пример показывают серым. Набранный текст встаёт на его место, удалять ничего не нужно, и серое слово никогда не сохраняется в заметке.</string>
     <string name="row_formatting_actions_label">Кнопки форматирования в строке</string>
-    <string name="row_formatting_actions_description">Размещает кнопки с панели форматирования в строке над клавиатурой, после Aa, в выбранном вами порядке. Они прокручиваются вместе с кнопками фрагментов.</string>
+    <string name="row_formatting_actions_description">Размещает кнопки с панели форматирования в строке над клавиатурой, после Aa, в выбранном вами порядке. Они прокручиваются вместе с кнопками фрагментов. Нажмите и удерживайте кнопку, затем перетащите её, чтобы изменить место.</string>
     <string name="row_formatting_actions_add">Добавить кнопку</string>
     <string name="row_formatting_actions_move_up">Переместить «%1$s» вверх</string>
     <string name="row_formatting_actions_move_down">Переместить «%1$s» вниз</string>

@@ -80,6 +80,10 @@ object MarkdownEditActions {
     fun strikethrough(value: TextFieldValue): TextFieldValue =
         wrapSelection(value, "~~", "~~", "text")
 
+    /** `==text==`, the highlight the preview and editor already draw (#608). */
+    fun highlight(value: TextFieldValue): TextFieldValue =
+        wrapSelection(value, "==", "==", "text")
+
     fun inlineCode(value: TextFieldValue): TextFieldValue =
         wrapSelection(value, "`", "`", "code")
 

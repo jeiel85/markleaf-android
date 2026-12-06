@@ -180,6 +180,7 @@ class HardcodedStringTest {
                 "[^\${line.extra}]",
             "com/markleaf/notes/feature/editor/EditorFormattingControls.kt" to "Aa",
             "com/markleaf/notes/feature/editor/EditorSuggestions.kt" to "#\$tag",
+            "com/markleaf/notes/feature/editor/TagPickerDialog.kt" to "#\$tag",
             "com/markleaf/notes/feature/settings/DateFormatSetting.kt" to "MMMM d, yyyy, EEEE, HH:mm",
             "com/markleaf/notes/feature/notes/NotesListScreen.kt" to "#\$tag",
             "com/markleaf/notes/feature/settings/OpenListOnSetting.kt" to "#\${option.name}"

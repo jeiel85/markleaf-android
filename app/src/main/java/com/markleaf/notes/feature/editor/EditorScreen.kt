@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -365,6 +366,7 @@ private fun EditorScreenContent(
     // colour that arrived from the folder is what the picker opens on.
     var noteColor by rememberSaveable(noteId) { mutableStateOf<String?>(null) }
     var isPickingColor by rememberSaveable(noteId) { mutableStateOf(false) }
+    var isPickingTags by rememberSaveable(noteId) { mutableStateOf(false) }
     // Whether the note lives in Locked notes, for the padlock in the top bar
     // (#646) and for leaving "Move to Locked" out of the menu (#648). Follows
     // the row, like the colour above.
@@ -625,7 +627,34 @@ private fun EditorScreenContent(
                 storedName.isNotBlank() &&
                 storedName != TitleExtractor.extractTitle("", appSettings.noteTitleSource)
             val named = namedThisVisit || pendingName != null || namedBefore
-            if (id != null && isLoaded && !named && isEmptyNoteText(editorState.text, seededThisVisit)) {
+            // Text typed inside the autosave's debounce is saved on the way
+            // out: leaving cancels the debounced save that would have stored
+            // it (#655). On hostScope, after the rename launched above, and
+            // under the same lock, so it is the same save the debounce would
+            // have made. Not into a note that went to the trash meanwhile —
+            // that would write its file back to a synced folder.
+            val unsavedText = if (id != null && isLoaded && saver.hasPendingSave) {
+                storedText(editorState.text, seededThisVisit)
+            } else {
+                null
+            }
+            suspend fun saveOnLeave(leftId: String, text: String) {
+                val current = repo.getNote(leftId) ?: return
+                if (!current.trashed) autosave(text)
+            }
+            val discarding = id != null && isLoaded && !named && isEmptyNoteText(editorState.text, seededThisVisit)
+            if (id != null && unsavedText != null && !discarding) {
+                hostScope.launch {
+                    try {
+                        saveOnLeave(id, unsavedText)
+                    } catch (cancellation: CancellationException) {
+                        throw cancellation
+                    } catch (error: Exception) {
+                        Log.w("EditorScreen", "save on leave failed", error)
+                    }
+                }
+            }
+            if (id != null && discarding) {
                 hostScope.launch {
                     // Best-effort cleanup: a failure here (a revoked SAF grant
                     // on the sync folder, a disk error) must not crash the
@@ -674,6 +703,12 @@ private fun EditorScreenContent(
                                 }
                             }
                             WidgetRefresh.notesChanged(context)
+                        } else if (unsavedText != null) {
+                            // A blank note that is kept (pinned, locked, ...)
+                            // is still saved as cleared, as the debounce would
+                            // have done. The row was read before this save, so
+                            // a save can never make a discarded note look kept.
+                            saveOnLeave(id, unsavedText)
                         }
                     } catch (cancellation: CancellationException) {
                         throw cancellation
@@ -908,10 +943,20 @@ private fun EditorScreenContent(
     }
     // Whether a recorder app takes the hand-off (#619); read once per screen.
     val canRecordAudio = remember { RecordAudioContract.isAvailable(context) }
-    val allQuickInsertItems = quickInsertDisplayItems(dateExample = formatDate(LocalDateTime.now()))
+    // What Today's date inserts, shown beside it in the `/` menu and the panel (#667).
+    val dateExample = formatDate(LocalDateTime.now())
+    val allQuickInsertItems = quickInsertDisplayItems(dateExample = dateExample)
         .filter { canRecordAudio || it.command != QuickInsertCommand.RECORD }
-    val quickInsertItems = remember(quickInsertQuery, allQuickInsertItems) {
+    // Where the `/` sat when the user closed the panel with its close button
+    // (#669). The panel stays closed while the same `/` is being typed after,
+    // and comes back for the next one; it is not a setting.
+    var quickInsertDismissedAt by remember(noteId) { mutableStateOf<Int?>(null) }
+    LaunchedEffect(quickInsertQuery?.start) {
+        if (quickInsertQuery?.start != quickInsertDismissedAt) quickInsertDismissedAt = null
+    }
+    val quickInsertItems = remember(quickInsertQuery, allQuickInsertItems, quickInsertDismissedAt) {
         val query = quickInsertQuery ?: return@remember emptyList()
+        if (query.start == quickInsertDismissedAt) return@remember emptyList()
         val filtered = filterQuickInsertCommands(
             allQuickInsertItems.map { item ->
                 QuickInsertSearchItem(item.command, item.label)
@@ -1854,6 +1899,14 @@ private fun EditorScreenContent(
                                 isFocusMode = true
                             }
                         )
+                        DropdownMenuItem(
+                            leadingIcon = { Icon(Icons.Outlined.Sell, contentDescription = null) },
+                            text = { Text(stringResource(R.string.insert_tags)) },
+                            onClick = {
+                                overflowExpanded = false
+                                isPickingTags = true
+                            }
+                        )
                     }
                     if (noteId != null) {
                         DropdownMenuItem(
@@ -2578,7 +2631,8 @@ private fun EditorScreenContent(
                         QuickInsertPanel(
                             items = quickInsertItems,
                             selectedIndex = quickInsertSelectedIndex.coerceIn(quickInsertItems.indices),
-                            onPick = onQuickInsertPick
+                            onPick = onQuickInsertPick,
+                            onDismiss = { quickInsertDismissedAt = quickInsertQuery?.start }
                         )
                     } else if (wikilinkQuery != null && wikilinkSuggestions.isNotEmpty() && !isFocusMode) {
                         WikilinkSuggestionsRow(
@@ -2630,7 +2684,8 @@ private fun EditorScreenContent(
                                     MarkdownEditActions.canMoveLines(editorState, up = false),
                                 showPreview = showsRowPreview,
                                 canRecordAudio = canRecordAudio,
-                                rowActions = rowActions
+                                rowActions = rowActions,
+                                dateExample = dateExample
                             ),
                             onExpandedChange = { expanded ->
                                 isFormattingExpanded = expanded
@@ -2711,6 +2766,23 @@ private fun EditorScreenContent(
                 TextButton(onClick = { showSetPasscodePrompt = false }) {
                     Text(stringResource(R.string.close))
                 }
+            }
+        )
+    }
+
+    if (isPickingTags) {
+        TagPickerDialog(
+            tags = allTags.map { it.name }.distinct(),
+            noteText = editorState.text,
+            onInsert = { picked ->
+                isPickingTags = false
+                applyEdit(insertTags(editorState, picked))
+                shouldRequestEditorFocus = true
+                if (isLoaded) saver.requestSave()
+            },
+            onDismiss = {
+                isPickingTags = false
+                shouldRequestEditorFocus = true
             }
         )
     }

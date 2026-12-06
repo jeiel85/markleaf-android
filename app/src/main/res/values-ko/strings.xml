@@ -95,6 +95,7 @@
     <string name="collapsible_section_state_position">%1$s, %3$d개 중 %2$d번째</string>
     <string name="italic">기울임</string>
     <string name="strikethrough">취소선</string>
+    <string name="highlight">형광펜</string>
     <string name="inline_code">인라인 코드</string>
     <string name="checkbox">체크박스</string>
     <string name="markdown_link">Markdown 링크</string>
@@ -105,6 +106,9 @@
     <string name="record_audio_unavailable">녹음 앱을 찾을 수 없습니다.</string>
     <string name="attachment_open_failed">첨부 파일을 열 수 없습니다. 파일이 없거나 이 형식을 여는 앱이 없습니다.</string>
     <string name="note_color">배경색</string>
+    <string name="insert_tags">태그 넣기</string>
+    <string name="insert_tags_confirm">넣기</string>
+    <string name="insert_tags_empty">아직 태그가 없습니다. 노트에 # 다음에 단어를 쓰면 태그가 됩니다.</string>
     <string name="note_color_sample">이 색 위의 노트</string>
     <string name="note_color_apply">적용</string>
     <string name="note_color_remove">색 없애기</string>
@@ -385,6 +389,8 @@
     <string name="notes_layout">노트 목록 배치</string>
     <string name="notes_layout_list">목록</string>
     <string name="notes_layout_grid">바둑판</string>
+    <string name="notes_layout_show_grid">바둑판으로 보기</string>
+    <string name="notes_layout_show_list">목록으로 보기</string>
     <string name="notes_layout_description">바둑판은 노트를 카드로 보여 주며, 화면 너비가 허용하는 만큼 열이 늘어납니다. \'노트 미리보기 표시\'는 두 배치에 모두 적용됩니다.</string>
     <string name="note_title_source">노트 제목</string>
     <string name="note_title_source_first_heading">첫 제목 줄</string>
@@ -548,6 +554,8 @@
     <string name="move_to_locked">잠금으로 이동</string>
     <string name="duplicate_note">복제</string>
     <string name="duplicate_note_failed">노트를 복제하지 못했습니다</string>
+    <string name="note_duplicated">노트를 복제했습니다</string>
+    <string name="open_duplicated_note">열기</string>
     <string name="remove_from_locked">잠금에서 제거</string>
     <string name="locked_notes_empty">잠긴 노트 없음</string>
     <string name="locked_notes_empty_hint">잠금으로 옮긴 노트가 암호 뒤에 여기 표시됩니다.</string>

@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -214,7 +216,13 @@ internal fun BackupSettings(anchors: SectionAnchors) {
             onDismissRequest = { askingBackupPassword = false },
             title = { Text(stringResource(R.string.backup_dialog_title)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Scrolls when a tall keyboard or a large font leaves too little
+                // room for the message and up to three fields; without it the
+                // dialog squeezed the fields until they drew wrongly (#675).
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Text(stringResource(R.string.backup_dialog_message), style = MaterialTheme.typography.bodyMedium)
                     PasswordField(password, { password = it }, stringResource(R.string.backup_password))
                     PasswordField(

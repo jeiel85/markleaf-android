@@ -105,6 +105,9 @@
     <string name="record_audio_unavailable">Keine Rekorder-App verfügbar.</string>
     <string name="attachment_open_failed">Anhang konnte nicht geöffnet werden. Er fehlt, oder keine App öffnet diesen Dateityp.</string>
     <string name="note_color">Hintergrundfarbe</string>
+    <string name="insert_tags">Tags einfügen</string>
+    <string name="insert_tags_confirm">Einfügen</string>
+    <string name="insert_tags_empty">Noch keine Tags. Schreibe in einer Notiz # gefolgt von einem Wort, um einen anzulegen.</string>
     <string name="note_color_sample">Deine Notiz auf dieser Farbe</string>
     <string name="note_color_apply">Übernehmen</string>
     <string name="note_color_remove">Farbe entfernen</string>
@@ -395,6 +398,8 @@
     <string name="notes_layout">Layout der Notizliste</string>
     <string name="notes_layout_list">Liste</string>
     <string name="notes_layout_grid">Raster</string>
+    <string name="notes_layout_show_grid">Als Raster anzeigen</string>
+    <string name="notes_layout_show_list">Als Liste anzeigen</string>
     <string name="notes_layout_description">Das Raster zeigt Notizen als Karten, in so vielen Spalten wie auf den Bildschirm passen. „Notizvorschau anzeigen“ gilt für beide Layouts.</string>
     <string name="note_title_source">Notiztitel</string>
     <string name="note_title_source_first_heading">Erste Überschrift</string>
@@ -562,6 +567,8 @@
     <string name="move_to_locked">Nach Gesperrt verschieben</string>
     <string name="duplicate_note">Duplizieren</string>
     <string name="duplicate_note_failed">Notiz konnte nicht dupliziert werden</string>
+    <string name="note_duplicated">Notiz dupliziert</string>
+    <string name="open_duplicated_note">Öffnen</string>
     <string name="remove_from_locked">Aus Gesperrt entfernen</string>
     <string name="locked_notes_empty">Keine gesperrten Notizen</string>
     <string name="locked_notes_empty_hint">Notizen, die du nach Gesperrt verschiebst, erscheinen hier hinter deinem Passcode.</string>

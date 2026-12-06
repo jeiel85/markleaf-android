@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Sell
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -365,6 +366,7 @@ private fun EditorScreenContent(
     // colour that arrived from the folder is what the picker opens on.
     var noteColor by rememberSaveable(noteId) { mutableStateOf<String?>(null) }
     var isPickingColor by rememberSaveable(noteId) { mutableStateOf(false) }
+    var isPickingTags by rememberSaveable(noteId) { mutableStateOf(false) }
     // Whether the note lives in Locked notes, for the padlock in the top bar
     // (#646) and for leaving "Move to Locked" out of the menu (#648). Follows
     // the row, like the colour above.
@@ -1854,6 +1856,14 @@ private fun EditorScreenContent(
                                 isFocusMode = true
                             }
                         )
+                        DropdownMenuItem(
+                            leadingIcon = { Icon(Icons.Outlined.Sell, contentDescription = null) },
+                            text = { Text(stringResource(R.string.insert_tags)) },
+                            onClick = {
+                                overflowExpanded = false
+                                isPickingTags = true
+                            }
+                        )
                     }
                     if (noteId != null) {
                         DropdownMenuItem(
@@ -2711,6 +2721,23 @@ private fun EditorScreenContent(
                 TextButton(onClick = { showSetPasscodePrompt = false }) {
                     Text(stringResource(R.string.close))
                 }
+            }
+        )
+    }
+
+    if (isPickingTags) {
+        TagPickerDialog(
+            tags = allTags.map { it.name }.distinct(),
+            noteText = editorState.text,
+            onInsert = { picked ->
+                isPickingTags = false
+                applyEdit(insertTags(editorState, picked))
+                shouldRequestEditorFocus = true
+                if (isLoaded) saver.requestSave()
+            },
+            onDismiss = {
+                isPickingTags = false
+                shouldRequestEditorFocus = true
             }
         )
     }

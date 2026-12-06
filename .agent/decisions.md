@@ -2018,6 +2018,8 @@ Decision:
   newer than its last write) writes the file, so the other device takes it as the newer version.
 - The colour is applied around the whole editor screen: page, bars, menus, sheets and dialogs get
   the colour or a step away from it, text is black or white by contrast, accents keep the theme.
+- Amended 2026-12-04 (#676): the editor's ⋮ menu keeps the app theme's colours. It is the app's
+  menu rather than part of the note, and tinted with the note's colour it read as part of the page.
 
 Why:
 - `markleaf_`-prefixed rather than `color`: a bare `color` is a key people and other tools already

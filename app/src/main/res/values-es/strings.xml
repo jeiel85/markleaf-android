@@ -105,6 +105,9 @@
     <string name="record_audio_unavailable">No hay ninguna app de grabación disponible.</string>
     <string name="attachment_open_failed">No se pudo abrir el adjunto. Puede que falte o que ninguna app abra este tipo de archivo.</string>
     <string name="note_color">Color de fondo</string>
+    <string name="insert_tags">Insertar etiquetas</string>
+    <string name="insert_tags_confirm">Insertar</string>
+    <string name="insert_tags_empty">Aún no hay etiquetas. Escribe # seguido de una palabra en cualquier nota para crear una.</string>
     <string name="note_color_sample">Tu nota sobre este color</string>
     <string name="note_color_apply">Aplicar</string>
     <string name="note_color_remove">Quitar color</string>
@@ -395,6 +398,8 @@
     <string name="notes_layout">Diseño de la lista de notas</string>
     <string name="notes_layout_list">Lista</string>
     <string name="notes_layout_grid">Cuadrícula</string>
+    <string name="notes_layout_show_grid">Ver como cuadrícula</string>
+    <string name="notes_layout_show_list">Ver como lista</string>
     <string name="notes_layout_description">La cuadrícula muestra las notas como tarjetas, en tantas columnas como quepan en la pantalla. «Mostrar vista previa de las notas» se aplica a ambos diseños.</string>
     <string name="note_title_source">Título de la nota</string>
     <string name="note_title_source_first_heading">Primer encabezado</string>
@@ -591,6 +596,8 @@
     <string name="move_to_locked">Mover a Bloqueadas</string>
     <string name="duplicate_note">Duplicar</string>
     <string name="duplicate_note_failed">No se pudo duplicar la nota</string>
+    <string name="note_duplicated">Nota duplicada</string>
+    <string name="open_duplicated_note">Abrir</string>
     <string name="remove_from_locked">Quitar de Bloqueadas</string>
     <string name="locked_notes_empty">No hay notas bloqueadas</string>
     <string name="locked_notes_empty_hint">Las notas que muevas a Bloqueadas aparecen aquí, tras tu código.</string>

@@ -5,6 +5,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import com.markleaf.notes.core.markdown.preview.findOccurrences
 import com.markleaf.notes.data.settings.OpenNotesAt
 import com.markleaf.notes.domain.model.Note
+import com.markleaf.notes.util.TagParser
 import kotlin.math.ceil
 import kotlin.math.max
 
@@ -259,6 +260,36 @@ internal fun completeTag(value: TextFieldValue, tag: String): TextFieldValue {
     val newText = value.text.substring(0, hashIdx) + replacement + after
     val newCursor = hashIdx + replacement.length
     return value.copy(text = newText, selection = TextRange(newCursor))
+}
+
+/**
+ * Insert [tags] as `#tag #tag` at the caret, for the tag picker (#681).
+ *
+ * Tags the note already has (by [TagParser]'s rules, case-insensitively) and
+ * repeats in [tags] are left out, so picking a tag twice never writes it twice.
+ * Nothing in the note is replaced: with a selection, the tags go after it.
+ * A space is added before the run when the caret touches a word, so the `#`
+ * starts a tag, and after it unless whitespace already follows. The caret ends
+ * after the inserted run. Returns [value] unchanged when nothing is left to add.
+ */
+internal fun insertTags(value: TextFieldValue, tags: List<String>): TextFieldValue {
+    val present = TagParser.parseTags(value.text).mapTo(HashSet()) { TagParser.normalizeTagName(it) }
+    val toInsert = tags
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .distinctBy { TagParser.normalizeTagName(it) }
+        .filterNot { TagParser.normalizeTagName(it) in present }
+    if (toInsert.isEmpty()) return value
+    val at = value.selection.max.coerceIn(0, value.text.length)
+    val before = value.text.substring(0, at)
+    val after = value.text.substring(at)
+    val leading = if (before.isNotEmpty() && !before.last().isWhitespace()) " " else ""
+    val trailing = if (after.firstOrNull()?.isWhitespace() == true) "" else " "
+    val inserted = leading + toInsert.joinToString(" ") { "#$it" } + trailing
+    return value.copy(
+        text = before + inserted + after,
+        selection = TextRange(at + inserted.length)
+    )
 }
 
 /**

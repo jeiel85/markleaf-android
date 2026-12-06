@@ -391,6 +391,8 @@
     <string name="notes_layout">笔记列表布局</string>
     <string name="notes_layout_list">列表</string>
     <string name="notes_layout_grid">网格</string>
+    <string name="notes_layout_show_grid">以网格显示</string>
+    <string name="notes_layout_show_list">以列表显示</string>
     <string name="notes_layout_description">网格布局以卡片形式显示笔记，并根据屏幕宽度排列尽可能多的列。“显示笔记预览”同时适用于两种布局。</string>
     <string name="note_title_source">笔记标题</string>
     <string name="note_title_source_first_heading">第一个标题</string>

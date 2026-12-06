@@ -83,6 +83,8 @@ class FormattingHints(private val base: String, private val hints: List<Formatti
             Wrap("**", "bold"),
             Wrap("*", "italic"),
             Wrap("~~", "text"),
+            // Highlight (#608) — without it the example word was written into the note.
+            Wrap("==", "text"),
             Wrap("`", "code")
         )
 

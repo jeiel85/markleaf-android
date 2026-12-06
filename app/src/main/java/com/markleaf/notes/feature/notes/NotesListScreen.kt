@@ -994,7 +994,7 @@ private fun NoteRow(
                         Text(
                             text = note.excerpt,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = secondaryTextAlpha(noteColor, 0.8f)),
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -1003,7 +1003,7 @@ private fun NoteRow(
                     Text(
                         text = date,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = secondaryTextAlpha(noteColor, 0.6f))
                     )
                 }
             }
@@ -1032,6 +1032,16 @@ private fun NoteRow(
  */
 private fun listNoteColor(note: Note, selected: Boolean, checked: Boolean?): String? =
     note.backgroundColor.takeIf { checked != true && !selected }
+
+/**
+ * The alpha for a row's or tile's excerpt and date. On the theme's colours they
+ * are faded to sit behind the title; on a note's own colour [NoteColorTheme]
+ * has already faded its secondary text (72% of the text colour over the note),
+ * so fading it again made the date about 2.1:1 on a mid-grey note (Codex on
+ * #687).
+ */
+private fun secondaryTextAlpha(noteColor: String?, themeAlpha: Float): Float =
+    if (noteColor != null) 1f else themeAlpha
 
 /**
  * A note as a grid tile (#279) — the same content and the same long-press menu
@@ -1132,7 +1142,7 @@ private fun NoteCard(
                         Text(
                             text = note.excerpt,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = secondaryTextAlpha(noteColor, 0.8f)),
                             maxLines = 4,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -1141,7 +1151,7 @@ private fun NoteCard(
                     Text(
                         text = date,
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = secondaryTextAlpha(noteColor, 0.6f))
                     )
                 }
             }

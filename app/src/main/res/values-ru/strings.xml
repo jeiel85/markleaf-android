@@ -476,6 +476,7 @@
     <string name="backup_password_repeat">Повторите пароль</string>
     <string name="backup_password_mismatch">Пароли не совпадают.</string>
     <string name="backup_lock_passcode_hint">Введите его, чтобы включить заблокированные заметки. Оставьте пустым, чтобы не включать их.</string>
+    <string name="backup_lock_pattern_hint">Нарисуйте его, чтобы включить заблокированные заметки. Оставьте пустым, чтобы не включать их.</string>
     <string name="backup_choose_location">Выбрать место</string>
     <string name="backup_in_progress">Сохранение…</string>
     <string name="backup_done_format">Копия сохранена (заметок: %1$d, вложений: %2$d).</string>
@@ -638,6 +639,15 @@
     <string name="locked_passcode_removed_done">Код доступа удалён. Защищённые заметки возвращены к остальным заметкам.</string>
     <string name="locked_passcode_remove_confirm_title">Удалить код доступа?</string>
     <string name="locked_passcode_remove_confirm_message">Все защищённые заметки будут возвращены к остальным заметкам.</string>
+    <string name="locked_passcode_kind_password">Пароль</string>
+    <string name="locked_passcode_kind_pattern">Графический ключ</string>
+    <string name="locked_pattern_draw">Нарисуйте графический ключ, соединив не менее %1$d точек.</string>
+    <string name="locked_pattern_draw_again">Нарисуйте ключ ещё раз для подтверждения.</string>
+    <string name="locked_pattern_too_short">Соедините не менее %1$d точек.</string>
+    <string name="locked_pattern_mismatch">Ключи не совпадают. Нарисуйте новый.</string>
+    <string name="locked_pattern_unlock_hint">Нарисуйте графический ключ, чтобы открыть защищённые заметки.</string>
+    <string name="locked_wrong_pattern">Неверный графический ключ.</string>
+    <string name="locked_pattern_pad_description">Сетка графического ключа из 12 точек. Соедините не менее %1$d из них.</string>
 
     <!-- Note information sheet accessibility (#152) -->
     <string name="note_information_heading_action">Перейти к разделу</string>

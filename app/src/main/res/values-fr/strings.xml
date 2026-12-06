@@ -443,6 +443,7 @@
     <string name="backup_password_repeat">Répéter le mot de passe</string>
     <string name="backup_password_mismatch">Les mots de passe ne correspondent pas.</string>
     <string name="backup_lock_passcode_hint">Saisissez-le pour inclure les notes verrouillées. Laissez-le vide pour les exclure.</string>
+    <string name="backup_lock_pattern_hint">Tracez-le pour inclure les notes verrouillées. Laissez-le vide pour les exclure.</string>
     <string name="backup_choose_location">Choisir où enregistrer</string>
     <string name="backup_in_progress">Sauvegarde en cours…</string>
     <string name="backup_done_format">Sauvegarde enregistrée (notes : %1$d, pièces jointes : %2$d).</string>
@@ -599,6 +600,15 @@
     <string name="locked_passcode_removed_done">Code supprimé. Les notes verrouillées sont revenues dans vos notes.</string>
     <string name="locked_passcode_remove_confirm_title">Supprimer le code ?</string>
     <string name="locked_passcode_remove_confirm_message">Toutes les notes verrouillées reviendront dans vos notes.</string>
+    <string name="locked_passcode_kind_password">Mot de passe</string>
+    <string name="locked_passcode_kind_pattern">Schéma</string>
+    <string name="locked_pattern_draw">Tracez un schéma de déverrouillage passant par au moins %1$d points.</string>
+    <string name="locked_pattern_draw_again">Tracez à nouveau le schéma pour confirmer.</string>
+    <string name="locked_pattern_too_short">Reliez au moins %1$d points.</string>
+    <string name="locked_pattern_mismatch">Les schémas ne correspondent pas. Tracez-en un nouveau.</string>
+    <string name="locked_pattern_unlock_hint">Tracez votre schéma pour ouvrir les notes verrouillées.</string>
+    <string name="locked_wrong_pattern">Schéma incorrect.</string>
+    <string name="locked_pattern_pad_description">Grille de déverrouillage de 12 points. Tracez un schéma passant par au moins %1$d d\'entre eux.</string>
 
     <!-- Note information sheet accessibility (#152) -->
     <string name="note_information_heading_action">Aller à la section</string>

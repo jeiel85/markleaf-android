@@ -464,6 +464,7 @@
     <string name="backup_password_repeat">Ponovi lozinku</string>
     <string name="backup_password_mismatch">Lozinke se ne podudaraju.</string>
     <string name="backup_lock_passcode_hint">Unesite ga da biste uključili zaključane bilješke. Ostavite prazno da ih izostavite.</string>
+    <string name="backup_lock_pattern_hint">Nacrtajte ga da biste uključili zaključane bilješke. Ostavite prazno da ih izostavite.</string>
     <string name="backup_choose_location">Odaberi mjesto spremanja</string>
     <string name="backup_in_progress">Spremanje…</string>
     <string name="backup_done_format">Kopija spremljena (bilješke: %1$d, privitci: %2$d).</string>
@@ -623,6 +624,15 @@
     <string name="locked_passcode_removed_done">PIN je uklonjen. Zaključane bilješke su premještene među obične.</string>
     <string name="locked_passcode_remove_confirm_title">Ukloniti PIN?</string>
     <string name="locked_passcode_remove_confirm_message">Ovo će premjestiti sve zaključane bilješke među obične.</string>
+    <string name="locked_passcode_kind_password">Lozinka</string>
+    <string name="locked_passcode_kind_pattern">Uzorak</string>
+    <string name="locked_pattern_draw">Nacrtajte uzorak za otključavanje kroz najmanje %1$d točke.</string>
+    <string name="locked_pattern_draw_again">Ponovno nacrtajte uzorak za potvrdu.</string>
+    <string name="locked_pattern_too_short">Povežite najmanje %1$d točke.</string>
+    <string name="locked_pattern_mismatch">Uzorci se ne podudaraju. Nacrtajte novi.</string>
+    <string name="locked_pattern_unlock_hint">Nacrtajte svoj uzorak za otključavanje zaključanih bilješki.</string>
+    <string name="locked_wrong_pattern">Nevažeći uzorak.</string>
+    <string name="locked_pattern_pad_description">Mreža uzorka za otključavanje od 12 točaka. Povežite najmanje %1$d od njih.</string>
 
     <!-- Note information sheet accessibility (#152) -->
     <string name="note_information_heading_action">Skoči na poglavlje</string>

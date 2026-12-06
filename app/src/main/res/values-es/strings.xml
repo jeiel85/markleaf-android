@@ -443,6 +443,7 @@
     <string name="backup_password_repeat">Repite la contraseña</string>
     <string name="backup_password_mismatch">Las contraseñas no coinciden.</string>
     <string name="backup_lock_passcode_hint">Escríbelo para incluir las notas bloqueadas. Déjalo vacío para dejarlas fuera.</string>
+    <string name="backup_lock_pattern_hint">Dibújalo para incluir las notas bloqueadas. Déjalo vacío para dejarlas fuera.</string>
     <string name="backup_choose_location">Elegir dónde guardar</string>
     <string name="backup_in_progress">Copiando…</string>
     <string name="backup_done_format">Copia guardada (notas: %1$d, adjuntos: %2$d).</string>
@@ -628,6 +629,15 @@
     <string name="locked_passcode_removed_done">Código eliminado. Las notas bloqueadas volvieron a tus notas.</string>
     <string name="locked_passcode_remove_confirm_title">¿Quitar código?</string>
     <string name="locked_passcode_remove_confirm_message">Esto devuelve todas las notas bloqueadas a tus notas.</string>
+    <string name="locked_passcode_kind_password">Contraseña</string>
+    <string name="locked_passcode_kind_pattern">Patrón</string>
+    <string name="locked_pattern_draw">Dibuja un patrón de desbloqueo que una al menos %1$d puntos.</string>
+    <string name="locked_pattern_draw_again">Vuelve a dibujar el patrón para confirmarlo.</string>
+    <string name="locked_pattern_too_short">Une al menos %1$d puntos.</string>
+    <string name="locked_pattern_mismatch">Los patrones no coinciden. Dibuja uno nuevo.</string>
+    <string name="locked_pattern_unlock_hint">Dibuja tu patrón para abrir las notas bloqueadas.</string>
+    <string name="locked_wrong_pattern">Patrón incorrecto.</string>
+    <string name="locked_pattern_pad_description">Cuadrícula de desbloqueo de 12 puntos. Dibuja uniendo al menos %1$d de ellos.</string>
 
     <!-- Note information sheet accessibility (#152) -->
     <string name="note_information_heading_action">Ir a la sección</string>

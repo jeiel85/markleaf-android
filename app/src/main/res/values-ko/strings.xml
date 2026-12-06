@@ -432,6 +432,7 @@
     <string name="backup_password_repeat">비밀번호 다시 입력</string>
     <string name="backup_password_mismatch">비밀번호가 서로 다릅니다.</string>
     <string name="backup_lock_passcode_hint">입력하면 잠긴 노트도 백업에 넣습니다. 비워 두면 잠긴 노트는 빠집니다.</string>
+    <string name="backup_lock_pattern_hint">그리면 잠긴 노트도 백업에 넣습니다. 비워 두면 잠긴 노트는 빠집니다.</string>
     <string name="backup_choose_location">저장할 곳 선택</string>
     <string name="backup_in_progress">백업하는 중…</string>
     <string name="backup_done_format">백업을 저장했습니다(노트 %1$d개, 첨부 파일 %2$d개).</string>
@@ -585,6 +586,15 @@
     <string name="locked_passcode_removed_done">암호를 제거했습니다. 잠긴 노트를 노트 목록으로 되돌렸습니다.</string>
     <string name="locked_passcode_remove_confirm_title">암호를 제거할까요?</string>
     <string name="locked_passcode_remove_confirm_message">모든 잠긴 노트가 노트 목록으로 돌아갑니다.</string>
+    <string name="locked_passcode_kind_password">비밀번호</string>
+    <string name="locked_passcode_kind_pattern">패턴</string>
+    <string name="locked_pattern_draw">점 %1$d개 이상을 이어 잠금 패턴을 그리세요.</string>
+    <string name="locked_pattern_draw_again">확인을 위해 패턴을 한 번 더 그리세요.</string>
+    <string name="locked_pattern_too_short">점을 %1$d개 이상 이어 주세요.</string>
+    <string name="locked_pattern_mismatch">패턴이 일치하지 않습니다. 새로 그려 주세요.</string>
+    <string name="locked_pattern_unlock_hint">잠긴 노트를 열려면 패턴을 그리세요.</string>
+    <string name="locked_wrong_pattern">패턴이 올바르지 않습니다.</string>
+    <string name="locked_pattern_pad_description">점 12개로 된 잠금 패턴 격자. 점 %1$d개 이상을 이어 그리세요.</string>
 
     <!-- Note information sheet accessibility (#152) -->
     <string name="note_information_heading_action">구획으로 이동</string>

@@ -113,6 +113,9 @@
     <string name="record_audio_unavailable">Nema dostupne aplikacije za snimanje.</string>
     <string name="attachment_open_failed">Privitak nije moguće otvoriti. Možda nedostaje ili nijedna aplikacija ne otvara ovu vrstu datoteke.</string>
     <string name="note_color">Boja pozadine</string>
+    <string name="insert_tags">Umetni oznake</string>
+    <string name="insert_tags_confirm">Umetni</string>
+    <string name="insert_tags_empty">Još nema oznaka. Upišite # i riječ u bilo koju bilješku da biste stvorili oznaku.</string>
     <string name="note_color_sample">Vaša bilješka na ovoj boji</string>
     <string name="note_color_apply">Primijeni</string>
     <string name="note_color_remove">Ukloni boju</string>

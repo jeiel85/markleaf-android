@@ -113,6 +113,9 @@
     <string name="record_audio_unavailable">Нет приложения для записи звука.</string>
     <string name="attachment_open_failed">Не удалось открыть вложение. Возможно, его нет или ни одно приложение не открывает такой тип файла.</string>
     <string name="note_color">Цвет фона</string>
+    <string name="insert_tags">Вставить теги</string>
+    <string name="insert_tags_confirm">Вставить</string>
+    <string name="insert_tags_empty">Тегов пока нет. Напишите # и слово в любой заметке, чтобы создать тег.</string>
     <string name="note_color_sample">Заметка на этом цвете</string>
     <string name="note_color_apply">Применить</string>
     <string name="note_color_remove">Убрать цвет</string>

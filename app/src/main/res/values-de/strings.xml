@@ -105,6 +105,9 @@
     <string name="record_audio_unavailable">Keine Rekorder-App verfügbar.</string>
     <string name="attachment_open_failed">Anhang konnte nicht geöffnet werden. Er fehlt, oder keine App öffnet diesen Dateityp.</string>
     <string name="note_color">Hintergrundfarbe</string>
+    <string name="insert_tags">Tags einfügen</string>
+    <string name="insert_tags_confirm">Einfügen</string>
+    <string name="insert_tags_empty">Noch keine Tags. Schreibe in einer Notiz # gefolgt von einem Wort, um einen anzulegen.</string>
     <string name="note_color_sample">Deine Notiz auf dieser Farbe</string>
     <string name="note_color_apply">Übernehmen</string>
     <string name="note_color_remove">Farbe entfernen</string>

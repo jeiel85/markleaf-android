@@ -106,6 +106,9 @@
     <string name="record_audio_unavailable">Không có ứng dụng ghi âm.</string>
     <string name="attachment_open_failed">Không thể mở tệp đính kèm. Tệp có thể không còn, hoặc không có ứng dụng nào mở được loại tệp này.</string>
     <string name="note_color">Màu nền</string>
+    <string name="insert_tags">Chèn thẻ</string>
+    <string name="insert_tags_confirm">Chèn</string>
+    <string name="insert_tags_empty">Chưa có thẻ nào. Gõ # rồi một từ trong ghi chú bất kỳ để tạo thẻ.</string>
     <string name="note_color_sample">Ghi chú của bạn trên màu này</string>
     <string name="note_color_apply">Áp dụng</string>
     <string name="note_color_remove">Bỏ màu</string>

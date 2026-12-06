@@ -105,6 +105,9 @@
     <string name="record_audio_unavailable">Aucune application d\'enregistrement disponible.</string>
     <string name="attachment_open_failed">Impossible d\'ouvrir la pièce jointe. Elle est peut-être absente, ou aucune application n\'ouvre ce type de fichier.</string>
     <string name="note_color">Couleur de fond</string>
+    <string name="insert_tags">Insérer des étiquettes</string>
+    <string name="insert_tags_confirm">Insérer</string>
+    <string name="insert_tags_empty">Aucune étiquette pour le moment. Écrivez # suivi d\'un mot dans une note pour en créer une.</string>
     <string name="note_color_sample">Votre note sur cette couleur</string>
     <string name="note_color_apply">Appliquer</string>
     <string name="note_color_remove">Retirer la couleur</string>

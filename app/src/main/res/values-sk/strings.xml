@@ -103,6 +103,9 @@
     <string name="record_audio_unavailable">Nie je k dispozícii žiadna aplikácia na nahrávanie.</string>
     <string name="attachment_open_failed">Prílohu sa nepodarilo otvoriť. Možno chýba alebo tento typ súboru neotvorí žiadna aplikácia.</string>
     <string name="note_color">Farba pozadia</string>
+    <string name="insert_tags">Vložiť značky</string>
+    <string name="insert_tags_confirm">Vložiť</string>
+    <string name="insert_tags_empty">Zatiaľ nemáte žiadne značky. Napíšte # a slovo do ľubovoľnej poznámky a vytvoríte značku.</string>
     <string name="note_color_sample">Vaša poznámka na tejto farbe</string>
     <string name="note_color_apply">Použiť</string>
     <string name="note_color_remove">Odstrániť farbu</string>

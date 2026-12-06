@@ -109,6 +109,9 @@
     <string name="record_audio_unavailable">没有可用的录音应用。</string>
     <string name="attachment_open_failed">无法打开附件。文件可能不存在，或没有能打开此类文件的应用。</string>
     <string name="note_color">背景颜色</string>
+    <string name="insert_tags">插入标签</string>
+    <string name="insert_tags_confirm">插入</string>
+    <string name="insert_tags_empty">还没有标签。在任意笔记中输入 # 加文字即可创建标签。</string>
     <string name="note_color_sample">此颜色上的笔记</string>
     <string name="note_color_apply">应用</string>
     <string name="note_color_remove">移除颜色</string>

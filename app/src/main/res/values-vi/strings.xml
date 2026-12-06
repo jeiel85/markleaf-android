@@ -318,7 +318,7 @@
     <string name="formatting_hints">Hiện từ mẫu dưới dạng gợi ý</string>
     <string name="formatting_hints_description">Khi không chọn gì, đậm, nghiêng, gạch ngang, mã nội dòng và liên kết chỉ chèn ký hiệu và hiện từ mẫu màu xám. Gõ chữ sẽ thay chỗ từ đó nên không cần xoá gì, và từ màu xám không bao giờ được lưu vào ghi chú.</string>
     <string name="row_formatting_actions_label">Nút định dạng trên thanh</string>
-    <string name="row_formatting_actions_description">Đặt các nút trong bảng định dạng lên thanh phía trên bàn phím, sau Aa, theo thứ tự bạn chọn. Chúng cuộn cùng các nút đoạn mẫu.</string>
+    <string name="row_formatting_actions_description">Đặt các nút trong bảng định dạng lên thanh phía trên bàn phím, sau Aa, theo thứ tự bạn chọn. Chúng cuộn cùng các nút đoạn mẫu. Nhấn giữ một nút rồi kéo để đổi vị trí của nó.</string>
     <string name="row_formatting_actions_add">Thêm nút</string>
     <string name="row_formatting_actions_move_up">Chuyển %1$s lên</string>
     <string name="row_formatting_actions_move_down">Chuyển %1$s xuống</string>

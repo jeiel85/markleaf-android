@@ -327,7 +327,7 @@
     <string name="formatting_hints">Mostrar las palabras de ejemplo como sugerencia</string>
     <string name="formatting_hints_description">Negrita, cursiva, tachado, código en línea y enlace sin nada seleccionado insertan solo las marcas y muestran la palabra de ejemplo en gris. Al escribir la sustituyes, así que no hay nada que borrar, y la palabra gris nunca se guarda en la nota.</string>
     <string name="row_formatting_actions_label">Botones de formato en la barra</string>
-    <string name="row_formatting_actions_description">Coloca botones del panel de formato en la barra sobre el teclado, después de Aa, en el orden que elijas. Se desplazan junto con los botones de fragmentos.</string>
+    <string name="row_formatting_actions_description">Coloca botones del panel de formato en la barra sobre el teclado, después de Aa, en el orden que elijas. Se desplazan junto con los botones de fragmentos. Mantén pulsado un botón y arrástralo para cambiar su posición.</string>
     <string name="row_formatting_actions_add">Añadir botón</string>
     <string name="row_formatting_actions_move_up">Subir %1$s</string>
     <string name="row_formatting_actions_move_down">Bajar %1$s</string>

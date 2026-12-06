@@ -327,7 +327,7 @@
     <string name="formatting_hints">Beispielwörter als Hinweis zeigen</string>
     <string name="formatting_hints_description">Fett, kursiv, durchgestrichen, Inline-Code und Link fügen ohne Auswahl nur die Zeichen ein und zeigen das Beispielwort grau. Tippen ersetzt es, es gibt also nichts zu löschen, und das graue Wort wird nie in der Notiz gespeichert.</string>
     <string name="row_formatting_actions_label">Formatierungsschaltflächen in der Leiste</string>
-    <string name="row_formatting_actions_description">Legt Schaltflächen aus dem Formatierungsfeld in der gewählten Reihenfolge in die Leiste über der Tastatur, nach Aa. Sie scrollen mit den Snippet-Schaltflächen.</string>
+    <string name="row_formatting_actions_description">Legt Schaltflächen aus dem Formatierungsfeld in der gewählten Reihenfolge in die Leiste über der Tastatur, nach Aa. Sie scrollen mit den Snippet-Schaltflächen. Halte eine Schaltfläche gedrückt und ziehe sie, um ihren Platz zu ändern.</string>
     <string name="row_formatting_actions_add">Schaltfläche hinzufügen</string>
     <string name="row_formatting_actions_move_up">%1$s nach oben verschieben</string>
     <string name="row_formatting_actions_move_down">%1$s nach unten verschieben</string>

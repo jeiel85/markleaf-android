@@ -339,7 +339,7 @@
     <string name="formatting_hints">Show example words as hints</string>
     <string name="formatting_hints_description">Bold, italic, strikethrough, inline code and link with nothing selected insert only the marks and show the example word in grey. Typing replaces it, so there is nothing to delete, and the grey word is never saved in the note.</string>
     <string name="row_formatting_actions_label">Formatting buttons on the row</string>
-    <string name="row_formatting_actions_description">Puts buttons from the formatting panel on the row above the keyboard, after Aa, in the order you choose. They scroll along with your snippet buttons.</string>
+    <string name="row_formatting_actions_description">Puts buttons from the formatting panel on the row above the keyboard, after Aa, in the order you choose. They scroll along with your snippet buttons. Long-press one and drag it to change its place.</string>
     <string name="row_formatting_actions_add">Add button</string>
     <string name="row_formatting_actions_move_up">Move %1$s up</string>
     <string name="row_formatting_actions_move_down">Move %1$s down</string>

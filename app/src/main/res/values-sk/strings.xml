@@ -338,7 +338,7 @@
     <string name="formatting_hints">Zobraziť vzorové slová ako nápovedu</string>
     <string name="formatting_hints_description">Tučné písmo, kurzíva, prečiarknutie, vložený kód a odkaz bez výberu vložia iba značky a vzorové slovo zobrazia sivou. Písanie ho nahradí, takže netreba nič mazať, a sivé slovo sa do poznámky nikdy neuloží.</string>
     <string name="row_formatting_actions_label">Tlačidlá formátovania na lište</string>
-    <string name="row_formatting_actions_description">Umiestni tlačidlá z panela formátovania na lištu nad klávesnicou, za Aa, v poradí, ktoré zvolíte. Posúvajú sa spolu s tlačidlami úryvkov.</string>
+    <string name="row_formatting_actions_description">Umiestni tlačidlá z panela formátovania na lištu nad klávesnicou, za Aa, v poradí, ktoré zvolíte. Posúvajú sa spolu s tlačidlami úryvkov. Podržte tlačidlo a potiahnite ho, aby ste zmenili jeho miesto.</string>
     <string name="row_formatting_actions_add">Pridať tlačidlo</string>
     <string name="row_formatting_actions_move_up">Posunúť %1$s nahor</string>
     <string name="row_formatting_actions_move_down">Posunúť %1$s nadol</string>

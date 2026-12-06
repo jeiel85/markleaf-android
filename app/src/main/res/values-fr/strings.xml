@@ -327,7 +327,7 @@
     <string name="formatting_hints">Afficher les mots d\'exemple en indication</string>
     <string name="formatting_hints_description">Gras, italique, barré, code en ligne et lien sans sélection n\'insèrent que les marques et affichent le mot d\'exemple en gris. La saisie le remplace, il n\'y a donc rien à effacer, et le mot gris n\'est jamais enregistré dans la note.</string>
     <string name="row_formatting_actions_label">Boutons de mise en forme dans la barre</string>
-    <string name="row_formatting_actions_description">Place des boutons du panneau de mise en forme dans la barre au-dessus du clavier, après Aa, dans l\'ordre de votre choix. Ils défilent avec les boutons d\'extraits.</string>
+    <string name="row_formatting_actions_description">Place des boutons du panneau de mise en forme dans la barre au-dessus du clavier, après Aa, dans l\'ordre de votre choix. Ils défilent avec les boutons d\'extraits. Appuyez longuement sur un bouton et faites-le glisser pour changer sa place.</string>
     <string name="row_formatting_actions_add">Ajouter un bouton</string>
     <string name="row_formatting_actions_move_up">Monter %1$s</string>
     <string name="row_formatting_actions_move_down">Descendre %1$s</string>

@@ -347,7 +347,7 @@
     <string name="formatting_hints">Prikaži primjere riječi kao savjet</string>
     <string name="formatting_hints_description">Podebljano, kurziv, precrtano, umetnuti kod i poveznica bez odabira umeću samo oznake, a primjer riječi prikazuju sivo. Tipkanje ga zamjenjuje pa nema što brisati, a siva riječ nikad se ne sprema u bilješku.</string>
     <string name="row_formatting_actions_label">Gumbi za formatiranje u traci</string>
-    <string name="row_formatting_actions_description">Stavlja gumbe s ploče za formatiranje u traku iznad tipkovnice, nakon Aa, redoslijedom koji odaberete. Pomiču se zajedno s gumbima isječaka.</string>
+    <string name="row_formatting_actions_description">Stavlja gumbe s ploče za formatiranje u traku iznad tipkovnice, nakon Aa, redoslijedom koji odaberete. Pomiču se zajedno s gumbima isječaka. Dugo pritisnite gumb i povucite ga da mu promijenite mjesto.</string>
     <string name="row_formatting_actions_add">Dodaj gumb</string>
     <string name="row_formatting_actions_move_up">Pomakni %1$s gore</string>
     <string name="row_formatting_actions_move_down">Pomakni %1$s dolje</string>

@@ -58,6 +58,43 @@ class EditorFormattingParityTest {
         )
     }
 
+    /**
+     * #608: `==text==` had a renderer but no button, so a user looked for one
+     * in this panel and asked whether typing it by hand was intentional.
+     */
+    @Test
+    fun theHighlightRowIsInThePanel() {
+        assertTrue(
+            "the panel lost its highlight row — that is what #608 asked for",
+            EditorFormattingAction.HIGHLIGHT in formattingPanelActions
+        )
+    }
+
+    /**
+     * Input: every `/` command and the panel row it names. Output: both show
+     * the same Markdown beside them (#667), so one construct does not read
+     * differently depending on which door it is reached through. `/h2` and
+     * `/h3` are left out: the panel has one heading row, which shows `/h1`'s.
+     */
+    @Test
+    fun bothDoorsShowTheSameSyntax() {
+        val dateExample = "05.12.2026"
+        val different = QuickInsertCommand.entries
+            .filterNot { it == QuickInsertCommand.HEADING_2 || it == QuickInsertCommand.HEADING_3 }
+            .filterNot { quickInsertSyntax(it, dateExample) == formattingActionSyntax(it.panelEquivalent(), dateExample) }
+            .map { "${it.name}: ${quickInsertSyntax(it, dateExample)} vs ${formattingActionSyntax(it.panelEquivalent(), dateExample)}" }
+
+        assertTrue("the panel and the `/` menu show different syntax for: $different", different.isEmpty())
+    }
+
+    /** Every panel row shows something, the date row in the user's Date format. */
+    @Test
+    fun everyPanelRowShowsItsSyntax() {
+        val blank = formattingPanelActions.filter { formattingActionSyntax(it, "05.12.2026").isBlank() }
+        assertTrue("these panel rows show no syntax: $blank", blank.isEmpty())
+        assertEquals("05.12.2026", formattingActionSyntax(EditorFormattingAction.DATE, "05.12.2026"))
+    }
+
     @Test
     fun noActionIsOfferedTwiceInThePanel() {
         val duplicates = formattingPanelActions

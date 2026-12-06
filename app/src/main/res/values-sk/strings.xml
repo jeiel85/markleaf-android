@@ -93,6 +93,7 @@
     <string name="collapsible_section_state_position">%1$s, %2$d z %3$d</string>
     <string name="italic">Kurzíva</string>
     <string name="strikethrough">Prečiarknutie</string>
+    <string name="highlight">Zvýraznenie</string>
     <string name="inline_code">Kód v riadku</string>
     <string name="checkbox">Začiarkavacie políčko</string>
     <string name="markdown_link">Odkaz v Markdown</string>
@@ -103,6 +104,9 @@
     <string name="record_audio_unavailable">Nie je k dispozícii žiadna aplikácia na nahrávanie.</string>
     <string name="attachment_open_failed">Prílohu sa nepodarilo otvoriť. Možno chýba alebo tento typ súboru neotvorí žiadna aplikácia.</string>
     <string name="note_color">Farba pozadia</string>
+    <string name="insert_tags">Vložiť značky</string>
+    <string name="insert_tags_confirm">Vložiť</string>
+    <string name="insert_tags_empty">Zatiaľ nemáte žiadne značky. Napíšte # a slovo do ľubovoľnej poznámky a vytvoríte značku.</string>
     <string name="note_color_sample">Vaša poznámka na tejto farbe</string>
     <string name="note_color_apply">Použiť</string>
     <string name="note_color_remove">Odstrániť farbu</string>
@@ -334,7 +338,7 @@
     <string name="formatting_hints">Zobraziť vzorové slová ako nápovedu</string>
     <string name="formatting_hints_description">Tučné písmo, kurzíva, prečiarknutie, vložený kód a odkaz bez výberu vložia iba značky a vzorové slovo zobrazia sivou. Písanie ho nahradí, takže netreba nič mazať, a sivé slovo sa do poznámky nikdy neuloží.</string>
     <string name="row_formatting_actions_label">Tlačidlá formátovania na lište</string>
-    <string name="row_formatting_actions_description">Umiestni tlačidlá z panela formátovania na lištu nad klávesnicou, za Aa, v poradí, ktoré zvolíte. Posúvajú sa spolu s tlačidlami úryvkov.</string>
+    <string name="row_formatting_actions_description">Umiestni tlačidlá z panela formátovania na lištu nad klávesnicou, za Aa, v poradí, ktoré zvolíte. Posúvajú sa spolu s tlačidlami úryvkov. Podržte tlačidlo a potiahnite ho, aby ste zmenili jeho miesto.</string>
     <string name="row_formatting_actions_add">Pridať tlačidlo</string>
     <string name="row_formatting_actions_move_up">Posunúť %1$s nahor</string>
     <string name="row_formatting_actions_move_down">Posunúť %1$s nadol</string>
@@ -406,6 +410,8 @@
     <string name="notes_layout">Rozloženie zoznamu poznámok</string>
     <string name="notes_layout_list">Zoznam</string>
     <string name="notes_layout_grid">Mriežka</string>
+    <string name="notes_layout_show_grid">Zobraziť ako mriežku</string>
+    <string name="notes_layout_show_list">Zobraziť ako zoznam</string>
     <string name="notes_layout_description">V režime mriežky sa poznámky zobrazujú ako karty, usporiadané do toľkých stĺpcov, koľko sa zmestí na obrazovku. Ukážky poznámok sa vzťahujú na oba režimy zobrazenia.</string>
     <string name="note_title_source">Názov poznámky</string>
     <string name="note_title_source_first_heading">Prvý nadpis</string>
@@ -571,6 +577,8 @@
     <string name="move_to_locked">Presunúť do uzamknutých</string>
     <string name="duplicate_note">Duplikovať</string>
     <string name="duplicate_note_failed">Poznámku sa nepodarilo duplikovať</string>
+    <string name="note_duplicated">Poznámka bola duplikovaná</string>
+    <string name="open_duplicated_note">Otvoriť</string>
     <string name="remove_from_locked">Odstrániť z uzamknutých</string>
     <string name="locked_notes_empty">Žiadne uzamknuté poznámky</string>
     <string name="locked_notes_empty_hint">Poznámky, ktoré presuniete do uzamknutých sa zobrazia tu, chránené vaším prístupovým kódom.</string>

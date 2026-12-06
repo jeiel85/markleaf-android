@@ -228,6 +228,36 @@ class MarkdownEditActionsTest {
     }
 
     @Test
+    fun highlight_wrapsSelectedText() {
+        val result = MarkdownEditActions.highlight(
+            TextFieldValue("hello world", selection = TextRange(6, 11))
+        )
+
+        assertEquals("hello ==world==", result.text)
+        assertEquals(TextRange(6, 15), result.selection)
+    }
+
+    @Test
+    fun highlight_insertsPlaceholderWhenSelectionIsEmpty() {
+        val result = MarkdownEditActions.highlight(
+            TextFieldValue("hello ", selection = TextRange(6))
+        )
+
+        assertEquals("hello ==text==", result.text)
+        assertEquals(TextRange(8), result.selection)
+    }
+
+    @Test
+    fun highlight_unwrapsAnAlreadyHighlightedSelection() {
+        val result = MarkdownEditActions.highlight(
+            TextFieldValue("hello ==world==", selection = TextRange(6, 15))
+        )
+
+        assertEquals("hello world", result.text)
+        assertEquals(TextRange(6, 11), result.selection)
+    }
+
+    @Test
     fun inlineCode_wrapsSelectedText() {
         val result = MarkdownEditActions.inlineCode(
             TextFieldValue("use variable", selection = TextRange(4, 12))

@@ -103,6 +103,7 @@
     <string name="collapsible_section_state_position">%1$s, %2$d из %3$d</string>
     <string name="italic">Курсив</string>
     <string name="strikethrough">Зачёркнутый</string>
+    <string name="highlight">Выделение цветом</string>
     <string name="inline_code">Код в строке</string>
     <string name="checkbox">Флажок</string>
     <string name="markdown_link">Ссылка Markdown</string>
@@ -113,6 +114,9 @@
     <string name="record_audio_unavailable">Нет приложения для записи звука.</string>
     <string name="attachment_open_failed">Не удалось открыть вложение. Возможно, его нет или ни одно приложение не открывает такой тип файла.</string>
     <string name="note_color">Цвет фона</string>
+    <string name="insert_tags">Вставить теги</string>
+    <string name="insert_tags_confirm">Вставить</string>
+    <string name="insert_tags_empty">Тегов пока нет. Напишите # и слово в любой заметке, чтобы создать тег.</string>
     <string name="note_color_sample">Заметка на этом цвете</string>
     <string name="note_color_apply">Применить</string>
     <string name="note_color_remove">Убрать цвет</string>
@@ -354,7 +358,7 @@
     <string name="formatting_hints">Показывать слова-примеры подсказкой</string>
     <string name="formatting_hints_description">Жирный, курсив, зачёркнутый, встроенный код и ссылка без выделения вставляют только символы разметки, а слово-пример показывают серым. Набранный текст встаёт на его место, удалять ничего не нужно, и серое слово никогда не сохраняется в заметке.</string>
     <string name="row_formatting_actions_label">Кнопки форматирования в строке</string>
-    <string name="row_formatting_actions_description">Размещает кнопки с панели форматирования в строке над клавиатурой, после Aa, в выбранном вами порядке. Они прокручиваются вместе с кнопками фрагментов.</string>
+    <string name="row_formatting_actions_description">Размещает кнопки с панели форматирования в строке над клавиатурой, после Aa, в выбранном вами порядке. Они прокручиваются вместе с кнопками фрагментов. Нажмите и удерживайте кнопку, затем перетащите её, чтобы изменить место.</string>
     <string name="row_formatting_actions_add">Добавить кнопку</string>
     <string name="row_formatting_actions_move_up">Переместить «%1$s» вверх</string>
     <string name="row_formatting_actions_move_down">Переместить «%1$s» вниз</string>
@@ -426,6 +430,8 @@
     <string name="notes_layout">Вид списка заметок</string>
     <string name="notes_layout_list">Список</string>
     <string name="notes_layout_grid">Сетка</string>
+    <string name="notes_layout_show_grid">Показать сеткой</string>
+    <string name="notes_layout_show_list">Показать списком</string>
     <string name="notes_layout_description">В виде сетки заметки показываются карточками, в столько столбцов, сколько помещается на экране. «Показывать превью заметок» действует в обоих видах.</string>
     <string name="note_title_source">Название заметки</string>
     <string name="note_title_source_first_heading">Первый заголовок</string>
@@ -602,6 +608,8 @@
     <string name="move_to_locked">Переместить в защищённые</string>
     <string name="duplicate_note">Дублировать</string>
     <string name="duplicate_note_failed">Не удалось создать копию заметки</string>
+    <string name="note_duplicated">Копия заметки создана</string>
+    <string name="open_duplicated_note">Открыть</string>
     <string name="remove_from_locked">Убрать из защищённых</string>
     <string name="locked_notes_empty">Нет защищённых заметок</string>
     <string name="locked_notes_empty_hint">Здесь, под защитой кода доступа, появятся заметки, которые вы переместите в защищённые.</string>

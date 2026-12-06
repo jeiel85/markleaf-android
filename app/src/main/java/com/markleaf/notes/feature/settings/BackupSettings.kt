@@ -224,6 +224,9 @@ internal fun BackupSettings(anchors: SectionAnchors) {
             onDismissRequest = { askingBackupPassword = false },
             title = { Text(stringResource(R.string.backup_dialog_title)) },
             text = {
+                // Scrolls when a tall keyboard or a large font leaves too little
+                // room for the message and up to three fields; without it the
+                // dialog squeezed the fields until they drew wrongly (#675).
                 Column(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp)

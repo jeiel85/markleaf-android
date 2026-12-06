@@ -16,6 +16,8 @@ internal enum class EditorFormattingAction {
     BOLD,
     ITALIC,
     STRIKETHROUGH,
+    /** `==text==` (#608): the preview has drawn it since #612; this is the button. */
+    HIGHLIGHT,
     INLINE_CODE,
     LINK,
     WIKILINK,
@@ -104,6 +106,7 @@ internal fun EditorFormattingAction.applyTo(
     EditorFormattingAction.STRIKETHROUGH -> EditorFormattingResult.Edited(
         MarkdownEditActions.strikethrough(value)
     )
+    EditorFormattingAction.HIGHLIGHT -> EditorFormattingResult.Edited(MarkdownEditActions.highlight(value))
     EditorFormattingAction.INLINE_CODE -> EditorFormattingResult.Edited(MarkdownEditActions.inlineCode(value))
     EditorFormattingAction.LINK -> EditorFormattingResult.Edited(MarkdownEditActions.markdownLink(value))
     EditorFormattingAction.WIKILINK -> EditorFormattingResult.Edited(MarkdownEditActions.wikilink(value))

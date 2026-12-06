@@ -2018,6 +2018,8 @@ Decision:
   newer than its last write) writes the file, so the other device takes it as the newer version.
 - The colour is applied around the whole editor screen: page, bars, menus, sheets and dialogs get
   the colour or a step away from it, text is black or white by contrast, accents keep the theme.
+- Amended 2026-12-04 (#676): the editor's ⋮ menu keeps the app theme's colours. It is the app's
+  menu rather than part of the note, and tinted with the note's colour it read as part of the page.
 
 Why:
 - `markleaf_`-prefixed rather than `color`: a bare `color` is a key people and other tools already
@@ -2034,7 +2036,9 @@ Implications:
   content hash. Frontmatter mode carries every change.
 - A device on an older version does not show the colour, but keeps the key: to it `markleaf_color`
   is someone else's entry, which it writes back out unchanged (#226). The colour survives its edits.
-- The notes list does not show the colour yet; only the opened note does.
+- The notes list does not show the colour yet; only the opened note does. (#677 proposes filling the
+  list row and grid tile with it, through the same `NoteColorTheme`; the long-press menu keeps the
+  app's colours, and a checked or selected row shows that state instead.)
 
 ### D090 - A Full Backup Is One Zip, Optionally Sealed In 64 KiB AES-GCM Chunks, And A Restore Only Merges
 

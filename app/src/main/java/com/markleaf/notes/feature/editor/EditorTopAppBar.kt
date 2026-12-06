@@ -220,11 +220,15 @@ internal fun EditorTopAppBar(
                                 contentDescription = stringResource(R.string.more_options)
                             )
                         }
-                        DropdownMenu(
-                            expanded = moreExpanded,
-                            onDismissRequest = onDismissMore,
-                            content = moreMenuContent
-                        )
+                        // The app's menu in the app's colours, not the
+                        // note's background colour (#676).
+                        AppColorTheme {
+                            DropdownMenu(
+                                expanded = moreExpanded,
+                                onDismissRequest = onDismissMore,
+                                content = moreMenuContent
+                            )
+                        }
                     }
                 }
             }

@@ -103,6 +103,7 @@
     <string name="collapsible_section_state_position">%1$s, %2$d od %3$d</string>
     <string name="italic">Kurziv</string>
     <string name="strikethrough">Precrtano</string>
+    <string name="highlight">Isticanje</string>
     <string name="inline_code">Kod unutar teksta</string>
     <string name="checkbox">Potvrdi okvir</string>
     <string name="markdown_link">Markdown poveznica</string>

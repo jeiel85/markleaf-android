@@ -95,6 +95,7 @@
     <string name="collapsible_section_state_position">%1$s, %3$d개 중 %2$d번째</string>
     <string name="italic">기울임</string>
     <string name="strikethrough">취소선</string>
+    <string name="highlight">형광펜</string>
     <string name="inline_code">인라인 코드</string>
     <string name="checkbox">체크박스</string>
     <string name="markdown_link">Markdown 링크</string>

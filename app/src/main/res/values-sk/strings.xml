@@ -93,6 +93,7 @@
     <string name="collapsible_section_state_position">%1$s, %2$d z %3$d</string>
     <string name="italic">Kurzíva</string>
     <string name="strikethrough">Prečiarknutie</string>
+    <string name="highlight">Zvýraznenie</string>
     <string name="inline_code">Kód v riadku</string>
     <string name="checkbox">Začiarkavacie políčko</string>
     <string name="markdown_link">Odkaz v Markdown</string>

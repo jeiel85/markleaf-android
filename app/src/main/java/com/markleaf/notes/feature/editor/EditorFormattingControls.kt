@@ -39,6 +39,7 @@ import androidx.compose.material.icons.filled.FormatItalic
 import androidx.compose.material.icons.filled.FormatListNumbered
 import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.material.icons.filled.FormatStrikethrough
+import androidx.compose.material.icons.filled.Highlight
 import androidx.compose.material.icons.filled.HorizontalRule
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Image
@@ -750,6 +751,7 @@ private val formattingPanelSpec: List<FormattingGroupSpec> = listOf(
                 R.string.strikethrough,
                 Icons.Default.FormatStrikethrough
             ),
+            FormattingItemSpec(EditorFormattingAction.HIGHLIGHT, R.string.highlight, Icons.Default.Highlight),
             FormattingItemSpec(EditorFormattingAction.INLINE_CODE, R.string.inline_code, Icons.Default.Code),
             FormattingItemSpec(EditorFormattingAction.LINK, R.string.markdown_link, Icons.Default.Link),
             // Reuse the quick-insert labels, as #390 established for tables and

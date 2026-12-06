@@ -96,6 +96,7 @@
     <string name="collapsible_section_state_position">%1$s, %2$d trên %3$d</string>
     <string name="italic">Nghiêng</string>
     <string name="strikethrough">Gạch ngang</string>
+    <string name="highlight">Tô sáng</string>
     <string name="inline_code">Mã trong dòng</string>
     <string name="checkbox">Ô đánh dấu</string>
     <string name="markdown_link">Liên kết Markdown</string>

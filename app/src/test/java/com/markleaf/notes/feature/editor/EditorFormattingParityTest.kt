@@ -58,6 +58,18 @@ class EditorFormattingParityTest {
         )
     }
 
+    /**
+     * #608: `==text==` had a renderer but no button, so a user looked for one
+     * in this panel and asked whether typing it by hand was intentional.
+     */
+    @Test
+    fun theHighlightRowIsInThePanel() {
+        assertTrue(
+            "the panel lost its highlight row — that is what #608 asked for",
+            EditorFormattingAction.HIGHLIGHT in formattingPanelActions
+        )
+    }
+
     @Test
     fun noActionIsOfferedTwiceInThePanel() {
         val duplicates = formattingPanelActions

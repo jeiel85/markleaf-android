@@ -103,6 +103,7 @@
     <string name="collapsible_section_state_position">%1$s, %2$d of %3$d</string>
     <string name="italic">Italic</string>
     <string name="strikethrough">Strikethrough</string>
+    <string name="highlight">Highlight</string>
     <string name="inline_code">Inline code</string>
     <string name="checkbox">Checkbox</string>
     <string name="markdown_link">Markdown link</string>

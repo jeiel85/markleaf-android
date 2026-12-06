@@ -95,6 +95,7 @@
     <string name="collapsible_section_state_position">%1$s、%3$d 件中 %2$d 件目</string>
     <string name="italic">斜体</string>
     <string name="strikethrough">取り消し線</string>
+    <string name="highlight">ハイライト</string>
     <string name="inline_code">インラインコード</string>
     <string name="checkbox">チェックボックス</string>
     <string name="markdown_link">Markdown リンク</string>

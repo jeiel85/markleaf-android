@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -33,12 +32,14 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Label
+import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FileOpen
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardCommandKey
@@ -335,10 +336,11 @@ fun NotesListScreen(
     }
 
     /**
-     * Saves a copy of [note] with its attachments and opens it (#645), so a
-     * note kept as a template can be copied and edited in one step. With a
-     * folder linked the copy is written there at once, as a restored note is;
-     * otherwise it would reach the folder only when next edited.
+     * Saves a copy of [note] with its attachments (#645) and stays on the list
+     * (#672): the copy shows up there, and the snackbar's Open takes you into
+     * it, so a note kept as a template is still copied and edited in two taps.
+     * With a folder linked the copy is written there at once, as a restored
+     * note is; otherwise it would reach the folder only when next edited.
      */
     fun duplicateNote(note: Note) {
         hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -379,7 +381,20 @@ fun NotesListScreen(
             if (copy == null) {
                 Toast.makeText(context, R.string.duplicate_note_failed, Toast.LENGTH_SHORT).show()
             } else {
-                onNoteClick(copy.id)
+                val result = snackbarHostState.showSnackbar(
+                    message = context.getString(R.string.note_duplicated),
+                    actionLabel = context.getString(R.string.open_duplicated_note),
+                    duration = SnackbarDuration.Short
+                )
+                if (result == SnackbarResult.ActionPerformed) {
+                    // The copy may have been locked or trashed while the
+                    // snackbar was up; Open must not get past the Locked
+                    // passcode (Codex on #685), so read it again first.
+                    val current = withContext(Dispatchers.IO) {
+                        LocalNoteRepository(AppDatabase.getInstance(context)).getNote(copy.id)
+                    }
+                    if (current != null && !current.locked && !current.trashed) onNoteClick(copy.id)
+                }
             }
         }
     }
@@ -584,6 +599,42 @@ fun NotesListScreen(
                                         }
                                     )
                                 }
+                                // Switch list ⇄ grid without a trip to Settings (#680).
+                                // It writes the same setting Settings → Notes does, so
+                                // the two can't disagree; the entry names the layout
+                                // a tap gives, not the one on screen.
+                                val nextLayout = if (appSettings.notesLayout == NotesLayout.GRID) {
+                                    NotesLayout.LIST
+                                } else {
+                                    NotesLayout.GRID
+                                }
+                                DropdownMenuItem(
+                                    leadingIcon = {
+                                        Icon(
+                                            if (nextLayout == NotesLayout.GRID) {
+                                                Icons.Default.GridView
+                                            } else {
+                                                Icons.AutoMirrored.Filled.ViewList
+                                            },
+                                            contentDescription = null
+                                        )
+                                    },
+                                    text = {
+                                        Text(
+                                            stringResource(
+                                                if (nextLayout == NotesLayout.GRID) {
+                                                    R.string.notes_layout_show_grid
+                                                } else {
+                                                    R.string.notes_layout_show_list
+                                                }
+                                            )
+                                        )
+                                    },
+                                    onClick = {
+                                        overflowExpanded = false
+                                        scope.launch { settingsRepository.setNotesLayout(nextLayout) }
+                                    }
+                                )
                                 // Reading a file that is not a note (#326). It sits
                                 // above the note destinations because it is the one
                                 // entry here that leaves the note library alone.
@@ -1023,6 +1074,10 @@ private fun NoteRow(
  * as [NoteRow], laid out for a column narrower than the screen: the title gets
  * two lines instead of one and the excerpt four instead of two, because a tile
  * has height to spare and width it does not.
+ *
+ * Every tile is the same height (#674): the title always takes its two lines
+ * and, with previews on, the excerpt always takes its four, blank or not. Lines
+ * rather than a fixed dp keep the tiles even at any font size.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -1059,9 +1114,6 @@ private fun NoteCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                // A title-only tile is otherwise a thin sliver next to a tile
-                // with an excerpt; the minimum keeps a row of them even.
-                .heightIn(min = if (showPreview) 120.dp else 64.dp)
                 .pressScale(interactionSource)
                 .clip(MaterialTheme.shapes.medium)
                 .background(itemBackground)
@@ -1104,21 +1156,21 @@ private fun NoteCard(
                     } else {
                         MaterialTheme.colorScheme.primary
                     },
+                    minLines = 2,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
             if (showPreview) {
-                if (note.excerpt.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = note.excerpt,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
-                        maxLines = 4,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = note.excerpt,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                    minLines = 4,
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis
+                )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = date,

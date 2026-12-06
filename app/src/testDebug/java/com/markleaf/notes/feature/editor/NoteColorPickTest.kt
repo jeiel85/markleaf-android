@@ -2,6 +2,7 @@ package com.markleaf.notes.feature.editor
 
 import android.content.Context
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
@@ -28,6 +29,7 @@ import java.time.Instant
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertSame
 import org.junit.Rule
 import org.junit.Test
@@ -72,6 +74,29 @@ class NoteColorPickTest {
 
         assertSame(seen.first(), seen.last())
         assertEquals(1, seen.distinct().size)
+    }
+
+    /**
+     * #676: the editor's ⋮ menu is drawn in the app theme's colours, not the
+     * note's, while the page under it keeps the note's colour.
+     */
+    @Test
+    fun theAppColourThemeUndoesTheNotesColour() {
+        var app: ColorScheme? = null
+        var page: ColorScheme? = null
+        var menu: ColorScheme? = null
+        composeRule.setContent {
+            app = MaterialTheme.colorScheme
+            NoteColorTheme("#FFF3B0") {
+                page = MaterialTheme.colorScheme
+                AppColorTheme { menu = MaterialTheme.colorScheme }
+            }
+        }
+        composeRule.waitForIdle()
+
+        assertNotEquals(app!!.surfaceContainer, page!!.surfaceContainer)
+        assertEquals(app!!.surfaceContainer, menu!!.surfaceContainer)
+        assertEquals(app!!.onSurface, menu!!.onSurface)
     }
 
     /**

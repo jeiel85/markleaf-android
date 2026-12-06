@@ -35,6 +35,7 @@ class FormattingHintsTest {
         val cases = mapOf<(TextFieldValue) -> TextFieldValue, Pair<String, String>>(
             MarkdownEditActions::italic to ("**" to "italic"),
             MarkdownEditActions::strikethrough to ("~~~~" to "text"),
+            MarkdownEditActions::highlight to ("====" to "text"),
             MarkdownEditActions::inlineCode to ("``" to "code")
         )
         for ((action, expected) in cases) {

@@ -59,6 +59,18 @@ class EditorFormattingParityTest {
     }
 
     /**
+     * #608: `==text==` had a renderer but no button, so a user looked for one
+     * in this panel and asked whether typing it by hand was intentional.
+     */
+    @Test
+    fun theHighlightRowIsInThePanel() {
+        assertTrue(
+            "the panel lost its highlight row — that is what #608 asked for",
+            EditorFormattingAction.HIGHLIGHT in formattingPanelActions
+        )
+    }
+
+    /**
      * Input: every `/` command and the panel row it names. Output: both show
      * the same Markdown beside them (#667), so one construct does not read
      * differently depending on which door it is reached through. `/h2` and

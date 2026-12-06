@@ -99,6 +99,7 @@
     <string name="collapsible_section_state_position">%1$s，第 %2$d 个，共 %3$d 个</string>
     <string name="italic">斜体</string>
     <string name="strikethrough">删除线</string>
+    <string name="highlight">高亮</string>
     <string name="inline_code">行内代码</string>
     <string name="checkbox">复选框</string>
     <string name="markdown_link">Markdown 链接</string>

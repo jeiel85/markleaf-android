@@ -103,6 +103,7 @@
     <string name="collapsible_section_state_position">%1$s, %2$d из %3$d</string>
     <string name="italic">Курсив</string>
     <string name="strikethrough">Зачёркнутый</string>
+    <string name="highlight">Выделение цветом</string>
     <string name="inline_code">Код в строке</string>
     <string name="checkbox">Флажок</string>
     <string name="markdown_link">Ссылка Markdown</string>

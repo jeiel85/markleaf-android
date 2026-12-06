@@ -95,6 +95,7 @@
     <string name="collapsible_section_state_position">%1$s, %2$d von %3$d</string>
     <string name="italic">Kursiv</string>
     <string name="strikethrough">Durchgestrichen</string>
+    <string name="highlight">Hervorheben</string>
     <string name="inline_code">Inline-Code</string>
     <string name="checkbox">Checkbox</string>
     <string name="markdown_link">Markdown-Link</string>

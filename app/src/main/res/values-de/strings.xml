@@ -395,6 +395,8 @@
     <string name="notes_layout">Layout der Notizliste</string>
     <string name="notes_layout_list">Liste</string>
     <string name="notes_layout_grid">Raster</string>
+    <string name="notes_layout_show_grid">Als Raster anzeigen</string>
+    <string name="notes_layout_show_list">Als Liste anzeigen</string>
     <string name="notes_layout_description">Das Raster zeigt Notizen als Karten, in so vielen Spalten wie auf den Bildschirm passen. „Notizvorschau anzeigen“ gilt für beide Layouts.</string>
     <string name="note_title_source">Notiztitel</string>
     <string name="note_title_source_first_heading">Erste Überschrift</string>

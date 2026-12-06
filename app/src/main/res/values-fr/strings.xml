@@ -395,6 +395,8 @@
     <string name="notes_layout">Disposition de la liste de notes</string>
     <string name="notes_layout_list">Liste</string>
     <string name="notes_layout_grid">Grille</string>
+    <string name="notes_layout_show_grid">Afficher en grille</string>
+    <string name="notes_layout_show_list">Afficher en liste</string>
     <string name="notes_layout_description">La grille affiche les notes sous forme de cartes, sur autant de colonnes que l\'écran le permet. « Afficher l\'aperçu des notes » s\'applique aux deux dispositions.</string>
     <string name="note_title_source">Titre de la note</string>
     <string name="note_title_source_first_heading">Premier titre</string>

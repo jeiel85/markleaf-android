@@ -32,12 +32,14 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.Label
+import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Archive
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FileOpen
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardCommandKey
@@ -597,6 +599,42 @@ fun NotesListScreen(
                                         }
                                     )
                                 }
+                                // Switch list ⇄ grid without a trip to Settings (#680).
+                                // It writes the same setting Settings → Notes does, so
+                                // the two can't disagree; the entry names the layout
+                                // a tap gives, not the one on screen.
+                                val nextLayout = if (appSettings.notesLayout == NotesLayout.GRID) {
+                                    NotesLayout.LIST
+                                } else {
+                                    NotesLayout.GRID
+                                }
+                                DropdownMenuItem(
+                                    leadingIcon = {
+                                        Icon(
+                                            if (nextLayout == NotesLayout.GRID) {
+                                                Icons.Default.GridView
+                                            } else {
+                                                Icons.AutoMirrored.Filled.ViewList
+                                            },
+                                            contentDescription = null
+                                        )
+                                    },
+                                    text = {
+                                        Text(
+                                            stringResource(
+                                                if (nextLayout == NotesLayout.GRID) {
+                                                    R.string.notes_layout_show_grid
+                                                } else {
+                                                    R.string.notes_layout_show_list
+                                                }
+                                            )
+                                        )
+                                    },
+                                    onClick = {
+                                        overflowExpanded = false
+                                        scope.launch { settingsRepository.setNotesLayout(nextLayout) }
+                                    }
+                                )
                                 // Reading a file that is not a note (#326). It sits
                                 // above the note destinations because it is the one
                                 // entry here that leaves the note library alone.

@@ -406,6 +406,8 @@
     <string name="notes_layout">Rozloženie zoznamu poznámok</string>
     <string name="notes_layout_list">Zoznam</string>
     <string name="notes_layout_grid">Mriežka</string>
+    <string name="notes_layout_show_grid">Zobraziť ako mriežku</string>
+    <string name="notes_layout_show_list">Zobraziť ako zoznam</string>
     <string name="notes_layout_description">V režime mriežky sa poznámky zobrazujú ako karty, usporiadané do toľkých stĺpcov, koľko sa zmestí na obrazovku. Ukážky poznámok sa vzťahujú na oba režimy zobrazenia.</string>
     <string name="note_title_source">Názov poznámky</string>
     <string name="note_title_source_first_heading">Prvý nadpis</string>

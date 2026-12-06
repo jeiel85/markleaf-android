@@ -407,6 +407,8 @@
     <string name="notes_layout">Notes list layout</string>
     <string name="notes_layout_list">List</string>
     <string name="notes_layout_grid">Grid</string>
+    <string name="notes_layout_show_grid">Show as grid</string>
+    <string name="notes_layout_show_list">Show as list</string>
     <string name="notes_layout_description">Grid shows notes as cards, in as many columns as the screen fits. "Show note previews" applies to both.</string>
     <string name="note_title_source">Note title</string>
     <string name="note_title_source_first_heading">First heading</string>

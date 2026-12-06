@@ -385,6 +385,8 @@
     <string name="notes_layout">노트 목록 배치</string>
     <string name="notes_layout_list">목록</string>
     <string name="notes_layout_grid">바둑판</string>
+    <string name="notes_layout_show_grid">바둑판으로 보기</string>
+    <string name="notes_layout_show_list">목록으로 보기</string>
     <string name="notes_layout_description">바둑판은 노트를 카드로 보여 주며, 화면 너비가 허용하는 만큼 열이 늘어납니다. \'노트 미리보기 표시\'는 두 배치에 모두 적용됩니다.</string>
     <string name="note_title_source">노트 제목</string>
     <string name="note_title_source_first_heading">첫 제목 줄</string>

@@ -945,8 +945,16 @@ private fun EditorScreenContent(
     val canRecordAudio = remember { RecordAudioContract.isAvailable(context) }
     val allQuickInsertItems = quickInsertDisplayItems(dateExample = formatDate(LocalDateTime.now()))
         .filter { canRecordAudio || it.command != QuickInsertCommand.RECORD }
-    val quickInsertItems = remember(quickInsertQuery, allQuickInsertItems) {
+    // Where the `/` sat when the user closed the panel with its close button
+    // (#669). The panel stays closed while the same `/` is being typed after,
+    // and comes back for the next one; it is not a setting.
+    var quickInsertDismissedAt by remember(noteId) { mutableStateOf<Int?>(null) }
+    LaunchedEffect(quickInsertQuery?.start) {
+        if (quickInsertQuery?.start != quickInsertDismissedAt) quickInsertDismissedAt = null
+    }
+    val quickInsertItems = remember(quickInsertQuery, allQuickInsertItems, quickInsertDismissedAt) {
         val query = quickInsertQuery ?: return@remember emptyList()
+        if (query.start == quickInsertDismissedAt) return@remember emptyList()
         val filtered = filterQuickInsertCommands(
             allQuickInsertItems.map { item ->
                 QuickInsertSearchItem(item.command, item.label)
@@ -2621,7 +2629,8 @@ private fun EditorScreenContent(
                         QuickInsertPanel(
                             items = quickInsertItems,
                             selectedIndex = quickInsertSelectedIndex.coerceIn(quickInsertItems.indices),
-                            onPick = onQuickInsertPick
+                            onPick = onQuickInsertPick,
+                            onDismiss = { quickInsertDismissedAt = quickInsertQuery?.start }
                         )
                     } else if (wikilinkQuery != null && wikilinkSuggestions.isNotEmpty() && !isFocusMode) {
                         WikilinkSuggestionsRow(

@@ -106,6 +106,9 @@
     <string name="record_audio_unavailable">録音アプリが見つかりません。</string>
     <string name="attachment_open_failed">添付ファイルを開けませんでした。ファイルがないか、この形式を開けるアプリがありません。</string>
     <string name="note_color">背景色</string>
+    <string name="insert_tags">タグを挿入</string>
+    <string name="insert_tags_confirm">挿入</string>
+    <string name="insert_tags_empty">まだタグがありません。ノートに # に続けて言葉を書くとタグになります。</string>
     <string name="note_color_sample">この色の上のノート</string>
     <string name="note_color_apply">適用</string>
     <string name="note_color_remove">色を外す</string>
@@ -386,6 +389,8 @@
     <string name="notes_layout">ノート一覧のレイアウト</string>
     <string name="notes_layout_list">リスト</string>
     <string name="notes_layout_grid">グリッド</string>
+    <string name="notes_layout_show_grid">グリッドで表示</string>
+    <string name="notes_layout_show_list">リストで表示</string>
     <string name="notes_layout_description">グリッドはノートをカードで表示し、画面幅に収まるだけ列を増やします。「ノートのプレビューを表示」はどちらのレイアウトにも適用されます。</string>
     <string name="note_title_source">ノートのタイトル</string>
     <string name="note_title_source_first_heading">最初の見出し</string>
@@ -549,6 +554,8 @@
     <string name="move_to_locked">ロックに移動</string>
     <string name="duplicate_note">複製</string>
     <string name="duplicate_note_failed">ノートを複製できませんでした</string>
+    <string name="note_duplicated">ノートを複製しました</string>
+    <string name="open_duplicated_note">開く</string>
     <string name="remove_from_locked">ロックから戻す</string>
     <string name="locked_notes_empty">ロックされたノートはありません</string>
     <string name="locked_notes_empty_hint">ロックに移動したノートは、パスコードの内側にここに表示されます。</string>

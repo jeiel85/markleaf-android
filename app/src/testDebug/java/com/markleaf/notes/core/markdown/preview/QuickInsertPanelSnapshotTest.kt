@@ -45,7 +45,8 @@ class QuickInsertPanelSnapshotTest {
                     QuickInsertPanel(
                         items = displayItems(),
                         selectedIndex = 0,
-                        onPick = { picked = it }
+                        onPick = { picked = it },
+                        onDismiss = {}
                     )
                 }
             }
@@ -72,7 +73,8 @@ class QuickInsertPanelSnapshotTest {
                     QuickInsertPanel(
                         items = quickInsertDisplayItems(),
                         selectedIndex = 0,
-                        onPick = {}
+                        onPick = {},
+                        onDismiss = {}
                     )
                 }
             }
@@ -97,7 +99,8 @@ class QuickInsertPanelSnapshotTest {
                     QuickInsertPanel(
                         items = displayItems(),
                         selectedIndex = 3,
-                        onPick = {}
+                        onPick = {},
+                        onDismiss = {}
                     )
                 }
             }

@@ -1,5 +1,6 @@
 package com.markleaf.notes.feature.editor
 
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -31,9 +32,19 @@ internal class DebouncedSaver(
     private val save: suspend (String) -> Unit
 ) {
     private val triggers = MutableStateFlow(0)
+    private val pending = AtomicBoolean(false)
+
+    /**
+     * True from a [requestSave] until the save it started reads the content.
+     * Leaving the editor cancels [run], and with it a save still waiting out
+     * its delay; the editor checks this on the way out and saves itself
+     * (#655).
+     */
+    val hasPendingSave: Boolean get() = pending.get()
 
     /** Bump the trigger. Safe from any thread; only the fact that it changed matters. */
     fun requestSave() {
+        pending.set(true)
         triggers.update { it + 1 }
     }
 
@@ -41,6 +52,7 @@ internal class DebouncedSaver(
         triggers.collectLatest { count ->
             if (count > 0) {
                 delay(debounceMillis)
+                pending.set(false)
                 save(readContent())
             }
         }

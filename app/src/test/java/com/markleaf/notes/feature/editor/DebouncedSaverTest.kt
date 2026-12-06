@@ -142,4 +142,27 @@ class DebouncedSaverTest {
 
         assertEquals(listOf("content"), saved)
     }
+
+    @Test
+    fun aSaveIsPendingFromTheRequestUntilItFires() = runTest {
+        val saved = mutableListOf<String>()
+        val saver = DebouncedSaver(
+            debounceMillis = 1_000,
+            readContent = { "text" },
+            save = { saved += it }
+        )
+        backgroundScope.launch { saver.run() }
+
+        assertEquals(false, saver.hasPendingSave)
+        saver.requestSave()
+        advanceTimeBy(500)
+        runCurrent()
+        // Inside the debounce: leaving now would lose this save (#655).
+        assertEquals(true, saver.hasPendingSave)
+
+        advanceTimeBy(600)
+        runCurrent()
+        assertEquals(listOf("text"), saved)
+        assertEquals(false, saver.hasPendingSave)
+    }
 }

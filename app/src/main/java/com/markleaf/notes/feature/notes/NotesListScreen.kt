@@ -115,6 +115,7 @@ import com.markleaf.notes.data.sync.NoteFolderMirror
 import com.markleaf.notes.data.sync.syncFolderUriOrNull
 import com.markleaf.notes.data.sync.mirrorMetadata
 import com.markleaf.notes.domain.model.Note
+import com.markleaf.notes.feature.editor.NoteColorTheme
 import com.markleaf.notes.navigation.NoteSource
 import com.markleaf.notes.navigation.fabSharedBounds
 import com.markleaf.notes.navigation.noteSharedBounds
@@ -976,82 +977,86 @@ private fun NoteRow(
     modifier: Modifier = Modifier
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
-    val itemBackground = when {
-        checked == true -> MaterialTheme.colorScheme.secondaryContainer
-        selected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.36f)
-        else -> Color.Transparent
-    }
-
     val interactionSource = remember { MutableInteractionSource() }
+    // The note's own colour (#677), or null for the theme's.
+    val noteColor = listNoteColor(note, selected, checked)
 
     Box(modifier.noteSharedBounds(note.id, occurrence = occurrence)) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .pressScale(interactionSource)
-                .padding(horizontal = 16.dp, vertical = 4.dp)
-                .clip(MaterialTheme.shapes.medium)
-                .background(itemBackground)
-                .combinedClickable(
-                    interactionSource = interactionSource,
-                    indication = LocalIndication.current,
-                    onClick = { if (checked != null) onToggle() else onClick(note.id) },
-                    onLongClick = {
-                        onLongPress()
-                        // While selecting, a long press picks like a tap does
-                        // rather than opening one note's menu over the bar.
-                        if (checked != null) onToggle() else menuExpanded = true
-                    }
-                )
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-                .semantics(mergeDescendants = true) {
-                    if (checked != null) this.selected = checked
-                }
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (checked != null) SelectionMark(checked)
-                if (note.pinned) {
-                    Icon(
-                        imageVector = Icons.Filled.PushPin,
-                        contentDescription = stringResource(R.string.pinned),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .padding(end = 6.dp)
-                            .height(14.dp)
-                    )
-                }
-                Text(
-                    text = note.title.ifEmpty { stringResource(R.string.untitled) },
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (selected) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.primary
-                    },
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+        NoteColorTheme(noteColor) {
+            val itemBackground = when {
+                checked == true -> MaterialTheme.colorScheme.secondaryContainer
+                selected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.36f)
+                noteColor != null -> MaterialTheme.colorScheme.background
+                else -> Color.Transparent
             }
-            if (showPreview) {
-                if (note.excerpt.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(4.dp))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .pressScale(interactionSource)
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(itemBackground)
+                    .combinedClickable(
+                        interactionSource = interactionSource,
+                        indication = LocalIndication.current,
+                        onClick = { if (checked != null) onToggle() else onClick(note.id) },
+                        onLongClick = {
+                            onLongPress()
+                            // While selecting, a long press picks like a tap does
+                            // rather than opening one note's menu over the bar.
+                            if (checked != null) onToggle() else menuExpanded = true
+                        }
+                    )
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+                    .semantics(mergeDescendants = true) {
+                        if (checked != null) this.selected = checked
+                    }
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (checked != null) SelectionMark(checked)
+                    if (note.pinned) {
+                        Icon(
+                            imageVector = Icons.Filled.PushPin,
+                            contentDescription = stringResource(R.string.pinned),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .padding(end = 6.dp)
+                                .height(14.dp)
+                        )
+                    }
                     Text(
-                        text = note.excerpt,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
-                        maxLines = 2,
+                        text = note.title.ifEmpty { stringResource(R.string.untitled) },
+                        style = MaterialTheme.typography.titleMedium,
+                        color = if (selected) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.primary
+                        },
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = date,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                )
+                if (showPreview) {
+                    if (note.excerpt.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = note.excerpt,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = secondaryTextAlpha(noteColor, 0.8f)),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = date,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = secondaryTextAlpha(noteColor, 0.6f))
+                    )
+                }
             }
         }
 
@@ -1068,6 +1073,26 @@ private fun NoteRow(
         )
     }
 }
+
+/**
+ * The colour a row or tile takes from its note (#677): the note's own
+ * background, drawn with the same colours the editor uses for it
+ * ([NoteColorTheme]), so a note looks the same in the list as when it is open.
+ * Null while the row is checked or selected, so those states still show, and
+ * for a note without a colour.
+ */
+private fun listNoteColor(note: Note, selected: Boolean, checked: Boolean?): String? =
+    note.backgroundColor.takeIf { checked != true && !selected }
+
+/**
+ * The alpha for a row's or tile's excerpt and date. On the theme's colours they
+ * are faded to sit behind the title; on a note's own colour [NoteColorTheme]
+ * has already faded its secondary text (72% of the text colour over the note),
+ * so fading it again made the date about 2.1:1 on a mid-grey note (Codex on
+ * #687).
+ */
+private fun secondaryTextAlpha(noteColor: String?, themeAlpha: Float): Float =
+    if (noteColor != null) 1f else themeAlpha
 
 /**
  * A note as a grid tile (#279) — the same content and the same long-press menu
@@ -1102,81 +1127,85 @@ private fun NoteCard(
     modifier: Modifier = Modifier
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
-    val itemBackground = when {
-        checked == true -> MaterialTheme.colorScheme.secondaryContainer
-        selected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.36f)
-        else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
-    }
-
     val interactionSource = remember { MutableInteractionSource() }
+    // The note's own colour (#677), or null for the theme's.
+    val noteColor = listNoteColor(note, selected, checked)
 
     Box(modifier.noteSharedBounds(note.id, NoteSource.TILE, occurrence)) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .pressScale(interactionSource)
-                .clip(MaterialTheme.shapes.medium)
-                .background(itemBackground)
-                .combinedClickable(
-                    interactionSource = interactionSource,
-                    indication = LocalIndication.current,
-                    onClick = { if (checked != null) onToggle() else onClick(note.id) },
-                    onLongClick = {
-                        onLongPress()
-                        // While selecting, a long press picks like a tap does
-                        // rather than opening one note's menu over the bar.
-                        if (checked != null) onToggle() else menuExpanded = true
+        NoteColorTheme(noteColor) {
+            val itemBackground = when {
+                checked == true -> MaterialTheme.colorScheme.secondaryContainer
+                selected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.36f)
+                noteColor != null -> MaterialTheme.colorScheme.background
+                else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .pressScale(interactionSource)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(itemBackground)
+                    .combinedClickable(
+                        interactionSource = interactionSource,
+                        indication = LocalIndication.current,
+                        onClick = { if (checked != null) onToggle() else onClick(note.id) },
+                        onLongClick = {
+                            onLongPress()
+                            // While selecting, a long press picks like a tap does
+                            // rather than opening one note's menu over the bar.
+                            if (checked != null) onToggle() else menuExpanded = true
+                        }
+                    )
+                    .padding(12.dp)
+                    .semantics(mergeDescendants = true) {
+                        if (checked != null) this.selected = checked
                     }
-                )
-                .padding(12.dp)
-                .semantics(mergeDescendants = true) {
-                    if (checked != null) this.selected = checked
-                }
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Top
             ) {
-                if (checked != null) SelectionMark(checked, size = 18.dp)
-                if (note.pinned) {
-                    Icon(
-                        imageVector = Icons.Filled.PushPin,
-                        contentDescription = stringResource(R.string.pinned),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .padding(end = 6.dp, top = 2.dp)
-                            .height(14.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    if (checked != null) SelectionMark(checked, size = 18.dp)
+                    if (note.pinned) {
+                        Icon(
+                            imageVector = Icons.Filled.PushPin,
+                            contentDescription = stringResource(R.string.pinned),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier
+                                .padding(end = 6.dp, top = 2.dp)
+                                .height(14.dp)
+                        )
+                    }
+                    Text(
+                        text = note.title.ifEmpty { stringResource(R.string.untitled) },
+                        style = MaterialTheme.typography.titleSmall,
+                        color = if (selected) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.primary
+                        },
+                        minLines = 2,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
-                Text(
-                    text = note.title.ifEmpty { stringResource(R.string.untitled) },
-                    style = MaterialTheme.typography.titleSmall,
-                    color = if (selected) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.primary
-                    },
-                    minLines = 2,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            if (showPreview) {
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = note.excerpt,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
-                    minLines = 4,
-                    maxLines = 4,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = date,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                )
+                if (showPreview) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = note.excerpt,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = secondaryTextAlpha(noteColor, 0.8f)),
+                        minLines = 4,
+                        maxLines = 4,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = date,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = secondaryTextAlpha(noteColor, 0.6f))
+                    )
+                }
             }
         }
 

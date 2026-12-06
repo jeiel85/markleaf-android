@@ -59,6 +59,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.InputChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -824,7 +825,7 @@ fun NotesListScreen(
                         .fillMaxSize()
                         .padding(paddingValues)
                 ) {
-                    sections.forEach { section ->
+                    sections.forEachIndexed { index, section ->
                         val group = section.group
                         if (group != null) {
                             item(key = "group-${group.key}") {
@@ -839,6 +840,16 @@ fun NotesListScreen(
                                 SectionHeader(
                                     stringResource(section.titleResId),
                                     modifier = Modifier.animateItem()
+                                )
+                            }
+                        } else if (index > 0) {
+                            // A section with no heading under another one: the
+                            // notes after the pinned ones (#665).
+                            item(key = "divider-$index") {
+                                SectionDivider(
+                                    modifier = Modifier
+                                        .animateItem()
+                                        .padding(horizontal = 24.dp, vertical = 8.dp)
                                 )
                             }
                         }
@@ -880,7 +891,7 @@ fun NotesListScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    sections.forEach { section ->
+                    sections.forEachIndexed { index, section ->
                         val group = section.group
                         if (group != null) {
                             item(
@@ -905,6 +916,19 @@ fun NotesListScreen(
                                     // The grid already pads its content by 12dp;
                                     // the list's 24 would double up here.
                                     horizontalPadding = 12.dp
+                                )
+                            }
+                        } else if (index > 0) {
+                            // Full width, so the notes after the pinned ones
+                            // start on a row of their own (#665).
+                            item(
+                                key = "divider-$index",
+                                span = { GridItemSpan(maxLineSpan) }
+                            ) {
+                                SectionDivider(
+                                    modifier = Modifier
+                                        .animateItem()
+                                        .padding(horizontal = 4.dp)
                                 )
                             }
                         }
@@ -933,6 +957,12 @@ fun NotesListScreen(
             }
         }
     }
+}
+
+/** The line between two sections that have no heading: pinned notes and the rest (#665). */
+@Composable
+private fun SectionDivider(modifier: Modifier = Modifier) {
+    HorizontalDivider(modifier = modifier, color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 @Composable
@@ -1374,9 +1404,10 @@ private fun TagGroupHeader(
  * header-less section in the chosen order — date buckets would be misleading
  * when the list isn't date-ordered.
  *
- * With [headings] off there is a single header-less section in every mode
- * (#600): pinned notes still lead, and each one carries its own pin icon, so
- * nothing the headings said is lost.
+ * With [headings] off there are no headings in any mode (#600): pinned notes
+ * still lead, each one carrying its own pin icon, as a header-less section of
+ * their own. The rest follow in a second one, which the list starts below a
+ * line, so the two are told apart at a glance (#665).
  */
 internal fun groupNotesForDisplay(
     notes: List<Note>,
@@ -1384,14 +1415,13 @@ internal fun groupNotesForDisplay(
     headings: Boolean = true
 ): List<NoteSection> {
     if (notes.isEmpty()) return emptyList()
-    if (!headings) return listOf(NoteSection(null, sortNotesForDisplay(notes, mode)))
-    if (mode == NotesSortMode.UPDATED_DESC) return groupNotes(notes)
+    if (headings && mode == NotesSortMode.UPDATED_DESC) return groupNotes(notes)
 
     val sorted = sortNotesForDisplay(notes, mode)
     val pinned = sorted.filter { it.pinned }
     val rest = sorted.filter { !it.pinned }
     val sections = mutableListOf<NoteSection>()
-    if (pinned.isNotEmpty()) sections += NoteSection(R.string.section_pinned, pinned)
+    if (pinned.isNotEmpty()) sections += NoteSection(R.string.section_pinned.takeIf { headings }, pinned)
     if (rest.isNotEmpty()) sections += NoteSection(null, rest)
     return sections
 }

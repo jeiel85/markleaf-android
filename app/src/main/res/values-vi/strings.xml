@@ -549,6 +549,8 @@
     <string name="move_to_locked">Chuyển vào mục Đã khóa</string>
     <string name="duplicate_note">Nhân bản</string>
     <string name="duplicate_note_failed">Không thể nhân bản ghi chú</string>
+    <string name="note_duplicated">Đã nhân bản ghi chú</string>
+    <string name="open_duplicated_note">Mở</string>
     <string name="remove_from_locked">Gỡ khỏi mục Đã khóa</string>
     <string name="locked_notes_empty">Không có ghi chú đã khóa</string>
     <string name="locked_notes_empty_hint">Ghi chú bạn chuyển vào mục Đã khóa sẽ xuất hiện ở đây, được bảo vệ bằng mật mã.</string>

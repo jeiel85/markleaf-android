@@ -554,6 +554,8 @@
     <string name="move_to_locked">移至已锁定笔记</string>
     <string name="duplicate_note">创建副本</string>
     <string name="duplicate_note_failed">无法创建笔记副本</string>
+    <string name="note_duplicated">已创建笔记副本</string>
+    <string name="open_duplicated_note">打开</string>
     <string name="remove_from_locked">从已锁定笔记中移除</string>
     <string name="locked_notes_empty">暂无已锁定笔记</string>
     <string name="locked_notes_empty_hint">移至“已锁定笔记”的内容会显示在这里，并受密码保护。</string>

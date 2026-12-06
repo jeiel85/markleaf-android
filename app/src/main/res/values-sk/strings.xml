@@ -570,6 +570,8 @@
     <string name="move_to_locked">Presunúť do uzamknutých</string>
     <string name="duplicate_note">Duplikovať</string>
     <string name="duplicate_note_failed">Poznámku sa nepodarilo duplikovať</string>
+    <string name="note_duplicated">Poznámka bola duplikovaná</string>
+    <string name="open_duplicated_note">Otvoriť</string>
     <string name="remove_from_locked">Odstrániť z uzamknutých</string>
     <string name="locked_notes_empty">Žiadne uzamknuté poznámky</string>
     <string name="locked_notes_empty_hint">Poznámky, ktoré presuniete do uzamknutých sa zobrazia tu, chránené vaším prístupovým kódom.</string>

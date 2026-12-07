@@ -223,7 +223,7 @@ foreach ($pair in $assetPairs) {
 
     # 이 표면이 참조하는 태블릿 자산을 전부 모아, 자기 언어 것만 있는지 본다.
     $referenced = @(
-        [regex]::Matches($text, 'markleaf-tablet-[a-z]{2}(?:-still)?\.(?:gif|mp4|webp)') |
+        [regex]::Matches($text, 'markleaf-tablet-[a-z]{2}(?:-[A-Z]{2})?(?:-still)?\.(?:gif|mp4|webp)') |
             ForEach-Object { $_.Value } | Sort-Object -Unique
     )
 

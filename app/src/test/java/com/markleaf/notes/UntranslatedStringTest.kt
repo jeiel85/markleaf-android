@@ -92,7 +92,10 @@ class UntranslatedStringTest {
         return res
     }
 
-    private fun stringsFor(locale: String) = resDir().resolve("values-$locale/strings.xml")
+    /** `zh-TW` lives in `values-zh-rTW`, so the directory comes from the manifest. */
+    private fun stringsFor(locale: String) =
+        resDir().resolve(LocaleManifest.translated.single { it.code == locale }.resDir)
+            .resolve("strings.xml")
 
     /** Flattens a resource file to `name` -> value, with plurals as `name[quantity]`. */
     private fun readStrings(file: File): Map<String, String> {

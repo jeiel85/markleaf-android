@@ -29,6 +29,7 @@
   <a href="README.ko.md">한국어</a> ·
   <a href="README.ja.md">日本語</a> ·
   <a href="README.zh.md">简体中文</a> ·
+  <a href="README.zh-TW.md">繁體中文</a> ·
   <a href="README.de.md">Deutsch</a> ·
   <strong>Español</strong> ·
   <a href="README.fr.md">Français</a> ·
@@ -102,7 +103,7 @@
 - **Tema verde Markleaf + alternancia Material You** — colores del fondo de pantalla del sistema opcionales en Android 12+
 - **Modo oscuro automático** — sigue la configuración del sistema
 - **Diseño de 3 paneles para tablet** — barra lateral de etiquetas · lista de notas · editor; toca una etiqueta en la barra lateral para filtrar la lista de notas en el momento (la lista de notas sigue siendo contraíble)
-- **Interfaz en 11 idiomas** — recursos en coreano / inglés / español / japonés / francés / alemán / chino simplificado / croata / ruso / vietnamita / eslovaco
+- **Interfaz en 12 idiomas** — recursos en coreano / inglés / español / japonés / francés / alemán / chino simplificado / chino tradicional / croata / ruso / vietnamita / eslovaco
 - **Opción de bloquear capturas de pantalla / vista previa en apps recientes** — para notas sensibles
 
 ---

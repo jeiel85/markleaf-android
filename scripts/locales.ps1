@@ -48,17 +48,24 @@ function Get-MarkleafLocales {
         }
 
         $code = $fields[0]
+        if ($code -notmatch '^[a-z]{2}(?:-[A-Z]{2})?$') {
+            throw "$path ${lineNumber}행: code 는 'ko' 나 'zh-TW' 모양이어야 합니다 — '$raw'"
+        }
         $isSource = $fields[2] -eq 'yes'
+        # Android 리소스 디렉터리는 지역을 r 로 적는다: zh-TW -> values-zh-rTW.
+        # 랜딩·README·클립 파일명은 BCP 47 모양(zh-TW) 그대로다.
+        $resQualifier = $code -replace '-', '-r'
         # 소스 언어의 파일에는 코드가 붙지 않는다: values/, docs/index.html,
         # README.md. 나머지는 전부 코드가 붙는다(README 는 docs/readme/README.<code>.md).
         $suffix = if ($isSource) { "" } else { ".$code" }
         $locales += [pscustomobject]@{
             Code            = $code
+            ResQualifier    = $resQualifier
             Store           = $fields[1]
             IsSource        = $isSource
             HasStarterNotes = $fields[3] -eq 'yes'
-            ResDir          = if ($isSource) { "values" } else { "values-$code" }
-            RawDir          = if ($isSource) { "raw" } else { "raw-$code" }
+            ResDir          = if ($isSource) { "values" } else { "values-$resQualifier" }
+            RawDir          = if ($isSource) { "raw" } else { "raw-$resQualifier" }
             LandingFile     = "index$suffix.html"
             PrivacyFile     = "privacy$suffix.html"
             # 번역 README 는 루트가 아니라 docs/readme/ 에 둔다 — 루트를 열 개의

@@ -2112,3 +2112,22 @@ Not done:
 - Changing a note's category from the list's long-press menu, and picking a category for a new
   note: today a note moves by editing its `#tag`. Bulk tagging is tracked in #596.
 
+### D092 - A Locale Code May Carry A Region, Written In BCP 47 Form In `config/locales.tsv`
+
+Date: 2026-12-07. Request: #690 (contribution #691). Chosen by the maintainer session.
+
+Decision:
+- Traditional Chinese ships as `zh-TW`: resources in `values-zh-rTW/` and `raw-zh-rTW/`, store
+  locale `zh-TW`, and public files `docs/index.zh-TW.html`, `docs/privacy.zh-TW.html`,
+  `docs/readme/README.zh-TW.md`, `docs/assets/markleaf-tablet-zh-TW.*`.
+- `config/locales.tsv` writes the code once, in BCP 47 form (`zh-TW`). `scripts/locales.ps1` and
+  `LocaleManifest` derive the Android qualifier (`zh-rTW`) from it; nothing else spells it.
+- Simplified Chinese stays `zh` (`values-zh/`), so existing files, links and the `zh-Hans`
+  hreflang keep their names. On Android 7+ a Traditional-script device (Taiwan, Hong Kong, Macau)
+  matches `values-zh-rTW` by script; a mainland device keeps `values-zh`.
+
+Rejected:
+- `values-b+zh+Hant` with a `zh-Hant` code: the contributor chose `zh-rTW`, the store locale is
+  `zh-TW` either way, and the translation uses Taiwanese vocabulary.
+- An Android-form code (`zh-rTW`) in the manifest: it would leak the resource spelling into page
+  file names and hreflang links.

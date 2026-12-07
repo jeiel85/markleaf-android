@@ -27,7 +27,7 @@ Design und Barrierefreiheit:
 
 * Homescreen-Widget, biometrische Sperre, Option zum Blockieren von Screenshots
 * Hell / dunkel / Material You, Tablet-Layout mit zwei Spalten
-* Oberfläche in 11 Sprachen (Koreanisch, Englisch, Spanisch, Japanisch, Französisch, Deutsch, Vereinfachtes Chinesisch, Kroatisch, Russisch, Vietnamesisch, Slowakisch)
+* Oberfläche in 12 Sprachen (Koreanisch, Englisch, Spanisch, Japanisch, Französisch, Deutsch, Vereinfachtes Chinesisch, Traditionelles Chinesisch, Kroatisch, Russisch, Vietnamesisch, Slowakisch)
 
 Datenschutz und Verteilung:
 

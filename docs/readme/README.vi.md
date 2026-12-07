@@ -29,6 +29,7 @@
   <a href="README.ko.md">한국어</a> ·
   <a href="README.ja.md">日本語</a> ·
   <a href="README.zh.md">简体中文</a> ·
+  <a href="README.zh-TW.md">繁體中文</a> ·
   <a href="README.de.md">Deutsch</a> ·
   <a href="README.es.md">Español</a> ·
   <a href="README.fr.md">Français</a> ·
@@ -102,7 +103,7 @@
 - **Giao diện xanh Markleaf + bật/tắt Material You** — tùy chọn dùng màu hình nền hệ thống trên Android 12+
 - **Chế độ tối tự động** — theo cài đặt hệ thống
 - **Bố cục 3 khung cho máy tính bảng** — thanh thẻ bên · danh sách ghi chú · trình soạn thảo; chạm vào thẻ ở thanh bên để lọc danh sách ghi chú ngay tại chỗ (danh sách ghi chú vẫn thu gọn được)
-- **Giao diện bằng 11 ngôn ngữ** — tài nguyên tiếng Hàn / tiếng Anh / tiếng Tây Ban Nha / tiếng Nhật / tiếng Pháp / tiếng Đức / tiếng Trung giản thể / tiếng Croatia / tiếng Nga / tiếng Việt / tiếng Slovakia
+- **Giao diện bằng 12 ngôn ngữ** — tài nguyên tiếng Hàn / tiếng Anh / tiếng Tây Ban Nha / tiếng Nhật / tiếng Pháp / tiếng Đức / tiếng Trung giản thể / tiếng Trung phồn thể / tiếng Croatia / tiếng Nga / tiếng Việt / tiếng Slovakia
 - **Tùy chọn chặn chụp màn hình / xem trước trong ứng dụng gần đây** — dành cho ghi chú nhạy cảm
 
 ---

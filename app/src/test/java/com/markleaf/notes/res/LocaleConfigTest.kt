@@ -37,16 +37,17 @@ class LocaleConfigTest {
             }
         }
 
-        // A region tag for the source (from res/resources.properties), bare codes for the rest.
-        assertEquals(
-            LocaleManifest.entries.map { it.code }.sorted(),
-            listed.map { it.substringBefore('-') }.sorted()
-        )
+        // The source is listed with a region tag (from res/resources.properties);
+        // the rest as their values-<qualifier> reads in BCP 47 — `ko`, `zh-TW`.
         val source = LocaleManifest.source
         assertEquals(
             "res/resources.properties unqualifiedResLocale vs config/locales.tsv",
-            source.store,
-            listed.first { it.substringBefore('-') == source.code }
+            1,
+            listed.count { it == source.store }
+        )
+        assertEquals(
+            LocaleManifest.entries.map { it.code }.sorted(),
+            listed.map { if (it == source.store) source.code else it }.sorted()
         )
     }
 

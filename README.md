@@ -29,6 +29,7 @@
   <a href="docs/readme/README.ko.md">한국어</a> ·
   <a href="docs/readme/README.ja.md">日本語</a> ·
   <a href="docs/readme/README.zh.md">简体中文</a> ·
+  <a href="docs/readme/README.zh-TW.md">繁體中文</a> ·
   <a href="docs/readme/README.de.md">Deutsch</a> ·
   <a href="docs/readme/README.es.md">Español</a> ·
   <a href="docs/readme/README.fr.md">Français</a> ·
@@ -102,7 +103,7 @@
 - **Markleaf green theme + Material You toggle** — Android 12+ system wallpaper colors optional
 - **Automatic dark mode** — follows the system setting
 - **Tablet 3-pane layout** — tag sidebar · note list · editor; tap a tag in the sidebar to filter the note list in place (note list still collapsible)
-- **UI in 11 languages** — Korean / English / Spanish / Japanese / French / German / Simplified Chinese / Croatian / Russian / Vietnamese / Slovak resources
+- **UI in 12 languages** — Korean / English / Spanish / Japanese / French / German / Simplified Chinese / Traditional Chinese / Croatian / Russian / Vietnamese / Slovak resources
 - **Block screenshots / recent-apps preview option** — for sensitive notes
 
 ---

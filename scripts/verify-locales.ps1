@@ -84,7 +84,8 @@ function Test-Strays([string]$Label, [string]$ScanRoot, [string]$Pattern, [strin
     foreach ($entry in $entries) {
         $match = [regex]::Match($entry.Name, $Pattern)
         if (-not $match.Success) { continue }
-        $code = $match.Groups[1].Value
+        # 리소스 디렉터리는 지역을 r 로 적는다(values-zh-rTW) — 목록의 zh-TW 로 되돌려 비교한다.
+        $code = $match.Groups[1].Value -replace '-r([A-Z]{2})$', '-$1'
         if ($DeclaredCodes -contains $code) { continue }
         if ($SourceCode -and $code -eq $SourceCode) {
             $sourceStrays += $entry.Name
@@ -116,7 +117,7 @@ Write-Host "로케일 목록: $($locales.Count)개 (config/locales.tsv) — $($c
 Write-Host "`n앱 리소스 (app/src/main/res)"
 Test-Declared "strings.xml" @($locales | ForEach-Object { "app/src/main/res/$($_.ResDir)/strings.xml" })
 # values-night 처럼 언어가 아닌 한정자는 두 글자 코드 모양이 아니라 저절로 빠진다.
-Test-Strays "values-*" "app/src/main/res" '^values-([a-z]{2})(?:-r[A-Z]{2})?$' $suffixedCodes $sourceCode -Directory
+Test-Strays "values-*" "app/src/main/res" '^values-([a-z]{2}(?:-r[A-Z]{2})?)$' $suffixedCodes $sourceCode -Directory
 
 # ---- 2. 첫 실행 노트 ----
 Write-Host "`n첫 실행 노트 (res/raw)"
@@ -124,7 +125,7 @@ $withStarter = @($locales | Where-Object { $_.HasStarterNotes })
 Test-Declared "starter_notes" @($withStarter | ForEach-Object { "app/src/main/res/$($_.RawDir)/starter_notes.md" })
 # raw-zh 는 일부러 없다(#294). 반대로 raw-<code> 가 있는데 목록에서 starter=no
 # 라면 목록이 낡은 것이므로 그것도 잡는다.
-Test-Strays "raw-*" "app/src/main/res" '^raw-([a-z]{2})$' @($withStarter | Where-Object { -not $_.IsSource } | ForEach-Object { $_.Code }) $sourceCode -Directory
+Test-Strays "raw-*" "app/src/main/res" '^raw-([a-z]{2}(?:-r[A-Z]{2})?)$' @($withStarter | Where-Object { -not $_.IsSource } | ForEach-Object { $_.Code }) $sourceCode -Directory
 
 # ---- 3. 스토어 메타데이터 ----
 Write-Host "`n스토어 메타데이터 (fastlane/metadata/android)"
@@ -137,17 +138,17 @@ Test-Declared "index.html" @($locales | ForEach-Object { "docs/$($_.LandingFile)
 Test-Declared "privacy.html" @($locales | ForEach-Object { "docs/$($_.PrivacyFile)" })
 # 소스 언어의 페이지는 index.html 이므로, index.en.html 은 아무도 링크하지 않는
 # 사본이 된다 — 코드가 붙은 자리에서는 소스 언어도 이물이다.
-Test-Strays "index.*.html" "docs" '^index\.([a-z]{2})\.html$' $suffixedCodes $sourceCode
-Test-Strays "privacy.*.html" "docs" '^privacy\.([a-z]{2})\.html$' $suffixedCodes $sourceCode
+Test-Strays "index.*.html" "docs" '^index\.([a-z]{2}(?:-[A-Z]{2})?)\.html$' $suffixedCodes $sourceCode
+Test-Strays "privacy.*.html" "docs" '^privacy\.([a-z]{2}(?:-[A-Z]{2})?)\.html$' $suffixedCodes $sourceCode
 
 # ---- 5. README ----
 Write-Host "`nREADME"
 Test-Declared "README" @($locales | ForEach-Object { $_.ReadmeFile })
-Test-Strays "README.*.md" "docs/readme" '^README\.([a-z]{2})\.md$' $suffixedCodes $sourceCode
+Test-Strays "README.*.md" "docs/readme" '^README\.([a-z]{2}(?:-[A-Z]{2})?)\.md$' $suffixedCodes $sourceCode
 # 번역 README 는 docs/readme/ 로 옮겼다. 루트에 새로 생긴 README.<code>.md 는
 # 선언된 언어라도 자리가 틀린 것이다.
 $rootReadmes = @(Get-ChildItem -LiteralPath (Resolve-UnderRoot ".") -File |
-    Where-Object { $_.Name -match '^README\.[a-z]{2}\.md$' } | ForEach-Object { $_.Name })
+    Where-Object { $_.Name -match '^README\.[a-z]{2}(?:-[A-Z]{2})?\.md$' } | ForEach-Object { $_.Name })
 if ($rootReadmes.Count -gt 0) {
     Add-Failure ("  FAIL  {0,-14} 번역 README 는 docs/readme/ 에 둡니다: {1}" -f "README (root)", ($rootReadmes -join ', '))
 }
@@ -161,7 +162,7 @@ foreach ($locale in $locales) {
     $clips += "docs/assets/markleaf-tablet-$($locale.Code)-still.webp"
 }
 Test-Declared "tablet clip" $clips
-Test-Strays "tablet clip" "docs/assets" '^markleaf-tablet-([a-z]{2})(?:-still)?\.(?:gif|mp4|webp)$' $codes
+Test-Strays "tablet clip" "docs/assets" '^markleaf-tablet-([a-z]{2}(?:-[A-Z]{2})?)(?:-still)?\.(?:gif|mp4|webp)$' $codes
 
 # ---- 7. 문서에 적힌 개수 ----
 #
@@ -209,7 +210,7 @@ foreach ($check in $countChecks) {
 $agentsPath = Resolve-UnderRoot "AGENTS.md"
 if (Test-Path -LiteralPath $agentsPath) {
     $agentsText = Get-Content -Raw -Encoding utf8 -LiteralPath $agentsPath
-    $listMatches = @([regex]::Matches($agentsText, '\(([a-z]{2}(?:\s*·\s*[a-z]{2})+)\)'))
+    $listMatches = @([regex]::Matches($agentsText, '\(([a-z]{2}(?:-[A-Z]{2})?(?:\s*·\s*[a-z]{2}(?:-[A-Z]{2})?)+)\)'))
     if ($listMatches.Count -eq 0) {
         Add-Failure "  FAIL  AGENTS.md            '(en · ko · …)' 언어 목록을 찾지 못했습니다."
     } else {

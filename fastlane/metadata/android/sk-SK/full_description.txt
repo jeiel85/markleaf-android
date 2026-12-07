@@ -27,7 +27,7 @@ Dizajn a prístupnosť:
 
 * Widget na domovskej obrazovke, biometrické uzamknutie, možnosť blokovať snímky obrazovky
 * Svetlý / tmavý motív / Material You, rozloženie s dvoma panelmi na tablete
-* Rozhranie v 11 jazykoch (kórejčina, angličtina, španielčina, japončina, francúzština, nemčina, zjednodušená čínština, chorvátčina, ruština, vietnamčina, slovenčina)
+* Rozhranie v 12 jazykoch (kórejčina, angličtina, španielčina, japončina, francúzština, nemčina, zjednodušená čínština, tradičná čínština, chorvátčina, ruština, vietnamčina, slovenčina)
 
 Súkromie a distribúcia:
 

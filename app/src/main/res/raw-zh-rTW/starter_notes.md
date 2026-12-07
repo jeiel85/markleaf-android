@@ -98,14 +98,14 @@ fun markleaf() = "local-first markdown"
 
 # 標籤、搜尋與反向連結
 
-直接在正文輸入標籤：#專案、#書寫、#隱私、#local-first。
+直接在正文輸入標籤，例如 #專案 #書寫 #隱私 #local-first。
 
 ## 搜尋靈感
 
 試試搜尋：
 
 - `local-first`
-- `folder mirror`
+- `資料夾鏡像`
 - `專案簡報`
 
 ## 反向連結

@@ -21,11 +21,17 @@ object LocaleManifest {
         val isSource: Boolean,
         val hasStarterNotes: Boolean
     ) {
-        /** `values` for the language the app is written in, `values-<code>` for the rest. */
-        val resDir: String get() = if (isSource) "values" else "values-$code"
+        /**
+         * The code as Android resource directories spell it: `ko` stays `ko`, the
+         * manifest's `zh-TW` becomes `zh-rTW` — a region carries an `r` there.
+         */
+        val resQualifier: String get() = code.replace("-", "-r")
 
-        /** `raw` for the source language, `raw-<code>` for the rest. */
-        val rawDir: String get() = if (isSource) "raw" else "raw-$code"
+        /** `values` for the language the app is written in, `values-<qualifier>` for the rest. */
+        val resDir: String get() = if (isSource) "values" else "values-$resQualifier"
+
+        /** `raw` for the source language, `raw-<qualifier>` for the rest. */
+        val rawDir: String get() = if (isSource) "raw" else "raw-$resQualifier"
     }
 
     /** Unit tests run with the app module as their working directory. */
@@ -39,7 +45,7 @@ object LocaleManifest {
     /** Every language the app is translated into, source excluded. */
     val translated: List<Entry> get() = entries.filterNot { it.isSource }
 
-    /** Locale codes as they appear in `values-<code>`: `fr`, `es`, … */
+    /** Locale codes as config/locales.tsv writes them: `fr`, `es`, `zh-TW`, … */
     val translatedCodes: List<String> get() = translated.map { it.code }
 
     private fun read(): List<Entry> {
@@ -55,6 +61,9 @@ object LocaleManifest {
                 val fields = row.split(Regex("\\s+"))
                 require(fields.size == 4) {
                     "config/locales.tsv rows are `code store source starter`, but read: $row"
+                }
+                require(fields[0].matches(Regex("[a-z]{2}(-[A-Z]{2})?"))) {
+                    "config/locales.tsv codes look like `ko` or `zh-TW`, but read: $row"
                 }
                 Entry(
                     code = fields[0],

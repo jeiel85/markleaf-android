@@ -29,6 +29,7 @@
   <a href="README.ko.md">한국어</a> ·
   <a href="README.ja.md">日本語</a> ·
   <a href="README.zh.md">简体中文</a> ·
+  <a href="README.zh-TW.md">繁體中文</a> ·
   <a href="README.de.md">Deutsch</a> ·
   <a href="README.es.md">Español</a> ·
   <a href="README.fr.md">Français</a> ·
@@ -102,7 +103,7 @@
 - **Markleaf zelena tema + Material You prekidač** — sistemske boje pozadinske slike na Androidu 12+ po izboru
 - **Automatski tamni način** — prati postavku sustava
 - **Raspored u tri panela za tablete** — bočna traka s oznakama · popis bilješki · uređivač; dodirnite oznaku u bočnoj traci da filtrirate popis bilješki na mjestu (popis se i dalje može sažeti)
-- **Sučelje na 11 jezika** — hrvatski / korejski / engleski / španjolski / japanski / francuski / njemački / kineski (pojednostavljeni) / ruski / vijetnamski / slovački
+- **Sučelje na 12 jezika** — hrvatski / korejski / engleski / španjolski / japanski / francuski / njemački / kineski (pojednostavljeni) / kineski (tradicionalni) / ruski / vijetnamski / slovački
 - **Opcija blokiranja snimaka zaslona / pretpregleda u nedavnim aplikacijama** — za osjetljive bilješke
 
 ---

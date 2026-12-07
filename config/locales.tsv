@@ -8,16 +8,22 @@
 #
 # Columns are whitespace-separated; `#` starts a comment.
 #
-#   code     the language's resource and asset code, as it appears in filenames
+#   code     the language's asset code, as it appears in filenames
+#            (docs/index.<code>.html, README.<code>.md, markleaf-tablet-<code>.*).
+#            A language code alone (ko) or with a region (zh-TW). Android's
+#            resource directories spell the region with an r — values-zh-rTW,
+#            raw-zh-rTW — and the scripts and tests derive that spelling from this
+#            column, so it is written here in BCP 47 form only.
 #   store    the BCP 47 tag Play and F-Droid use, and the block tag inside the
 #            all-locale release-notes TXT
 #   source   yes for the language the app is written in. Its files carry no code
 #            in their names (values/, docs/index.html, README.md); every other
 #            language's do (values-ko/, docs/index.ko.html, docs/readme/README.ko.md).
 #   starter  yes when the language has its own first-launch notes. zh is
-#            deliberately no: the Chinese contribution (#294) covers strings.xml
-#            only, so a Chinese device falls back to the English starter notes —
-#            degraded, but working.
+#            deliberately no: the Simplified Chinese contribution (#294) covers
+#            strings.xml only, so a mainland-Chinese device falls back to the
+#            English starter notes — degraded, but working. zh-TW (Traditional
+#            Chinese, #690) has its own.
 #
 # Row order is the order the release-notes TXT writes its locale blocks in.
 #
@@ -33,6 +39,7 @@ ko	ko-KR	no	yes
 en	en-US	yes	yes
 ja	ja-JP	no	yes
 zh	zh-CN	no	no
+zh-TW	zh-TW	no	yes
 de	de-DE	no	yes
 fr	fr-FR	no	yes
 es	es-ES	no	yes

@@ -1,3 +1,15 @@
+## 2026-12-07 — Traditional Chinese as the twelfth language (#690, #691)
+
+- **Why.** @AcideFluorhydrique opened #690 and contributed `values-zh-rTW/strings.xml`, `raw-zh-rTW/starter_notes.md` and the `zh-TW` store listing in #691, asking the maintainer to add the rest, as #453 → #454 did for Slovak. Merged as-is, #691 would have turned CI red: `verify-locales.ps1` rejects language files that `config/locales.tsv` does not declare.
+- **What.**
+  - The contributor's commit is merged under their authorship, so #691 shows as merged with this PR.
+  - `config/locales.tsv` takes a code with a region (D092): `zh-TW` there, `values-zh-rTW` derived by `scripts/locales.ps1` and `LocaleManifest`. The stray-file checks, the landing clip check and `LocaleConfigTest` (which cut codes at the first `-`) were taught the same.
+  - 18 strings main gained after the contribution (pattern lock, duplicate, insert tags, highlight, grid/list toggle) were written in the contribution's terms, and one updated string brought up to date. Four meaning errors from a Simplified→Traditional conversion fixed (`天后`, `列` for a table column in two places, a broken `本就`). Starter notes: tags placed after `：`/`、` never parsed as tags, and an English search example matched nothing.
+  - New pages `docs/index.zh-TW.html`, `docs/privacy.zh-TW.html`, `docs/readme/README.zh-TW.md`; `繁體中文` in every switcher, `zh-Hant` hreflang and `zh_TW` og:locale on the 22 existing pages, 繁體中文 in the 12 READMEs' and store descriptions' language lines, the counts in AGENTS.md, RELEASE.md and the assets README, and the landing pages' "Languages" tile (11 → 12, which no check reads). A `zh-TW` changelog for versionCode 193 so the store-locale checks hold.
+  - `markleaf-tablet-zh-TW` clip: the zh master cropped above its caption band and re-captioned in Microsoft JhengHei Bold, per `docs/assets/README.md`.
+- **Checks.** Locale unit tests (`ResourceParityTest`, `UntranslatedStringTest`, `LocaleConfigTest`, `StarterNoteStructureTest`), `lintRelease`, `verify-locales`, `verify-landing-versions`, `verify-release-notes`. An EN/zh-TW side-by-side review by an agent; its style findings (mainland vocabulary such as 回收站/應用/列表, “ ” vs 「」, mixed terms for callout and checklist) were raised with the contributor on #691 rather than rewritten.
+- **Not done.** Not checked on a device or emulator (host RAM was ~1 GB free). The 18 maintainer-written strings and the demo captions are not a native speaker's.
+
 ## 2026-12-02 — Locked notes, the grid and the editor: seven requests from one reporter (#641, #642, #644–#648)
 
 - **Why.** @nichousha123 filed #641–#648 on 2026-12-01. The issue bot opened PRs for four of them (#649 for #642, #650 for #644, #651 for #647, #652 for #645); the maintainer asked for the rest to be handled and everything merged before the 2026-12-03 weekly release.

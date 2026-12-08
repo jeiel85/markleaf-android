@@ -863,6 +863,7 @@ fun NotesListScreen(
                                 onToggle = { selection.toggle(note.id) },
                                 onSelect = { selection.start(note.id) },
                                 showPreview = appSettings.notesShowPreview,
+                                defaultColor = appSettings.defaultNoteColor,
                                 date = listDate(note),
                                 occurrence = group?.key,
                                 modifier = Modifier.animateItem(),
@@ -940,6 +941,7 @@ fun NotesListScreen(
                                 onToggle = { selection.toggle(note.id) },
                                 onSelect = { selection.start(note.id) },
                                 showPreview = appSettings.notesShowPreview,
+                                defaultColor = appSettings.defaultNoteColor,
                                 date = listDate(note),
                                 occurrence = group?.key,
                                 modifier = Modifier.animateItem(),
@@ -994,6 +996,8 @@ private fun NoteRow(
     onToggle: () -> Unit,
     onSelect: () -> Unit,
     showPreview: Boolean,
+    // The default note colour (#699), for a note without its own.
+    defaultColor: String?,
     date: String,
     // The tag group this row is in, when a note can be in two (#632).
     occurrence: String?,
@@ -1009,7 +1013,7 @@ private fun NoteRow(
     var menuExpanded by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
     // The note's own colour (#677), or null for the theme's.
-    val noteColor = listNoteColor(note, selected, checked)
+    val noteColor = listNoteColor(note, defaultColor, selected, checked)
 
     Box(modifier.noteSharedBounds(note.id, occurrence = occurrence)) {
         NoteColorTheme(noteColor) {
@@ -1108,11 +1112,12 @@ private fun NoteRow(
  * The colour a row or tile takes from its note (#677): the note's own
  * background, drawn with the same colours the editor uses for it
  * ([NoteColorTheme]), so a note looks the same in the list as when it is open.
+ * A note without its own colour takes the default note colour (#699).
  * Null while the row is checked or selected, so those states still show, and
- * for a note without a colour.
+ * when neither is set.
  */
-private fun listNoteColor(note: Note, selected: Boolean, checked: Boolean?): String? =
-    note.backgroundColor.takeIf { checked != true && !selected }
+private fun listNoteColor(note: Note, defaultColor: String?, selected: Boolean, checked: Boolean?): String? =
+    (note.backgroundColor ?: defaultColor).takeIf { checked != true && !selected }
 
 /**
  * The alpha for a row's or tile's excerpt and date. On the theme's colours they
@@ -1144,6 +1149,8 @@ private fun NoteCard(
     onToggle: () -> Unit,
     onSelect: () -> Unit,
     showPreview: Boolean,
+    // The default note colour (#699), for a note without its own.
+    defaultColor: String?,
     date: String,
     // The tag group this row is in, when a note can be in two (#632).
     occurrence: String?,
@@ -1159,7 +1166,7 @@ private fun NoteCard(
     var menuExpanded by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
     // The note's own colour (#677), or null for the theme's.
-    val noteColor = listNoteColor(note, selected, checked)
+    val noteColor = listNoteColor(note, defaultColor, selected, checked)
 
     Box(modifier.noteSharedBounds(note.id, NoteSource.TILE, occurrence)) {
         NoteColorTheme(noteColor) {

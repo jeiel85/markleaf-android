@@ -317,6 +317,10 @@
     <string name="theme_markleaf_green">Зелёная Markleaf</string>
     <string name="theme_material_you">Material You</string>
     <string name="theme_description">Зелёная Markleaf — исходная палитра в духе листвы. Material You подстраивается под цвета обоев системы на Android 12 и новее.</string>
+    <string name="default_note_color_label">Цвет заметок по умолчанию</string>
+    <string name="default_note_color_app">Цвета приложения</string>
+    <string name="default_note_color_custom">Свой</string>
+    <string name="default_note_color_description">Фон всех заметок без собственного цвета — в редакторе и в списке заметок. Собственный цвет заметки важнее; если его убрать, заметка вернётся к этому.</string>
     <string name="widget_opacity_label">Фон виджета</string>
     <string name="widget_opacity_description">Чем ниже значение, тем больше обоев видно сквозь виджеты на главном экране. Цвет текста не меняется, поэтому при низких значениях проверьте, что текст остаётся читаемым на ваших обоях.</string>
     <string name="widget_color_label">Цвет виджета</string>

@@ -286,6 +286,10 @@
     <string name="theme_markleaf_green">Markleaf-Grün</string>
     <string name="theme_material_you">Material You</string>
     <string name="theme_description">Markleaf-Grün ist die ursprüngliche, vom Blatt inspirierte Farbpalette. Material You folgt deinen Systemfarben ab Android 12.</string>
+    <string name="default_note_color_label">Standardfarbe für Notizen</string>
+    <string name="default_note_color_app">App-Farben</string>
+    <string name="default_note_color_custom">Eigene</string>
+    <string name="default_note_color_description">Hintergrund aller Notizen ohne eigene Farbe, im Editor und in der Notizliste. Die eigene Farbe einer Notiz hat Vorrang; wird sie entfernt, gilt wieder diese.</string>
     <string name="widget_opacity_label">Widget-Hintergrund</string>
     <string name="widget_opacity_description">Je niedriger der Wert, desto mehr scheint dein Hintergrundbild durch die Widgets auf dem Startbildschirm. Die Textfarbe bleibt gleich – prüfe bei niedrigen Werten, ob der Text auf deinem Hintergrundbild noch lesbar ist.</string>
     <string name="widget_color_label">Widget-Farbe</string>

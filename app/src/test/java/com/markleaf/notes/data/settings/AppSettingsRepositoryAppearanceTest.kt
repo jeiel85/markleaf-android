@@ -155,4 +155,27 @@ class AppSettingsRepositoryAppearanceTest {
         assertEquals(ThemeMode.LIGHT, settings.themeMode)
         assertEquals(EditorFontSize.LARGE, settings.editorFontSize)
     }
+
+    /** The default note colour (#699): stored as `#RRGGBB`, null back to the theme. */
+    @Test
+    fun `default note color round-trips and clears`() = runTest {
+        assertEquals(null, repo.settings.first().defaultNoteColor)
+
+        repo.setDefaultNoteColor("#fae3b0")
+        assertEquals("#FAE3B0", repo.settings.first().defaultNoteColor)
+
+        repo.setDefaultNoteColor(null)
+        assertEquals(null, repo.settings.first().defaultNoteColor)
+    }
+
+    /** A stored value that is not a colour (a hand-edited backup) reads as no default. */
+    @Test
+    fun `a default note color that is not a color reads as none`() = runTest {
+        store.updateData { preferences ->
+            preferences.toMutablePreferences().apply {
+                this[stringPreferencesKey("default_note_color")] = "blue"
+            }
+        }
+        assertEquals(null, repo.settings.first().defaultNoteColor)
+    }
 }

@@ -115,4 +115,66 @@ class NotesSortTest {
             sortArchivedNotes(listOf(new, old), NotesSortMode.CREATED_ASC).map { it.id }
         )
     }
+
+    // Custom order (#698): sortOrder first; notes nobody has moved (all 0) are newest-edited first.
+    @Test
+    fun manualOrderFollowsSortOrderThenNewestEdit() {
+        val placed = listOf(
+            apple.copy(sortOrder = 2),
+            banana.copy(sortOrder = 1),
+            cherry.copy(sortOrder = 1)
+        )
+        assertEquals(
+            listOf("banana", "cherry", "apple"),
+            sortNotesForDisplay(placed, NotesSortMode.MANUAL).map { it.id }
+        )
+        assertEquals(
+            listOf("banana", "cherry", "apple"),
+            sortNotesForDisplay(listOf(apple, banana, cherry), NotesSortMode.MANUAL).map { it.id }
+        )
+    }
+
+    @Test
+    fun movingUpAndDownSwapsWithTheNeighbourAndRenumbers() {
+        val all = listOf(apple.copy(sortOrder = 0), banana.copy(sortOrder = 1), cherry.copy(sortOrder = 2))
+
+        val up = moveInManualOrder(all, all, "cherry", up = true)!!
+        assertEquals(listOf("apple", "cherry", "banana"), up.map { it.id })
+        assertEquals(listOf(0, 1, 2), up.map { it.sortOrder })
+
+        val down = moveInManualOrder(all, all, "apple", up = false)!!
+        assertEquals(listOf("banana", "apple", "cherry"), down.map { it.id })
+    }
+
+    @Test
+    fun nothingToMovePastAtTheEnds() {
+        val all = listOf(apple.copy(sortOrder = 0), banana.copy(sortOrder = 1))
+        assertEquals(null, moveInManualOrder(all, all, "apple", up = true))
+        assertEquals(null, moveInManualOrder(all, all, "banana", up = false))
+        assertEquals(null, moveInManualOrder(all, all, "missing", up = true))
+    }
+
+    // In a filtered list or a tag group the neighbour is the one the user sees;
+    // notes hidden between them keep their places relative to each other.
+    @Test
+    fun aFilteredMovePassesTheVisibleNeighbourOnly() {
+        val a = apple.copy(sortOrder = 0)
+        val b = banana.copy(sortOrder = 1)
+        val c = cherry.copy(sortOrder = 2)
+        val d = note("date", "Date", updatedAt = 4_000).copy(sortOrder = 3)
+
+        val moved = moveInManualOrder(listOf(a, b, c, d), visible = listOf(a, d), noteId = "date", up = true)!!
+        assertEquals(listOf("date", "apple", "banana", "cherry"), moved.map { it.id })
+    }
+
+    // Pinned notes lead in every mode, so a move never carries a note across that line.
+    @Test
+    fun pinnedNotesStayAheadAfterAMove() {
+        val pinned = note("pin", "Pin", updatedAt = 100, pinned = true).copy(sortOrder = 5)
+        val all = listOf(apple.copy(sortOrder = 0), banana.copy(sortOrder = 1), pinned)
+        val rest = listOf(all[0], all[1])
+
+        val moved = moveInManualOrder(all, rest, "banana", up = true)!!
+        assertEquals(listOf("pin", "banana", "apple"), sortNotesForDisplay(moved, NotesSortMode.MANUAL).map { it.id })
+    }
 }

@@ -15,6 +15,10 @@ internal fun NotesSortMode.comparator(): Comparator<Note> = when (this) {
     NotesSortMode.CREATED_ASC -> compareBy { it.createdAt }
     NotesSortMode.TITLE_ASC -> compareBy(String.CASE_INSENSITIVE_ORDER) { it.title }
     NotesSortMode.TITLE_DESC -> compareByDescending(String.CASE_INSENSITIVE_ORDER) { it.title }
+    // Every note starts at sortOrder 0, so until the user moves one the
+    // custom order is newest-edited first, and a new note (also 0) appears at
+    // the top rather than below everything arranged so far.
+    NotesSortMode.MANUAL -> compareBy<Note> { it.sortOrder }.thenByDescending { it.updatedAt }
 }
 
 /**
@@ -32,3 +36,29 @@ internal fun sortNotesForDisplay(notes: List<Note>, mode: NotesSortMode): List<N
  */
 internal fun sortArchivedNotes(notes: List<Note>, mode: NotesSortMode): List<Note> =
     notes.sortedWith(mode.comparator())
+
+/**
+ * The custom order after moving [noteId] one place up or down (#698), or null
+ * when it has no neighbour that way. The neighbour is the note next to it in
+ * [visible] — the section the user sees, which may be a tag group or a
+ * filtered list — and the move is made in the order of [all] active notes, so
+ * notes hidden by a filter keep their places. Returns [all] in its new order,
+ * each note's `sortOrder` set to its position.
+ */
+internal fun moveInManualOrder(
+    all: List<Note>,
+    visible: List<Note>,
+    noteId: String,
+    up: Boolean
+): List<Note>? {
+    val at = visible.indexOfFirst { it.id == noteId }
+    if (at < 0) return null
+    val neighbour = visible.getOrNull(if (up) at - 1 else at + 1) ?: return null
+    val ordered = sortNotesForDisplay(all, NotesSortMode.MANUAL).toMutableList()
+    val moving = ordered.firstOrNull { it.id == noteId } ?: return null
+    ordered.remove(moving)
+    val target = ordered.indexOfFirst { it.id == neighbour.id }
+    if (target < 0) return null
+    ordered.add(if (up) target else target + 1, moving)
+    return ordered.mapIndexed { index, note -> note.copy(sortOrder = index) }
+}

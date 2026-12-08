@@ -1466,7 +1466,10 @@ internal fun groupNotesForDisplay(
     headings: Boolean = true
 ): List<NoteSection> {
     if (notes.isEmpty()) return emptyList()
-    if (headings && mode == NotesSortMode.UPDATED_DESC) return groupNotes(notes)
+    // Sorted here rather than taken in the order the notes arrive: the query
+    // orders by sortOrder first, so after a custom order (#698) the date
+    // buckets would keep the hand-made order inside them (Codex on #701).
+    if (headings && mode == NotesSortMode.UPDATED_DESC) return groupNotes(sortNotesForDisplay(notes, mode))
 
     val sorted = sortNotesForDisplay(notes, mode)
     val pinned = sorted.filter { it.pinned }

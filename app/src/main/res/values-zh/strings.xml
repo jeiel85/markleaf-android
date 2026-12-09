@@ -206,6 +206,7 @@
     <string name="sort_title_za">标题 Z 到 A</string>
     <string name="sort_created_newest">最新创建优先</string>
     <string name="sort_created_oldest">最早创建优先</string>
+    <string name="sort_manual">自定义顺序</string>
     <string name="tag_result_format">#%1$s</string>
     <string name="no_tags_yet">暂无标签</string>
     <string name="tags_empty_hint">在笔记中输入 #标签 进行整理</string>
@@ -564,6 +565,8 @@
     <string name="locked_notes_title">已锁定笔记</string>
     <string name="move_to_locked">移至已锁定笔记</string>
     <string name="duplicate_note">创建副本</string>
+    <string name="move_note_up">上移</string>
+    <string name="move_note_down">下移</string>
     <string name="duplicate_note_failed">无法创建笔记副本</string>
     <string name="note_duplicated">已创建笔记副本</string>
     <string name="open_duplicated_note">打开</string>

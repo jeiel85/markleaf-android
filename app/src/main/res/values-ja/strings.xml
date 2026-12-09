@@ -200,6 +200,7 @@
     <string name="sort_title_za">タイトル降順</string>
     <string name="sort_created_newest">新しい作成順</string>
     <string name="sort_created_oldest">古い作成順</string>
+    <string name="sort_manual">カスタム順</string>
     <string name="tag_result_format">#%1$s</string>
     <string name="no_tags_yet">タグがまだありません</string>
     <string name="tags_empty_hint">ノートに #タグ を入力して整理しましょう</string>
@@ -558,6 +559,8 @@
     <string name="locked_notes_title">ロックされたノート</string>
     <string name="move_to_locked">ロックに移動</string>
     <string name="duplicate_note">複製</string>
+    <string name="move_note_up">上へ移動</string>
+    <string name="move_note_down">下へ移動</string>
     <string name="duplicate_note_failed">ノートを複製できませんでした</string>
     <string name="note_duplicated">ノートを複製しました</string>
     <string name="open_duplicated_note">開く</string>

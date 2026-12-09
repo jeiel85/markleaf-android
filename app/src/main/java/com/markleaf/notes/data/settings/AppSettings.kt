@@ -302,7 +302,11 @@ enum class NotesSortMode {
 
     /** Original creation time, unaffected by later edits (#537). */
     CREATED_DESC,
-    CREATED_ASC
+    CREATED_ASC,
+
+    /** The order the user arranged by hand with Move up / Move down (#698),
+     *  kept in each note's `sortOrder`. Notes list only, not the archive. */
+    MANUAL
 }
 
 /**

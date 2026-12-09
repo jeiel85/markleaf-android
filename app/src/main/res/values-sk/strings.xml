@@ -207,6 +207,7 @@
     <string name="sort_title_za">Názov od Z po A</string>
     <string name="sort_created_newest">Najnovšie vytvorené ako prvé</string>
     <string name="sort_created_oldest">Najstaršie vytvorené ako prvé</string>
+    <string name="sort_manual">Vlastné poradie</string>
     <string name="tag_result_format">#%1$s</string>
     <string name="no_tags_yet">Zatiaľ žiadne značky</string>
     <string name="tags_empty_hint">Do poznámky napíšte #značky, aby ste ju usporiadali</string>
@@ -580,6 +581,8 @@
     <string name="locked_notes_title">Uzamknuté poznámky</string>
     <string name="move_to_locked">Presunúť do uzamknutých</string>
     <string name="duplicate_note">Duplikovať</string>
+    <string name="move_note_up">Posunúť nahor</string>
+    <string name="move_note_down">Posunúť nadol</string>
     <string name="duplicate_note_failed">Poznámku sa nepodarilo duplikovať</string>
     <string name="note_duplicated">Poznámka bola duplikovaná</string>
     <string name="open_duplicated_note">Otvoriť</string>

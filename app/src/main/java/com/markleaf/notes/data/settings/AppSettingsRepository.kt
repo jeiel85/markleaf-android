@@ -73,6 +73,7 @@ class AppSettingsRepository internal constructor(
             colorPalette = preferences[COLOR_PALETTE]
                 ?.let { value -> enumValueOrDefault(value, ColorPalette.MARKLEAF_GREEN) }
                 ?: ColorPalette.MARKLEAF_GREEN,
+            customTheme = CustomThemeCodec.decode(preferences[CUSTOM_THEME]),
             themeMode = preferences[THEME_MODE]
                 ?.let { value -> enumValueOrDefault(value, ThemeMode.SYSTEM) }
                 ?: ThemeMode.SYSTEM,
@@ -260,6 +261,28 @@ class AppSettingsRepository internal constructor(
     suspend fun setColorPalette(palette: ColorPalette) {
         persist { preferences ->
             preferences[COLOR_PALETTE] = palette.name
+        }
+    }
+
+    /**
+     * Stores an imported theme and switches the app to it in the same write:
+     * importing a file is the reader asking for those colours (#679). One
+     * theme at a time — a new import replaces the old.
+     */
+    suspend fun setCustomTheme(theme: CustomTheme) {
+        persist { preferences ->
+            preferences[CUSTOM_THEME] = CustomThemeCodec.encode(theme)
+            preferences[COLOR_PALETTE] = ColorPalette.CUSTOM.name
+        }
+    }
+
+    /** Forgets the imported theme; if it was in use, the app goes back to Markleaf green. */
+    suspend fun removeCustomTheme() {
+        persist { preferences ->
+            preferences.remove(CUSTOM_THEME)
+            if (preferences[COLOR_PALETTE] == ColorPalette.CUSTOM.name) {
+                preferences[COLOR_PALETTE] = ColorPalette.MARKLEAF_GREEN.name
+            }
         }
     }
 
@@ -809,6 +832,7 @@ class AppSettingsRepository internal constructor(
         val SYNC_LAST_SYNCED_AT = longPreferencesKey("sync_last_synced_at")
         val SYNC_FILE_EXTENSION = stringPreferencesKey("sync_file_extension")
         val COLOR_PALETTE = stringPreferencesKey("color_palette")
+        val CUSTOM_THEME = stringPreferencesKey("custom_theme")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val WIDGET_OPACITY = stringPreferencesKey("widget_opacity")
         val WIDGET_CUSTOM_COLOR = intPreferencesKey("widget_custom_color")

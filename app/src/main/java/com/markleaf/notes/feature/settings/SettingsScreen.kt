@@ -66,6 +66,7 @@ import com.markleaf.notes.data.sync.syncFolderUriOrNull
 import com.markleaf.notes.data.sync.mirrorMetadata
 import com.markleaf.notes.feature.sync.rememberSyncFolderLinker
 import com.markleaf.notes.util.ExportAllNotes
+import com.markleaf.notes.ui.theme.themeFileText
 import com.markleaf.notes.util.TagParser
 import com.markleaf.notes.widget.WidgetRefresh
 import java.text.NumberFormat
@@ -188,6 +189,47 @@ internal fun SettingsScreen(
                     CustomFontStore.ImportResult.Unreadable ->
                         Toast.makeText(context, R.string.font_custom_unreadable, Toast.LENGTH_LONG).show()
                 }
+            }
+        }
+    }
+    // #679: a colour theme as a JSON file, in and out through the system
+    // picker. An imported theme is checked before it is stored, and storing it
+    // switches the app to it.
+    val importThemeLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { themeUri ->
+        if (themeUri != null) {
+            scope.launch {
+                val result = withContext(Dispatchers.IO) { CustomThemeFile.read(context, themeUri) }
+                when (result) {
+                    is CustomThemeFile.ImportResult.Imported -> settingsRepository.setCustomTheme(result.theme)
+                    is CustomThemeFile.ImportResult.Rejected -> {
+                        val message = if (result.detail != null) {
+                            context.getString(result.message, result.detail)
+                        } else {
+                            context.getString(result.message)
+                        }
+                        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
+    }
+    val exportThemeLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { themeUri ->
+        if (themeUri != null) {
+            scope.launch {
+                val text = themeFileText(
+                    theme = settingsRepository.settings.first().customTheme,
+                    fallbackName = context.getString(R.string.theme_markleaf_green)
+                )
+                val saved = withContext(Dispatchers.IO) { CustomThemeFile.write(context, themeUri, text) }
+                Toast.makeText(
+                    context,
+                    if (saved) R.string.custom_theme_exported else R.string.custom_theme_export_failed,
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
     }
@@ -382,7 +424,14 @@ internal fun SettingsScreen(
     val pageContent: @Composable (SettingsCategory, SectionAnchors) -> Unit = { section, anchors ->
             when (section) {
                 SettingsCategory.APPEARANCE ->
-                    AppearanceSettings(appSettings, settingsRepository, scope, anchors)
+                    AppearanceSettings(
+                        appSettings = appSettings,
+                        settingsRepository = settingsRepository,
+                        scope = scope,
+                        anchors = anchors,
+                        onImportTheme = { importThemeLauncher.launch(CustomThemeFile.MIME_TYPES) },
+                        onExportTheme = { exportThemeLauncher.launch(CustomThemeFile.SUGGESTED_NAME) }
+                    )
                 SettingsCategory.EDITOR -> EditorSettings(
                     appSettings = appSettings,
                     settingsRepository = settingsRepository,

@@ -26,7 +26,11 @@ internal enum class SettingsItem(
     ),
     COLOR_PALETTE(
         SettingsCategory.APPEARANCE, R.string.color_palette_label, R.string.theme_description,
-        listOf(R.string.theme_markleaf_green, R.string.theme_material_you)
+        listOf(R.string.theme_markleaf_green, R.string.theme_material_you, R.string.theme_custom)
+    ),
+    CUSTOM_THEME(
+        SettingsCategory.APPEARANCE, R.string.custom_theme_label, R.string.custom_theme_description,
+        listOf(R.string.custom_theme_import, R.string.custom_theme_export)
     ),
     WIDGET_OPACITY(SettingsCategory.APPEARANCE, R.string.widget_opacity_label, R.string.widget_opacity_description),
     WIDGET_COLOR(

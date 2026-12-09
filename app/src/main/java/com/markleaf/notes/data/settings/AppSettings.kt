@@ -16,6 +16,9 @@ data class AppSettings(
      *  which is the pre-existing behaviour of following the system dark-mode
      *  setting, so an update changes nothing until opted into (#345). */
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    /** The theme file the reader imported, drawn while [colorPalette] is
+     *  [ColorPalette.CUSTOM]; null until one is imported (#679, D095). */
+    val customTheme: CustomTheme? = null,
     /** How opaque the home-screen widgets' background is. Defaults to
      *  [WidgetOpacity.OPAQUE], the solid card the widgets have always drawn,
      *  so an update changes nothing until opted into (#469). */
@@ -207,6 +210,18 @@ data class AppSettings(
      */
     val keepsFileNames: Boolean
         get() = syncKeepFileNames || noteTitleSource.isNamedByHand
+
+    /**
+     * The palette the app actually draws: [ColorPalette.CUSTOM] with no theme
+     * to draw (a restore that carried the choice but not a readable file) is
+     * Markleaf green, and Settings shows it as such.
+     */
+    val effectiveColorPalette: ColorPalette
+        get() = if (colorPalette == ColorPalette.CUSTOM && customTheme == null) ColorPalette.MARKLEAF_GREEN else colorPalette
+
+    /** The imported theme while it is the chosen palette, else null. */
+    val activeCustomTheme: CustomTheme?
+        get() = customTheme.takeIf { colorPalette == ColorPalette.CUSTOM }
 }
 
 /**
@@ -317,7 +332,13 @@ enum class ColorPalette {
     MARKLEAF_GREEN,
 
     /** System wallpaper-derived dynamic colors on Android 12+; falls back to green below S. */
-    MATERIAL_YOU
+    MATERIAL_YOU,
+
+    /**
+     * The imported [AppSettings.customTheme] (#679, D095); Markleaf green
+     * where it sets no colour, and wholly green when there is none.
+     */
+    CUSTOM
 }
 
 /**

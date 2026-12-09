@@ -113,7 +113,8 @@ object SidecarMigration {
                 createdAtMillis = parsed.createdAt?.toEpochMilli() ?: 0L,
                 pinned = parsed.pinned ?: false,
                 archived = parsed.archived ?: false,
-                color = parsed.color
+                color = parsed.color,
+                font = parsed.font
             )
             planned += PlannedStrip(file, noteId)
         }

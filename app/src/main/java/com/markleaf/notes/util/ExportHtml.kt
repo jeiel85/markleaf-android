@@ -5,6 +5,7 @@ import com.markleaf.notes.R
 import com.markleaf.notes.core.markdown.CalloutKind
 import com.markleaf.notes.data.settings.AppSettingsRepository
 import com.markleaf.notes.data.settings.EditorFont
+import com.markleaf.notes.data.settings.noteBodyFont
 import com.markleaf.notes.domain.model.Note
 import kotlinx.coroutines.flow.first
 import java.util.Base64
@@ -35,7 +36,7 @@ object ExportHtml {
         return renderDocument(
             note,
             untitled = context.getString(R.string.untitled),
-            bodyFont = settings.editorFont,
+            bodyFont = noteBodyFont(note.fontFamily, settings.editorFont),
             calloutLabel = { kind, raw -> ExportPdf.calloutLabel(context, kind, raw) },
             image = { destination -> images.source(destination)?.let(images::image) }
         )

@@ -29,7 +29,7 @@ import com.markleaf.notes.data.local.entity.TagEntity
         AttachmentEntity::class,
         NoteViewStateEntity::class
     ],
-    version = 19,
+    version = 20,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -328,6 +328,15 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        // v19 → v20 (#692, D096): a note's own body font. Nullable and not
+        // backfilled: null is "the font chosen in Settings", which is what every
+        // note used before the column existed.
+        private val MIGRATION_19_20 = object : Migration(19, 20) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `notes` ADD COLUMN `fontFamily` TEXT")
+            }
+        }
+
         internal val ALL_MIGRATIONS = arrayOf(
             MIGRATION_4_5,
             MIGRATION_5_6,
@@ -344,7 +353,8 @@ abstract class AppDatabase : RoomDatabase() {
             MIGRATION_15_16,
             MIGRATION_16_17,
             MIGRATION_17_18,
-            MIGRATION_18_19
+            MIGRATION_18_19,
+            MIGRATION_19_20
         )
     }
 }

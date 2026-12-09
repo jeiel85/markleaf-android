@@ -43,7 +43,9 @@ data class NoteEntity(
      *  substring, which pinned the label to one hardcoded language. */
     val isConflictCopy: Boolean = false,
     /** `#RRGGBB`, or null for the theme's background (#618, D089). */
-    val backgroundColor: String? = null
+    val backgroundColor: String? = null,
+    /** `sans`, `serif` or `monospace`, or null for the app's font (#692, D096). */
+    val fontFamily: String? = null
 )
 
 fun NoteEntity.toDomain(): Note {
@@ -64,7 +66,8 @@ fun NoteEntity.toDomain(): Note {
         remoteSeenAt = remoteSeenAt?.let { Instant.ofEpochMilli(it) },
         locked = locked,
         isConflictCopy = isConflictCopy,
-        backgroundColor = backgroundColor
+        backgroundColor = backgroundColor,
+        fontFamily = fontFamily
     )
 }
 
@@ -85,6 +88,7 @@ fun Note.toEntity(): NoteEntity {
         remoteSeenAt = remoteSeenAt?.toEpochMilli(),
         locked = locked,
         isConflictCopy = isConflictCopy,
-        backgroundColor = backgroundColor
+        backgroundColor = backgroundColor,
+        fontFamily = fontFamily
     )
 }

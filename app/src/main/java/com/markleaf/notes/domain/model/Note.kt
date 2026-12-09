@@ -45,5 +45,10 @@ data class Note(
     /** The note's own background colour (#618) as `#RRGGBB`, or null for the
      *  theme's. Always in [com.markleaf.notes.core.text.NoteColors.normalize]'s
      *  form; it travels with the note in its frontmatter or sidecar entry (D089). */
-    val backgroundColor: String? = null
+    val backgroundColor: String? = null,
+    /** The note's own body font (#692): `sans`, `serif` or `monospace`, or null
+     *  for the font chosen in Settings. Always in
+     *  [com.markleaf.notes.core.text.NoteFonts.normalize]'s form; it travels with
+     *  the note like [backgroundColor] (D096). */
+    val fontFamily: String? = null
 )

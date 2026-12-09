@@ -120,6 +120,9 @@
     <string name="note_color_sample">Your note on this colour</string>
     <string name="note_color_apply">Apply</string>
     <string name="note_color_remove">Remove colour</string>
+    <string name="note_font">Note font</string>
+    <string name="note_font_app">App font</string>
+    <string name="note_font_description">Only this note. The font for all notes is set in Settings.</string>
     <string name="heading">Heading</string>
     <string name="bullet_list">Bullet list</string>
     <string name="ordered_list">Numbered list</string>

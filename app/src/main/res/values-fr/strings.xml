@@ -112,6 +112,9 @@
     <string name="note_color_sample">Votre note sur cette couleur</string>
     <string name="note_color_apply">Appliquer</string>
     <string name="note_color_remove">Retirer la couleur</string>
+    <string name="note_font">Police de la note</string>
+    <string name="note_font_app">Police de l\'app</string>
+    <string name="note_font_description">Pour cette note seulement. La police de toutes les notes se règle dans les paramètres.</string>
     <string name="heading">Titre</string>
     <string name="bullet_list">Liste à puces</string>
     <string name="ordered_list">Liste numérotée</string>

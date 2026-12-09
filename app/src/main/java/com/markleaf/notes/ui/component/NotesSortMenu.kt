@@ -21,11 +21,14 @@ import com.markleaf.notes.data.settings.NotesSortMode
 /**
  * The top-bar sort button and its menu, shared by the notes list (#191) and the
  * archive (#592). Each screen keeps its own setting; this only draws the choice.
+ * Only the notes list offers the custom order ([includeManual], #698): the
+ * archive has no Move up / Move down to arrange it with.
  */
 @Composable
 internal fun NotesSortMenuButton(
     sortMode: NotesSortMode,
-    onSortModeChange: (NotesSortMode) -> Unit
+    onSortModeChange: (NotesSortMode) -> Unit,
+    includeManual: Boolean = false
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box {
@@ -39,20 +42,22 @@ internal fun NotesSortMenuButton(
             expanded = expanded,
             onDismissRequest = { expanded = false }
         ) {
-            NotesSortMode.entries.forEach { mode ->
-                DropdownMenuItem(
-                    leadingIcon = {
-                        if (mode == sortMode) {
-                            Icon(Icons.Default.Check, contentDescription = null)
+            NotesSortMode.entries
+                .filter { includeManual || it != NotesSortMode.MANUAL }
+                .forEach { mode ->
+                    DropdownMenuItem(
+                        leadingIcon = {
+                            if (mode == sortMode) {
+                                Icon(Icons.Default.Check, contentDescription = null)
+                            }
+                        },
+                        text = { Text(stringResource(mode.labelResId())) },
+                        onClick = {
+                            expanded = false
+                            onSortModeChange(mode)
                         }
-                    },
-                    text = { Text(stringResource(mode.labelResId())) },
-                    onClick = {
-                        expanded = false
-                        onSortModeChange(mode)
-                    }
-                )
-            }
+                    )
+                }
         }
     }
 }
@@ -64,4 +69,5 @@ private fun NotesSortMode.labelResId(): Int = when (this) {
     NotesSortMode.TITLE_DESC -> R.string.sort_title_za
     NotesSortMode.CREATED_DESC -> R.string.sort_created_newest
     NotesSortMode.CREATED_ASC -> R.string.sort_created_oldest
+    NotesSortMode.MANUAL -> R.string.sort_manual
 }

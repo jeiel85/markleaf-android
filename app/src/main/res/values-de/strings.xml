@@ -204,6 +204,7 @@
     <string name="sort_title_za">Titel Z bis A</string>
     <string name="sort_created_newest">Neueste Erstellung zuerst</string>
     <string name="sort_created_oldest">Älteste Erstellung zuerst</string>
+    <string name="sort_manual">Eigene Reihenfolge</string>
     <string name="tag_result_format">#%1$s</string>
     <string name="no_tags_yet">Noch keine Tags</string>
     <string name="tags_empty_hint">Tippe #Tags in eine Notiz, um sie zu organisieren</string>
@@ -568,6 +569,8 @@
     <string name="locked_notes_title">Gesperrte Notizen</string>
     <string name="move_to_locked">Nach Gesperrt verschieben</string>
     <string name="duplicate_note">Duplizieren</string>
+    <string name="move_note_up">Nach oben</string>
+    <string name="move_note_down">Nach unten</string>
     <string name="duplicate_note_failed">Notiz konnte nicht dupliziert werden</string>
     <string name="note_duplicated">Notiz dupliziert</string>
     <string name="open_duplicated_note">Öffnen</string>

@@ -7,14 +7,17 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -35,11 +38,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -49,13 +54,18 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.markleaf.notes.R
+import com.markleaf.notes.core.markdown.SimpleMarkdownPreview
+import com.markleaf.notes.core.markdown.preview.LocalPreviewStrikeCheckedTasks
+import com.markleaf.notes.core.markdown.preview.MarkdownPreviewList
 import com.markleaf.notes.ui.component.EmptyState
 import com.markleaf.notes.ui.component.SelectionMark
 import com.markleaf.notes.ui.component.SelectionTopAppBar
@@ -110,6 +120,17 @@ fun TrashScreen(
     // dialog deletes exactly what it counted, as Empty trash does (#566).
     var pickedToDelete by remember { mutableStateOf<List<Note>?>(null) }
     val selectLabel = stringResource(R.string.select)
+    val previewLabel = stringResource(R.string.preview)
+
+    // The note opened from its row to read in full before restoring or
+    // deleting it (#703). Kept by id so the screen follows the list: once the
+    // note leaves the trash — restored, deleted, or purged by the retention
+    // sweep — there is nothing to show and the list comes back.
+    var previewNoteId by rememberSaveable { mutableStateOf<String?>(null) }
+    val previewNote = previewNoteId?.let { id -> trashedNotes.firstOrNull { it.id == id } }
+    LaunchedEffect(trashedNotes) {
+        if (trashedNotes.isNotEmpty() && previewNote == null) previewNoteId = null
+    }
 
     // Deleting forever drops the Room row; the attachment bytes and the
     // sync-folder file are cleaned up here, where the context and settings are.
@@ -134,7 +155,25 @@ fun TrashScreen(
         }
     }
 
-    Scaffold(
+    val shownPreview = previewNote
+    if (shownPreview != null) {
+        BackHandler { previewNoteId = null }
+        TrashNotePreview(
+            note = shownPreview,
+            strikeCheckedItems = appSettings.strikeCheckedItems,
+            contentMaxWidth = appSettings.lineWidth.maxWidthDp.dp,
+            onBack = { previewNoteId = null },
+            onRestore = {
+                viewModel.restoreFromTrash(shownPreview.id)
+                previewNoteId = null
+            },
+            // The same confirmation as the row's Delete.
+            onDelete = {
+                noteToDelete = shownPreview
+                showDeleteConfirm.value = true
+            }
+        )
+    } else Scaffold(
         topBar = {
             if (selection.active) {
                 SelectionTopAppBar(
@@ -237,15 +276,25 @@ fun TrashScreen(
                                             onLongClick = { selection.toggle(note.id) }
                                         ).semantics(mergeDescendants = true) { selected = checked }
                                     } else {
-                                        // Otherwise a tap still does nothing and the
-                                        // row's own buttons stay separate targets, so
-                                        // only a long press is added, with a label for
-                                        // TalkBack's "double-tap and hold".
+                                        // Otherwise a tap opens the note to read in
+                                        // full (#703) and a long press starts a
+                                        // selection. Gestures plus semantics actions
+                                        // rather than a clickable, so the row's own
+                                        // buttons and title stay separate targets
+                                        // (#298); the labels are what TalkBack reads
+                                        // for "double-tap" and "double-tap and hold".
                                         Modifier
                                             .pointerInput(note.id) {
-                                                detectTapGestures(onLongPress = { selection.start(note.id) })
+                                                detectTapGestures(
+                                                    onTap = { previewNoteId = note.id },
+                                                    onLongPress = { selection.start(note.id) }
+                                                )
                                             }
                                             .semantics {
+                                                onClick(label = previewLabel) {
+                                                    previewNoteId = note.id
+                                                    true
+                                                }
                                                 onLongClick(label = selectLabel) {
                                                     selection.start(note.id)
                                                     true
@@ -310,6 +359,7 @@ fun TrashScreen(
                     val note = noteToDelete
                     showDeleteConfirm.value = false
                     if (note != null) {
+                        if (note.id == previewNoteId) previewNoteId = null
                         deleteForever(listOf(note))
                     }
                 }) {
@@ -369,5 +419,98 @@ fun TrashScreen(
                 }
             }
         )
+    }
+}
+
+/**
+ * A trashed note read in full (#703): the list shows two lines of it, which is
+ * often not enough to tell whether it is worth keeping. Rendered like the
+ * editor's preview but read-only — no checkbox toggling, no links followed —
+ * since a trashed note is not edited in place; Restore brings it back to edit.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun TrashNotePreview(
+    note: Note,
+    onBack: () -> Unit,
+    onRestore: () -> Unit,
+    onDelete: () -> Unit,
+    strikeCheckedItems: Boolean = false,
+    /** The reading measure the editor honours on wide screens; unconstrained on a phone. */
+    contentMaxWidth: Dp = Dp.Unspecified
+) {
+    val lines = remember(note.contentMarkdown) { SimpleMarkdownPreview.parse(note.contentMarkdown) }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Column {
+                        Text(
+                            text = if (note.title.isBlank()) stringResource(R.string.untitled_parenthesized) else note.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        // Says where the note is: nothing else on this screen
+                        // tells the reader it cannot be edited from here.
+                        Text(
+                            text = stringResource(R.string.trash),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1
+                        )
+                    }
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_back),
+                            contentDescription = stringResource(R.string.back)
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = onRestore) {
+                        Icon(Icons.Default.RestoreFromTrash, contentDescription = stringResource(R.string.restore))
+                    }
+                    IconButton(onClick = onDelete) {
+                        Icon(Icons.Default.DeleteForever, contentDescription = stringResource(R.string.delete_forever))
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.onBackground
+                )
+            )
+        }
+    ) { paddingValues ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .background(MaterialTheme.colorScheme.background),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            // Opening a `<details>` section writes nothing back (#403), so it
+            // is offered here as in the file viewer.
+            var toggledSectionIds by remember(note.id) { mutableStateOf<Set<Int>>(emptySet()) }
+            CompositionLocalProvider(LocalPreviewStrikeCheckedTasks provides strikeCheckedItems) {
+                MarkdownPreviewList(
+                    lines = lines,
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .widthIn(max = contentMaxWidth),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+                    toggledSectionIds = toggledSectionIds,
+                    onToggleSection = { id ->
+                        toggledSectionIds = if (id in toggledSectionIds) {
+                            toggledSectionIds - id
+                        } else {
+                            toggledSectionIds + id
+                        }
+                    }
+                )
+            }
+        }
     }
 }

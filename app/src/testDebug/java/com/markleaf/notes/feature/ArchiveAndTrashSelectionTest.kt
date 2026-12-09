@@ -96,9 +96,11 @@ class ArchiveAndTrashSelectionTest {
             }
         }
         waitForText("Alpha")
-        // Outside a selection a tap does nothing, as before.
+        // Outside a selection a tap opens the note to read (#703), and Back
+        // returns to the list without starting a selection.
         composeRule.onNodeWithText("Alpha").performClick()
-        composeRule.onNodeWithText(str(R.string.trash)).assertExists()
+        composeRule.onNodeWithContentDescription(str(R.string.back)).performClick()
+        composeRule.onNodeWithText(str(R.string.empty_trash)).assertExists()
 
         composeRule.onNodeWithText("Alpha").performTouchInput { longClick() }
         composeRule.onNodeWithText(plural(R.plurals.notes_selected, 1)).assertExists()

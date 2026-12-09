@@ -283,7 +283,7 @@ internal fun PresetSwatches(selectedColor: Int, onPick: (Int) -> Unit, presets: 
 }
 
 @Composable
-private fun Swatch(color: Int, modifier: Modifier, selected: Boolean = false) {
+internal fun Swatch(color: Int, modifier: Modifier, selected: Boolean = false) {
     Box(
         modifier
             .background(Color(color), CircleShape)

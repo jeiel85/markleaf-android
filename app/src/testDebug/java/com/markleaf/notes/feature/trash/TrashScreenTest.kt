@@ -2,10 +2,14 @@ package com.markleaf.notes.feature.trash
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.markleaf.notes.R
 import com.markleaf.notes.domain.model.Note
@@ -27,7 +31,8 @@ import org.robolectric.annotation.GraphicsMode
  * Regression tests for #298: with a long note title the trash row used to give
  * the title the whole width, squeezing the Recover/Delete actions into the last
  * ~150dp of the row — overlapped by the title and easy to miss or tap wrong.
- * Also covers the "Empty trash" action (#566).
+ * Also covers the "Empty trash" action (#566) and reading a trashed note in
+ * full before restoring or deleting it (#703).
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -138,6 +143,79 @@ class TrashScreenTest {
             .assertDoesNotExist()
     }
 
+    // #703: a tap opens the whole note, read-only, with Restore and Delete in
+    // its top bar.
+    @Test
+    fun tappingANoteShowsItsWholeBody() {
+        val body = "# Groceries\n\nmilk\n\nA last paragraph the two-line list row never shows"
+        setTrashContent(FakeNoteRepository(listOf(trashedNote("a", "Groceries", body))))
+        waitForText("Groceries")
+
+        composeRule.onNodeWithText("Groceries").performClick()
+
+        composeRule.onNodeWithText("A last paragraph the two-line list row never shows").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(str(R.string.restore)).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(str(R.string.delete_forever)).assertIsDisplayed()
+        // The list's own actions are gone while the note is open.
+        composeRule.onNodeWithText(str(R.string.empty_trash)).assertDoesNotExist()
+    }
+
+    @Test
+    fun restoringFromThePreviewRestoresThatNoteAndReturnsToTheList() {
+        val repository = FakeNoteRepository(listOf(trashedNote("a", "First"), trashedNote("b", "Second")))
+        setTrashContent(repository)
+        waitForText("Second")
+
+        composeRule.onNodeWithText("Second").performClick()
+        composeRule.onNodeWithContentDescription(str(R.string.restore)).performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(listOf("b"), repository.restored)
+        composeRule.onNodeWithText(str(R.string.empty_trash)).assertIsDisplayed()
+    }
+
+    @Test
+    fun deletingFromThePreviewAsksFirstThenDeletesThatNote() {
+        val repository = FakeNoteRepository(listOf(trashedNote("a", "First"), trashedNote("b", "Second")))
+        setTrashContent(repository)
+        waitForText("Second")
+
+        composeRule.onNodeWithText("Second").performClick()
+        composeRule.onNodeWithContentDescription(str(R.string.delete_forever)).performClick()
+        composeRule.onNodeWithText(str(R.string.delete_forever_message)).assertIsDisplayed()
+        assertTrue("Nothing is deleted before confirming", repository.deletedForever.isEmpty())
+
+        // The dialog's confirm button; the top-bar icon carries the label only
+        // as a content description.
+        composeRule.onNodeWithText(str(R.string.delete_forever)).performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(listOf("b"), repository.deletedForever)
+    }
+
+    // Back from a note opened far down the list lands where the reader was,
+    // not at the top: the list leaves composition while the note is open.
+    @Test
+    fun backFromThePreviewKeepsTheListWhereItWas() {
+        setTrashContent(FakeNoteRepository((1..40).map { trashedNote("n$it", "Note $it") }))
+        waitForText("Note 1")
+
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("Note 35"))
+        composeRule.onNodeWithText("Note 35").performClick()
+        composeRule.onNodeWithContentDescription(str(R.string.back)).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("Note 35").assertIsDisplayed()
+    }
+
+    private fun str(id: Int) = composeRule.activity.getString(id)
+
+    private fun waitForText(text: String) {
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
     private fun setTrashContent(repository: FakeNoteRepository) {
         val viewModel = TrashViewModel(repository)
         composeRule.setContent {
@@ -147,10 +225,10 @@ class TrashScreenTest {
         }
     }
 
-    private fun trashedNote(id: String, title: String) = Note(
+    private fun trashedNote(id: String, title: String, body: String = "body") = Note(
         id = id,
         title = title,
-        contentMarkdown = "body",
+        contentMarkdown = body,
         excerpt = "",
         createdAt = Instant.now(),
         updatedAt = Instant.now(),
@@ -173,6 +251,7 @@ class TrashScreenTest {
         constructor(note: Note) : this(listOf(note))
 
         val deletedForever = mutableListOf<String>()
+        val restored = mutableListOf<String>()
 
         override fun observeNotes(): Flow<List<Note>> = flowOf(emptyList())
         override suspend fun getNote(noteId: String): Note? = null
@@ -188,7 +267,9 @@ class TrashScreenTest {
         override suspend fun moveToTrash(noteId: String) = Unit
         override suspend fun setPinned(noteId: String, pinned: Boolean) = Unit
         override suspend fun setArchived(noteId: String, archived: Boolean) = Unit
-        override suspend fun restoreFromTrash(noteId: String) = Unit
+        override suspend fun restoreFromTrash(noteId: String) {
+            restored += noteId
+        }
         override suspend fun deleteForever(noteId: String) {
             deletedForever += noteId
         }

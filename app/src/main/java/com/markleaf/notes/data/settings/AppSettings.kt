@@ -25,6 +25,10 @@ data class AppSettings(
      *  as opaque ARGB. Null — the default — keeps them on the app's palette,
      *  which is what they have always drawn (#469). */
     val widgetCustomColor: Int? = null,
+    /** The background of every note without a colour of its own, as `#RRGGBB`
+     *  (#699). A note's own colour (D089) still wins over it. Null — the
+     *  default — leaves those notes on the theme, as they have always been. */
+    val defaultNoteColor: String? = null,
     /** Editor and preview text scale. Defaults to [EditorFontSize.MEDIUM]
      *  (scale 1.0), which renders exactly as before (#346). */
     val editorFontSize: EditorFontSize = EditorFontSize.MEDIUM,

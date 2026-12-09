@@ -1,7 +1,9 @@
 package com.markleaf.notes.feature.editor
 
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextDecoration
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -152,5 +154,31 @@ class EditorFormattingParityTest {
 
         val prose = TextFieldValue("one\ntwo", selection = TextRange(0, 7))
         assertTrue(EditorFormattingAction.CALLOUT.applyTo(prose, today) is EditorFormattingResult.Edited)
+    }
+
+    /**
+     * Input: the inline rows (#709). Output: each shows a sample between its
+     * marks, and only that sample takes the effect, so `~~Aa~~` reads as the
+     * marks around struck-through text rather than as two bare pairs.
+     */
+    @Test
+    fun inlineRowsShowASampleBetweenTheirMarks() {
+        assertEquals("**Aa**", formattingActionSyntax(EditorFormattingAction.BOLD, ""))
+        assertEquals("*Aa*", formattingActionSyntax(EditorFormattingAction.ITALIC, ""))
+        assertEquals("~~Aa~~", formattingActionSyntax(EditorFormattingAction.STRIKETHROUGH, ""))
+        assertEquals("==Aa==", formattingActionSyntax(EditorFormattingAction.HIGHLIGHT, ""))
+        assertEquals("`Aa`", formattingActionSyntax(EditorFormattingAction.INLINE_CODE, ""))
+
+        val strike = SpanStyle(textDecoration = TextDecoration.LineThrough)
+        val styled = styledFormattingSyntax("~~Aa~~", strike)
+        assertEquals("~~Aa~~", styled.text)
+        assertEquals(1, styled.spanStyles.size)
+        assertEquals(strike, styled.spanStyles.single().item)
+        assertEquals(2, styled.spanStyles.single().start)
+        assertEquals(4, styled.spanStyles.single().end)
+
+        // Rows without a sample, or without a style, stay plain.
+        assertTrue(styledFormattingSyntax("- [ ]", strike).spanStyles.isEmpty())
+        assertTrue(styledFormattingSyntax("~~Aa~~", null).spanStyles.isEmpty())
     }
 }

@@ -87,8 +87,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -744,7 +749,7 @@ private fun FormattingActionRow(
         // user's Date format, and a long one at a large font would otherwise
         // take the whole row and leave its label no width (Codex on #686).
         Text(
-            text = item.syntax,
+            text = styledFormattingSyntax(item.syntax, formattingSampleStyle(item.action)),
             style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
             color = contentColor,
             maxLines = 1,
@@ -836,17 +841,25 @@ internal val formattingPanelActions: List<EditorFormattingAction>
 private val FORMATTING_SYNTAX_MAX_WIDTH = 144.dp
 
 /**
+ * The word an inline row shows between its marks (#709), drawn with the effect
+ * the marks give it (see [formattingSampleStyle]): `~~Aa~~` with "Aa" struck
+ * through. Letters rather than a word so it reads the same in every language,
+ * and it echoes the panel's "Aa" button.
+ */
+internal const val FORMATTING_INLINE_SAMPLE = "Aa"
+
+/**
  * The Markdown [action] writes, in the `/` menu's short form (#667). The rows
  * that also have a `/` command use exactly what the menu shows beside it (see
  * `quickInsertDisplayItems`); the inline ones wrap a selection, so they show
- * the pair of marks they put around it.
+ * the pair of marks they put around [FORMATTING_INLINE_SAMPLE] (#709).
  */
 internal fun formattingActionSyntax(action: EditorFormattingAction, dateExample: String): String = when (action) {
-    EditorFormattingAction.BOLD -> "** **"
-    EditorFormattingAction.ITALIC -> "* *"
-    EditorFormattingAction.STRIKETHROUGH -> "~~ ~~"
-    EditorFormattingAction.HIGHLIGHT -> "== =="
-    EditorFormattingAction.INLINE_CODE -> "` `"
+    EditorFormattingAction.BOLD -> "**$FORMATTING_INLINE_SAMPLE**"
+    EditorFormattingAction.ITALIC -> "*$FORMATTING_INLINE_SAMPLE*"
+    EditorFormattingAction.STRIKETHROUGH -> "~~$FORMATTING_INLINE_SAMPLE~~"
+    EditorFormattingAction.HIGHLIGHT -> "==$FORMATTING_INLINE_SAMPLE=="
+    EditorFormattingAction.INLINE_CODE -> "`$FORMATTING_INLINE_SAMPLE`"
     EditorFormattingAction.LINK -> "[]()"
     EditorFormattingAction.WIKILINK -> "[[ ]]"
     EditorFormattingAction.HEADING -> "#"
@@ -863,6 +876,32 @@ internal fun formattingActionSyntax(action: EditorFormattingAction, dateExample:
     EditorFormattingAction.RECORD_AUDIO -> "🎙"
     EditorFormattingAction.DATE -> dateExample
     EditorFormattingAction.PICK_DATE -> "…"
+}
+
+/**
+ * What an inline row's sample looks like once its marks apply (#709), as the
+ * editor draws it: bold, italic, struck through, on the highlight band, or on
+ * the inline-code tint. Null for the rows that are not an inline wrap.
+ */
+@Composable
+private fun formattingSampleStyle(action: EditorFormattingAction): SpanStyle? = when (action) {
+    EditorFormattingAction.BOLD -> SpanStyle(fontWeight = FontWeight.Bold)
+    EditorFormattingAction.ITALIC -> SpanStyle(fontStyle = FontStyle.Italic)
+    EditorFormattingAction.STRIKETHROUGH -> SpanStyle(textDecoration = TextDecoration.LineThrough)
+    EditorFormattingAction.HIGHLIGHT -> SpanStyle(background = MaterialTheme.colorScheme.tertiaryContainer)
+    EditorFormattingAction.INLINE_CODE ->
+        SpanStyle(background = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.1f))
+    else -> null
+}
+
+/** [syntax] with [sampleStyle] on its [FORMATTING_INLINE_SAMPLE], or plain when either is missing. */
+internal fun styledFormattingSyntax(syntax: String, sampleStyle: SpanStyle?): AnnotatedString {
+    val start = syntax.indexOf(FORMATTING_INLINE_SAMPLE)
+    if (sampleStyle == null || start < 0) return AnnotatedString(syntax)
+    return buildAnnotatedString {
+        append(syntax)
+        addStyle(sampleStyle, start, start + FORMATTING_INLINE_SAMPLE.length)
+    }
 }
 
 @Composable

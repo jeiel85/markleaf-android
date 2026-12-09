@@ -120,6 +120,9 @@
     <string name="note_color_sample">Заметка на этом цвете</string>
     <string name="note_color_apply">Применить</string>
     <string name="note_color_remove">Убрать цвет</string>
+    <string name="note_font">Шрифт заметки</string>
+    <string name="note_font_app">Шрифт приложения</string>
+    <string name="note_font_description">Только для этой заметки. Шрифт всех заметок задаётся в настройках.</string>
     <string name="heading">Заголовок</string>
     <string name="bullet_list">Маркированный список</string>
     <string name="ordered_list">Нумерованный список</string>

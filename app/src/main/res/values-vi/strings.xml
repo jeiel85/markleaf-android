@@ -113,6 +113,9 @@
     <string name="note_color_sample">Ghi chú của bạn trên màu này</string>
     <string name="note_color_apply">Áp dụng</string>
     <string name="note_color_remove">Bỏ màu</string>
+    <string name="note_font">Phông chữ ghi chú</string>
+    <string name="note_font_app">Phông chữ ứng dụng</string>
+    <string name="note_font_description">Chỉ áp dụng cho ghi chú này. Phông chữ của mọi ghi chú được đặt trong Cài đặt.</string>
     <string name="heading">Tiêu đề mục</string>
     <string name="bullet_list">Danh sách dấu đầu dòng</string>
     <string name="ordered_list">Danh sách đánh số</string>

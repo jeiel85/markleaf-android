@@ -11,6 +11,7 @@ import com.markleaf.notes.R
 import com.markleaf.notes.core.font.CustomFontStore
 import com.markleaf.notes.data.settings.AppSettingsRepository
 import com.markleaf.notes.data.settings.EditorFont
+import com.markleaf.notes.data.settings.noteBodyFont
 import com.markleaf.notes.core.markdown.CalloutHead
 import com.markleaf.notes.core.markdown.CalloutKind
 import com.markleaf.notes.core.markdown.CommonMarkPreviewAdapter
@@ -96,8 +97,10 @@ object ExportPdf {
         val title = note.title.ifBlank { untitled }
         // The PDF is set in the font the note is written in (#568).
         val settings = AppSettingsRepository(context.applicationContext).settings.first()
+        // The note's own font when it has one (#692).
+        val bodyFont = noteBodyFont(note.fontFamily, settings.editorFont)
         val customFont = withContext(Dispatchers.IO) {
-            if (settings.editorFont == EditorFont.CUSTOM) {
+            if (bodyFont == EditorFont.CUSTOM) {
                 CustomFontStore.file(context, settings.customFontFile)
             } else {
                 null
@@ -108,7 +111,7 @@ object ExportPdf {
             renderDocument(
                 note,
                 untitled,
-                bodyFont = settings.editorFont,
+                bodyFont = bodyFont,
                 hasCustomFont = customFont != null,
                 calloutLabel = { kind, raw -> calloutLabel(context, kind, raw) },
                 imageSource = images::source

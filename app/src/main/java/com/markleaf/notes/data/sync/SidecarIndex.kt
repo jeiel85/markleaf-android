@@ -1,6 +1,7 @@
 package com.markleaf.notes.data.sync
 
 import com.markleaf.notes.core.text.NoteColors
+import com.markleaf.notes.core.text.NoteFonts
 import java.security.MessageDigest
 import org.json.JSONArray
 import org.json.JSONObject
@@ -101,6 +102,8 @@ object SidecarIndex {
                     // Only when set, so an index for notes without colours is
                     // byte-for-byte what it was before (#618).
                     entry.color?.let { put(KEY_COLOR, it) }
+                    // Likewise only when set (#692).
+                    entry.font?.let { put(KEY_FONT, it) }
                 }
             )
         }
@@ -150,7 +153,8 @@ object SidecarIndex {
                         createdAtMillis = obj.optLong(KEY_CREATED, 0L),
                         pinned = obj.optBoolean(KEY_PINNED, false),
                         archived = obj.optBoolean(KEY_ARCHIVED, false),
-                        color = NoteColors.normalize(obj.optString(KEY_COLOR))
+                        color = NoteColors.normalize(obj.optString(KEY_COLOR)),
+                        font = NoteFonts.normalize(obj.optString(KEY_FONT))
                     )
                 )
             }
@@ -207,6 +211,7 @@ object SidecarIndex {
     private const val KEY_PINNED = "pinned"
     private const val KEY_ARCHIVED = "archived"
     private const val KEY_COLOR = "color"
+    private const val KEY_FONT = "font"
 }
 
 /**
@@ -316,7 +321,10 @@ data class SidecarEntry(
     val archived: Boolean,
     /** The note's background colour, `#RRGGBB` (#618). Like [pinned], read when
      *  the note first arrives on a device; see D089. */
-    val color: String? = null
+    val color: String? = null,
+    /** The note's body font, `sans`, `serif` or `monospace` (#692). Read like
+     *  [color]; see D096. */
+    val font: String? = null
 )
 
 /** One index file's contents. */

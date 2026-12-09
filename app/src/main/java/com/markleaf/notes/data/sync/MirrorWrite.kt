@@ -144,7 +144,8 @@ internal object MirrorWrite {
                 createdAtMillis = note.createdAt.toEpochMilli(),
                 pinned = note.pinned,
                 archived = note.archived,
-                color = note.backgroundColor
+                color = note.backgroundColor,
+                font = note.fontFamily
             )
             SidecarStore.write(context, folder, deviceId, ownEntries.values)
             onFileName(cached.name)
@@ -188,7 +189,8 @@ internal object MirrorWrite {
             createdAtMillis = note.createdAt.toEpochMilli(),
             pinned = note.pinned,
             archived = note.archived,
-            color = note.backgroundColor
+            color = note.backgroundColor,
+            font = note.fontFamily
         )
         // Remembered so the next save of this note takes the fast path above.
         MirrorFileLookup.MirrorFileCache.remember(folder.uri, note.id, target.uri, finalName)

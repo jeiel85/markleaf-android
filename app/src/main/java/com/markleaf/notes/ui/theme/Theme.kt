@@ -180,7 +180,7 @@ private fun androidx.compose.material3.Typography.withContentTextDirection():
  * their explicit [FontFamily.Monospace] because they set it at the render site,
  * not via the theme default.
  */
-private fun androidx.compose.material3.Typography.withFontFamily(
+internal fun androidx.compose.material3.Typography.withFontFamily(
     family: FontFamily
 ): androidx.compose.material3.Typography = copy(
     displayLarge = displayLarge.copy(fontFamily = family),

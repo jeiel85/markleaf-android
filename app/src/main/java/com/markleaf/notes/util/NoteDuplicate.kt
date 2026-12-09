@@ -22,7 +22,7 @@ import java.util.UUID
 object NoteDuplicate {
 
     /**
-     * The copy's row, before it is saved. Same title, text, excerpt and colour;
+     * The copy's row, before it is saved. Same title, text, excerpt, colour and font;
      * new id and times; not pinned, archived, trashed, locked or a conflict copy;
      * no sync stamps, since the copy has never been written to the folder.
      *
@@ -40,7 +40,8 @@ object NoteDuplicate {
         excerpt = source.excerpt,
         createdAt = now,
         updatedAt = now.plusMillis(1),
-        backgroundColor = source.backgroundColor
+        backgroundColor = source.backgroundColor,
+        fontFamily = source.fontFamily
     )
 
     /**

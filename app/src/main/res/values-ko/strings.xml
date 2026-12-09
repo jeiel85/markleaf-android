@@ -112,6 +112,9 @@
     <string name="note_color_sample">이 색 위의 노트</string>
     <string name="note_color_apply">적용</string>
     <string name="note_color_remove">색 없애기</string>
+    <string name="note_font">노트 글꼴</string>
+    <string name="note_font_app">앱 글꼴</string>
+    <string name="note_font_description">이 노트에만 적용됩니다. 모든 노트의 글꼴은 설정에서 바꿉니다.</string>
     <string name="heading">제목</string>
     <string name="bullet_list">글머리 기호</string>
     <string name="ordered_list">번호 매기기</string>

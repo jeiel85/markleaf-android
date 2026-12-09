@@ -26,7 +26,8 @@ class NoteDuplicateTest {
         remoteSeenAt = then,
         locked = true,
         isConflictCopy = true,
-        backgroundColor = "#FFE0B2"
+        backgroundColor = "#FFE0B2",
+        fontFamily = "serif"
     )
 
     @Test
@@ -37,6 +38,7 @@ class NoteDuplicateTest {
         assertEquals("Template", copy.title)
         assertEquals("excerpt", copy.excerpt)
         assertEquals("#FFE0B2", copy.backgroundColor)
+        assertEquals("serif", copy.fontFamily)
         assertEquals(now, copy.createdAt)
         assertEquals(now.plusMillis(1), copy.updatedAt)
     }

@@ -2222,3 +2222,33 @@ Why:
 Not done (from #679, left for later if asked):
 - Several saved themes with names to switch between (#679 asked for three), rename, and a preview
   before applying. Per-component colours (drawer, toolbar, FAB …) beyond the M3 roles.
+
+### D096 - A Note's Font Is A Row Column And A `markleaf_font` Frontmatter Key, Built-In Faces Only
+
+Date: 2026-12-09. Request: #692. Proposed by the issue bot; the direction (D089's pattern, built-in
+faces only) was chosen by the maintainer on 2026-12-09. (Numbered after D094 and D095, proposed in
+#702 and #705.)
+
+Decision:
+- A note may have its own body font: `sans`, `serif` or `monospace`, stored as that text in a new
+  nullable `notes.fontFamily` column (Room v19 → v20, no backfill). Null is the font chosen in
+  Settings → Editor, which is what every existing note keeps.
+- It travels exactly like the background colour (D089): frontmatter `markleaf_font: serif`, a `font`
+  field on the sidecar entry, a `fontFamily` field in a full backup (D090), copied by Duplicate. Each
+  is written only when the note has a font. A header of ours without the key means "no font"; a file
+  without our header leaves the local font alone; a value that is no font we offer is dropped.
+- Changing it is an edit that moves `updatedAt`, as for the colour.
+- Picked from the editor's ⋮ → Note font. It is applied around the whole editor screen, inside the
+  note's colour, as the app font is applied around the whole app, and used by the HTML and PDF
+  export of that note.
+
+Why:
+- The font file a reader imports (#510) is stored on one device under a generated name. A note naming
+  it would name nothing on the next device or in Obsidian, so it is not offered; such a note keeps the
+  app font, which may be that file.
+- Lower-case words rather than the Settings enum's names, because a person reads them in the file.
+
+Implications:
+- In sidecar mode a later change travels with the next body change only, as for the colour (D089).
+- A device on an older version shows the app font, and keeps `markleaf_font` as someone else's key.
+- The Room schema snapshot `app/schemas/.../20.json` needs a local KSP compile, as v19's did (#618).

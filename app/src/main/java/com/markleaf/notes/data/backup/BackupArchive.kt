@@ -1,5 +1,6 @@
 package com.markleaf.notes.data.backup
 
+import com.markleaf.notes.core.text.NoteFonts
 import com.markleaf.notes.domain.model.Note
 import java.io.BufferedInputStream
 import java.io.File
@@ -192,6 +193,7 @@ object BackupArchive {
         .put("locked", note.locked)
         .put("isConflictCopy", note.isConflictCopy)
         .put("backgroundColor", note.backgroundColor ?: JSONObject.NULL)
+        .put("fontFamily", note.fontFamily ?: JSONObject.NULL)
 
     internal fun parseNote(json: JSONObject): Note {
         val id = json.optString("id")
@@ -212,7 +214,10 @@ object BackupArchive {
             sortOrder = json.optInt("sortOrder"),
             locked = json.optBoolean("locked"),
             isConflictCopy = json.optBoolean("isConflictCopy"),
-            backgroundColor = if (json.isNull("backgroundColor")) null else json.optString("backgroundColor").ifBlank { null }
+            backgroundColor = if (json.isNull("backgroundColor")) null else json.optString("backgroundColor").ifBlank { null },
+            // Absent in a backup made before #692: `isNull` is true for a
+            // missing key too, so such a note keeps the app's font.
+            fontFamily = if (json.isNull("fontFamily")) null else NoteFonts.normalize(json.optString("fontFamily"))
         )
     }
 

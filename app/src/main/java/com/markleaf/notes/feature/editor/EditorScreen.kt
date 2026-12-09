@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.CenterFocusStrong
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.EditNote
@@ -250,7 +251,8 @@ private fun rememberAppSettingsRepository(): AppSettingsRepository {
  * the screen's own menus, sheets and dialogs then take the same colours as the
  * page they open over, instead of the app's text colour on the note's page or
  * the other way round. It is read from the row, so a colour set in the screen
- * or arriving from the folder shows as soon as it is stored.
+ * or arriving from the folder shows as soon as it is stored. The note's own
+ * font (#692) is applied the same way, inside the colour.
  */
 @Composable
 fun EditorScreen(
@@ -263,25 +265,29 @@ fun EditorScreen(
     initialFindQuery: String = ""
 ) {
     val context = LocalContext.current
-    val colorFlow = remember(noteId) {
-        noteId?.let { id -> LocalNoteRepository(AppDatabase.getInstance(context)).observeNote(id).map { it?.backgroundColor } }
-            ?: flowOf(null)
+    val lookFlow = remember(noteId) {
+        noteId?.let { id ->
+            LocalNoteRepository(AppDatabase.getInstance(context)).observeNote(id)
+                .map { it?.backgroundColor to it?.fontFamily }
+        } ?: flowOf(null to null)
     }
-    val color by colorFlow.collectAsState(initial = null)
+    val look by lookFlow.collectAsState(initial = null to null)
     // A note without its own colour takes the default one, if set (#699).
     val defaultColor by remember(settingsRepository) {
         settingsRepository.settings.map { it.defaultNoteColor }
     }.collectAsState(initial = null)
-    NoteColorTheme(color ?: defaultColor) {
-        EditorScreenContent(
-            noteId = noteId,
-            onBack = onBack,
-            onNavigateToNote = onNavigateToNote,
-            settingsRepository = settingsRepository,
-            hostScope = hostScope,
-            openForAppend = openForAppend,
-            initialFindQuery = initialFindQuery
-        )
+    NoteColorTheme(look.first ?: defaultColor) {
+        NoteFontTheme(look.second) {
+            EditorScreenContent(
+                noteId = noteId,
+                onBack = onBack,
+                onNavigateToNote = onNavigateToNote,
+                settingsRepository = settingsRepository,
+                hostScope = hostScope,
+                openForAppend = openForAppend,
+                initialFindQuery = initialFindQuery
+            )
+        }
     }
 }
 
@@ -370,6 +376,9 @@ private fun EditorScreenContent(
     // colour that arrived from the folder is what the picker opens on.
     var noteColor by rememberSaveable(noteId) { mutableStateOf<String?>(null) }
     var isPickingColor by rememberSaveable(noteId) { mutableStateOf(false) }
+    // The note's own font (#692), kept in step with the row like the colour.
+    var noteFont by rememberSaveable(noteId) { mutableStateOf<String?>(null) }
+    var isPickingFont by rememberSaveable(noteId) { mutableStateOf(false) }
     var isPickingTags by rememberSaveable(noteId) { mutableStateOf(false) }
     // Whether the note lives in Locked notes, for the padlock in the top bar
     // (#646) and for leaving "Move to Locked" out of the menu (#648). Follows
@@ -1249,6 +1258,7 @@ private fun EditorScreenContent(
             if (loadedNote != null && isJustCreated(loadedNote)) createdThisVisit = true
             storedName = loadedNote?.title.orEmpty()
             noteColor = loadedNote?.backgroundColor
+            noteFont = loadedNote?.fontFamily
             // Where the note opens (#214). Read from the same persisted
             // snapshot as the preview setting above, for the same reason: the
             // collected state starts on the default, so using it here would
@@ -1379,6 +1389,7 @@ private fun EditorScreenContent(
             if (row != null) {
                 storedName = row.title
                 noteColor = row.backgroundColor
+                noteFont = row.fontFamily
             }
             val incoming = editorLiveRefreshText(
                 storedText(editorState.text, seededThisVisit),
@@ -1737,6 +1748,24 @@ private fun EditorScreenContent(
         }
     }
 
+    // A font change is an edit of the note too (#692, D096), for the same
+    // reasons and under the same lock as the colour above.
+    val setNoteFont: (String?) -> Unit = { font ->
+        val id = noteId
+        if (id != null) {
+            noteFont = font
+            coroutineScope.launch {
+                val changed = renameOrSaveLock.withLock {
+                    val row = repo.getNote(id) ?: return@withLock false
+                    if (row.fontFamily == font) return@withLock false
+                    repo.updateNote(row.copy(fontFamily = font, updatedAt = Instant.now()))
+                    true
+                }
+                if (changed) saver.requestSave()
+            }
+        }
+    }
+
     // "Move to Locked" from the editor's menu (#648), so a note can be locked
     // without going back to the list and long-pressing it. The editor closes
     // once the row reads as locked (see openedUnlocked), not from here: one
@@ -1982,6 +2011,14 @@ private fun EditorScreenContent(
                             onClick = {
                                 overflowExpanded = false
                                 isPickingColor = true
+                            }
+                        )
+                        DropdownMenuItem(
+                            leadingIcon = { Icon(Icons.Default.TextFields, contentDescription = null) },
+                            text = { Text(stringResource(R.string.note_font)) },
+                            onClick = {
+                                overflowExpanded = false
+                                isPickingFont = true
                             }
                         )
                         // Unlocking stays in Locked notes, which also puts the
@@ -2799,6 +2836,17 @@ private fun EditorScreenContent(
                 setNoteColor(color)
             },
             onDismiss = { isPickingColor = false }
+        )
+    }
+
+    if (isPickingFont) {
+        NoteFontDialog(
+            current = noteFont,
+            onPick = { font ->
+                isPickingFont = false
+                setNoteFont(font)
+            },
+            onDismiss = { isPickingFont = false }
         )
     }
 

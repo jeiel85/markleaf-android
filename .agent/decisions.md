@@ -2134,7 +2134,7 @@ Rejected:
 
 ### D094 - A Default Note Colour Is An App Setting, Not Written Into Notes
 
-Date: 2026-12-08. Request: #699. Proposed by the issue bot; pending the maintainer's decision.
+Date: 2026-12-08. Request: #699. Proposed by the issue bot; accepted by the maintainer on 2026-12-09.
 (Numbered after D093, proposed the same day in #701.)
 
 Decision:

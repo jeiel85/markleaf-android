@@ -26,6 +26,7 @@ import com.markleaf.notes.core.text.NoteColors
 import com.markleaf.notes.data.settings.AppSettings
 import com.markleaf.notes.data.settings.AppSettingsRepository
 import com.markleaf.notes.data.settings.ColorPalette
+import com.markleaf.notes.data.settings.CustomTheme
 import com.markleaf.notes.data.settings.ThemeMode
 import com.markleaf.notes.data.settings.WidgetOpacity
 import com.markleaf.notes.feature.editor.NoteColorDialog
@@ -39,7 +40,9 @@ internal fun AppearanceSettings(
     appSettings: AppSettings,
     settingsRepository: AppSettingsRepository,
     scope: CoroutineScope,
-    anchors: SectionAnchors
+    anchors: SectionAnchors,
+    onImportTheme: () -> Unit = {},
+    onExportTheme: () -> Unit = {}
 ) {
     Text(
         text = stringResource(R.string.theme_label),
@@ -82,9 +85,13 @@ internal fun AppearanceSettings(
         color = MaterialTheme.colorScheme.onBackground
     )
     Spacer(Modifier.height(8.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Three choices once a theme is imported don't fit one row on a narrow
+    // phone, so they wrap like the widget opacities below.
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         ColorPalette.entries.forEach { palette ->
-            val selected = appSettings.colorPalette == palette
+            // Custom is offered once there is a theme to draw (#679).
+            if (palette == ColorPalette.CUSTOM && appSettings.customTheme == null) return@forEach
+            val selected = appSettings.effectiveColorPalette == palette
             if (selected) {
                 Button(onClick = {}) {
                     Text(palette.localizedLabel())
@@ -105,6 +112,14 @@ internal fun AppearanceSettings(
         text = stringResource(R.string.theme_description),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    Spacer(Modifier.height(12.dp))
+    CustomThemeSetting(
+        theme = appSettings.customTheme,
+        titleModifier = anchors.item(SettingsItem.CUSTOM_THEME),
+        onImport = onImportTheme,
+        onExport = onExportTheme,
+        onRemove = { scope.launch { settingsRepository.removeCustomTheme() } }
     )
     Spacer(Modifier.height(12.dp))
     DefaultNoteColorSetting(
@@ -218,4 +233,58 @@ private fun DefaultNoteColorSetting(
             onDismiss = { picking = false }
         )
     }
+}
+
+/**
+ * Settings → Appearance → Theme file (#679, D095): bring a colour theme in as
+ * a JSON file, take the current one out — or Markleaf's own colours, as a
+ * template to edit — and forget an imported one.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CustomThemeSetting(
+    theme: CustomTheme?,
+    titleModifier: Modifier,
+    onImport: () -> Unit,
+    onExport: () -> Unit,
+    onRemove: () -> Unit
+) {
+    Text(
+        text = stringResource(R.string.custom_theme_label),
+        modifier = titleModifier,
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.Medium,
+        color = MaterialTheme.colorScheme.onBackground
+    )
+    Spacer(Modifier.height(8.dp))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = onImport) {
+            Text(stringResource(R.string.custom_theme_import))
+        }
+        OutlinedButton(onClick = onExport) {
+            Text(stringResource(R.string.custom_theme_export))
+        }
+        if (theme != null) {
+            OutlinedButton(onClick = onRemove) {
+                Text(stringResource(R.string.custom_theme_remove))
+            }
+        }
+    }
+    Spacer(Modifier.height(6.dp))
+    if (theme != null) {
+        Text(
+            text = stringResource(
+                R.string.custom_theme_imported_format,
+                theme.name.ifEmpty { stringResource(R.string.theme_custom) }
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(4.dp))
+    }
+    Text(
+        text = stringResource(R.string.custom_theme_description),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }

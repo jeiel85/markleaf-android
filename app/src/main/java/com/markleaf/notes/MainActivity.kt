@@ -275,6 +275,7 @@ class MainActivity : FragmentActivity() {
                     ThemeMode.DARK -> true
                 },
                 dynamicColor = appSettings.colorPalette == ColorPalette.MATERIAL_YOU,
+                customTheme = appSettings.activeCustomTheme,
                 bodyFontFamily = rememberBodyFontFamily(appSettings)
             ) {
                 BiometricLockGate(enabled = appSettings.biometricLockEnabled) {

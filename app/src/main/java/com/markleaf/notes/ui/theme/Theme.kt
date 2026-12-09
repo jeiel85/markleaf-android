@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import com.markleaf.notes.core.font.CustomFontStore
 import com.markleaf.notes.data.settings.AppSettings
+import com.markleaf.notes.data.settings.CustomTheme
 import com.markleaf.notes.data.settings.EditorFont
 import java.io.File
 
@@ -235,11 +236,18 @@ fun rememberBodyFontFamily(settings: AppSettings): FontFamily? {
 fun MarkleafTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false,
+    customTheme: CustomTheme? = null,
     bodyFontFamily: FontFamily? = null,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
+    // An imported theme (#679) comes first: it is only passed while it is the
+    // chosen palette, and its base is Markleaf green, never Material You.
+    val customScheme = remember(customTheme, darkTheme) {
+        customTheme?.let { customColorScheme(it, darkTheme) }
+    }
     val colorScheme = when {
+        customScheme != null -> customScheme
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }

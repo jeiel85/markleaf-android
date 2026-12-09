@@ -76,6 +76,7 @@ internal fun ColorPalette.localizedLabel(): String {
     return when (this) {
         ColorPalette.MARKLEAF_GREEN -> stringResource(R.string.theme_markleaf_green)
         ColorPalette.MATERIAL_YOU -> stringResource(R.string.theme_material_you)
+        ColorPalette.CUSTOM -> stringResource(R.string.theme_custom)
     }
 }
 

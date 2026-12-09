@@ -25,7 +25,7 @@ internal fun settingsSummary(category: SettingsCategory, appSettings: AppSetting
     val parts: List<String> = when (category) {
         SettingsCategory.APPEARANCE -> listOf(
             appSettings.themeMode.localizedLabel(),
-            appSettings.colorPalette.localizedLabel()
+            appSettings.effectiveColorPalette.localizedLabel()
         )
         SettingsCategory.EDITOR -> listOf(
             // A picked font reads as its own name, not "Your font".

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.RestoreFromTrash
@@ -131,6 +132,9 @@ fun TrashScreen(
     LaunchedEffect(trashedNotes) {
         if (trashedNotes.isNotEmpty() && previewNote == null) previewNoteId = null
     }
+    // Held here rather than inside the list, which leaves composition while a
+    // note is open: Back returns to where the reader was, not to the top.
+    val listState = rememberLazyListState()
 
     // Deleting forever drops the Room row; the attachment bytes and the
     // sync-folder file are cleaned up here, where the context and settings are.
@@ -241,7 +245,8 @@ fun TrashScreen(
                 )
             } else {
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
+                    state = listState
                 ) {
                     // With a retention set, say so where the notes wait (#566):
                     // nothing else on this screen hints they will go by themselves.

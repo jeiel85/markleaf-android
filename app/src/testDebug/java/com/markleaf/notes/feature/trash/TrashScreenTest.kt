@@ -2,11 +2,15 @@ package com.markleaf.notes.feature.trash
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNode
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.markleaf.notes.R
 import com.markleaf.notes.domain.model.Note
@@ -188,6 +192,21 @@ class TrashScreenTest {
         composeRule.waitForIdle()
 
         assertEquals(listOf("b"), repository.deletedForever)
+    }
+
+    // Back from a note opened far down the list lands where the reader was,
+    // not at the top: the list leaves composition while the note is open.
+    @Test
+    fun backFromThePreviewKeepsTheListWhereItWas() {
+        setTrashContent(FakeNoteRepository((1..40).map { trashedNote("n$it", "Note $it") }))
+        waitForText("Note 1")
+
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText("Note 35"))
+        composeRule.onNodeWithText("Note 35").performClick()
+        composeRule.onNodeWithContentDescription(str(R.string.back)).performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("Note 35").assertIsDisplayed()
     }
 
     private fun str(id: Int) = composeRule.activity.getString(id)

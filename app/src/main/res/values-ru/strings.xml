@@ -223,6 +223,7 @@
     <string name="sort_title_za">Название от Я до А</string>
     <string name="sort_created_newest">Сначала недавно созданные</string>
     <string name="sort_created_oldest">Сначала давно созданные</string>
+    <string name="sort_manual">Свой порядок</string>
     <string name="tag_result_format">#%1$s</string>
     <string name="no_tags_yet">Тегов пока нет</string>
     <string name="tags_empty_hint">Напишите #тег в заметке, чтобы упорядочить её</string>
@@ -607,6 +608,8 @@
     <string name="locked_notes_title">Защищённые заметки</string>
     <string name="move_to_locked">Переместить в защищённые</string>
     <string name="duplicate_note">Дублировать</string>
+    <string name="move_note_up">Переместить вверх</string>
+    <string name="move_note_down">Переместить вниз</string>
     <string name="duplicate_note_failed">Не удалось создать копию заметки</string>
     <string name="note_duplicated">Копия заметки создана</string>
     <string name="open_duplicated_note">Открыть</string>

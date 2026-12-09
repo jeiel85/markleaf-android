@@ -200,6 +200,7 @@
     <string name="sort_title_za">제목 내림차순</string>
     <string name="sort_created_newest">최근 생성순</string>
     <string name="sort_created_oldest">오래된 생성순</string>
+    <string name="sort_manual">사용자 지정 순서</string>
     <string name="tag_result_format">#%1$s</string>
     <string name="no_tags_yet">아직 태그가 없습니다</string>
     <string name="tags_empty_hint">노트에 #태그를 입력해 정리해보세요</string>
@@ -554,6 +555,8 @@
     <string name="locked_notes_title">잠긴 노트</string>
     <string name="move_to_locked">잠금으로 이동</string>
     <string name="duplicate_note">복제</string>
+    <string name="move_note_up">위로 이동</string>
+    <string name="move_note_down">아래로 이동</string>
     <string name="duplicate_note_failed">노트를 복제하지 못했습니다</string>
     <string name="note_duplicated">노트를 복제했습니다</string>
     <string name="open_duplicated_note">열기</string>

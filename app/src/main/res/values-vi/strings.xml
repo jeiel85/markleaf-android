@@ -201,6 +201,7 @@
     <string name="sort_title_za">Tiêu đề từ Z đến A</string>
     <string name="sort_created_newest">Tạo mới nhất trước</string>
     <string name="sort_created_oldest">Tạo lâu nhất trước</string>
+    <string name="sort_manual">Thứ tự tùy chỉnh</string>
     <string name="tag_result_format">#%1$s</string>
     <string name="no_tags_yet">Chưa có thẻ nào</string>
     <string name="tags_empty_hint">Gõ #thẻ trong ghi chú để sắp xếp</string>
@@ -555,6 +556,8 @@
     <string name="locked_notes_title">Ghi chú đã khóa</string>
     <string name="move_to_locked">Chuyển vào mục Đã khóa</string>
     <string name="duplicate_note">Nhân bản</string>
+    <string name="move_note_up">Di chuyển lên</string>
+    <string name="move_note_down">Di chuyển xuống</string>
     <string name="duplicate_note_failed">Không thể nhân bản ghi chú</string>
     <string name="note_duplicated">Đã nhân bản ghi chú</string>
     <string name="open_duplicated_note">Mở</string>

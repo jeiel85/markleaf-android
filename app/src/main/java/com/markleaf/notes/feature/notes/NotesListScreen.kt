@@ -16,14 +16,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.LocalIndication
@@ -42,6 +42,7 @@ import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.KeyboardCommandKey
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MoreVert
@@ -564,7 +565,8 @@ fun NotesListScreen(
                             sortMode = sortMode,
                             onSortModeChange = { mode ->
                                 scope.launch { settingsRepository.setNotesSortMode(mode) }
-                            }
+                            },
+                            includeManual = true
                         )
                         IconButton(onClick = onSearchClick) {
                             Icon(Icons.Default.Search, contentDescription = stringResource(R.string.search))
@@ -817,6 +819,19 @@ fun NotesListScreen(
             val longPress: () -> Unit = {
                 hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
             }
+            // Move up / Move down in the long-press menu, under the custom
+            // order only (#698). Null for a note at that end of its section,
+            // so the menu leaves the item out. The new order is worked out on
+            // the tap, not for every row the list draws.
+            val manualMove: (List<Note>, Int, Boolean) -> (() -> Unit)? = move@{ visible, at, up ->
+                val neighbour = if (up) at - 1 else at + 1
+                if (sortMode != NotesSortMode.MANUAL || neighbour !in visible.indices) return@move null
+                val action: () -> Unit = {
+                    moveInManualOrder(notes, visible, visible[at].id, up)
+                        ?.let { viewModel.reorderNotes(it) }
+                }
+                action
+            }
 
             when (appSettings.notesLayout) {
                 NotesLayout.LIST -> LazyColumn(
@@ -855,7 +870,7 @@ fun NotesListScreen(
                         }
                         // A note with two tags is in two groups, so a grouped
                         // row's key names its group too.
-                        items(section.notes, key = { section.itemKey(it) }) { note ->
+                        itemsIndexed(section.notes, key = { _, note -> section.itemKey(note) }) { at, note ->
                             NoteRow(
                                 note = note,
                                 selected = note.id == selectedNoteId,
@@ -872,6 +887,8 @@ fun NotesListScreen(
                                 onLock = { lock(note) },
                                 onDuplicate = { duplicate(note) },
                                 onMoveToTrash = { moveToTrash(note) },
+                                onMoveUp = manualMove(section.notes, at, true),
+                                onMoveDown = manualMove(section.notes, at, false),
                                 onLongPress = longPress
                             )
                         }
@@ -932,7 +949,7 @@ fun NotesListScreen(
                                 )
                             }
                         }
-                        items(section.notes, key = { section.itemKey(it) }) { note ->
+                        itemsIndexed(section.notes, key = { _, note -> section.itemKey(note) }) { at, note ->
                             NoteCard(
                                 note = note,
                                 selected = note.id == selectedNoteId,
@@ -949,6 +966,8 @@ fun NotesListScreen(
                                 onLock = { lock(note) },
                                 onDuplicate = { duplicate(note) },
                                 onMoveToTrash = { moveToTrash(note) },
+                                onMoveUp = manualMove(section.notes, at, true),
+                                onMoveDown = manualMove(section.notes, at, false),
                                 onLongPress = longPress
                             )
                         }
@@ -1003,6 +1022,8 @@ private fun NoteRow(
     onLock: () -> Unit,
     onDuplicate: () -> Unit,
     onMoveToTrash: () -> Unit,
+    onMoveUp: (() -> Unit)?,
+    onMoveDown: (() -> Unit)?,
     onLongPress: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -1099,7 +1120,9 @@ private fun NoteRow(
             onArchive = onArchive,
             onLock = onLock,
             onDuplicate = onDuplicate,
-            onMoveToTrash = onMoveToTrash
+            onMoveToTrash = onMoveToTrash,
+            onMoveUp = onMoveUp,
+            onMoveDown = onMoveDown
         )
     }
 }
@@ -1153,6 +1176,8 @@ private fun NoteCard(
     onLock: () -> Unit,
     onDuplicate: () -> Unit,
     onMoveToTrash: () -> Unit,
+    onMoveUp: (() -> Unit)?,
+    onMoveDown: (() -> Unit)?,
     onLongPress: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -1248,7 +1273,9 @@ private fun NoteCard(
             onArchive = onArchive,
             onLock = onLock,
             onDuplicate = onDuplicate,
-            onMoveToTrash = onMoveToTrash
+            onMoveToTrash = onMoveToTrash,
+            onMoveUp = onMoveUp,
+            onMoveDown = onMoveDown
         )
     }
 }
@@ -1264,7 +1291,9 @@ private fun NoteContextMenu(
     onArchive: () -> Unit,
     onLock: () -> Unit,
     onDuplicate: () -> Unit,
-    onMoveToTrash: () -> Unit
+    onMoveToTrash: () -> Unit,
+    onMoveUp: (() -> Unit)?,
+    onMoveDown: (() -> Unit)?
 ) {
     DropdownMenu(
         expanded = expanded,
@@ -1298,6 +1327,28 @@ private fun NoteContextMenu(
                 onTogglePin()
             }
         )
+        // Only under the custom order, and only where there is a note to
+        // pass (#698).
+        if (onMoveUp != null) {
+            DropdownMenuItem(
+                leadingIcon = { Icon(Icons.Default.KeyboardArrowUp, contentDescription = null) },
+                text = { Text(stringResource(R.string.move_note_up)) },
+                onClick = {
+                    onDismiss()
+                    onMoveUp()
+                }
+            )
+        }
+        if (onMoveDown != null) {
+            DropdownMenuItem(
+                leadingIcon = { Icon(Icons.Default.KeyboardArrowDown, contentDescription = null) },
+                text = { Text(stringResource(R.string.move_note_down)) },
+                onClick = {
+                    onDismiss()
+                    onMoveDown()
+                }
+            )
+        }
         DropdownMenuItem(
             leadingIcon = { Icon(Icons.Default.Archive, contentDescription = null) },
             text = { Text(stringResource(R.string.archive_action)) },
@@ -1415,7 +1466,10 @@ internal fun groupNotesForDisplay(
     headings: Boolean = true
 ): List<NoteSection> {
     if (notes.isEmpty()) return emptyList()
-    if (headings && mode == NotesSortMode.UPDATED_DESC) return groupNotes(notes)
+    // Sorted here rather than taken in the order the notes arrive: the query
+    // orders by sortOrder first, so after a custom order (#698) the date
+    // buckets would keep the hand-made order inside them (Codex on #701).
+    if (headings && mode == NotesSortMode.UPDATED_DESC) return groupNotes(sortNotesForDisplay(notes, mode))
 
     val sorted = sortNotesForDisplay(notes, mode)
     val pinned = sorted.filter { it.pinned }

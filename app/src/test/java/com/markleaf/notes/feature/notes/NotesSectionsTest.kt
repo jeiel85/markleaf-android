@@ -38,6 +38,18 @@ class NotesSectionsTest {
         assertEquals(listOf("newer", "older"), sections[1].notes.map { it.id })
     }
 
+    // Notes arrive in sortOrder order; once a custom order (#698) has set it,
+    // the date buckets must still be newest-edited first.
+    @Test
+    fun dateSectionsIgnoreACustomOrder() {
+        val sections = groupNotesForDisplay(
+            listOf(older.copy(sortOrder = 0), newer.copy(sortOrder = 1)),
+            NotesSortMode.UPDATED_DESC
+        )
+
+        assertEquals(listOf("newer", "older"), sections.single().notes.map { it.id })
+    }
+
     // #665 changed these two from one header-less section to two: the pinned
     // notes and the rest, so the list can draw a line between them.
     @Test

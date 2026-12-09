@@ -42,8 +42,10 @@ internal object CustomThemeFile {
             // The grant behind a picked document can be revoked before we read it.
             return ImportResult.Rejected(R.string.font_custom_unreadable)
         }
-        // A byte-order mark is common in files saved by Windows editors.
-        val text = bytes.toString(Charsets.UTF_8).removePrefix("﻿")
+        // A byte-order mark is common in files saved by Windows editors. Built
+        // from its code point: a literal one in this source fails lint
+        // (ByteOrderMark) and is invisible when read.
+        val text = bytes.toString(Charsets.UTF_8).removePrefix(Char(0xFEFF).toString())
         return when (val result = CustomThemeCodec.parse(text)) {
             is CustomThemeCodec.ParseResult.Valid -> ImportResult.Imported(result.theme)
             CustomThemeCodec.ParseResult.NotJson -> ImportResult.Rejected(R.string.custom_theme_not_json)

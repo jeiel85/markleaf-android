@@ -292,6 +292,10 @@
     <string name="custom_theme_too_large">Tệp giao diện quá lớn (trên 64 KB).</string>
     <string name="custom_theme_exported">Đã lưu tệp giao diện.</string>
     <string name="custom_theme_export_failed">Không thể lưu tệp giao diện.</string>
+    <string name="default_note_color_label">Màu ghi chú mặc định</string>
+    <string name="default_note_color_app">Màu ứng dụng</string>
+    <string name="default_note_color_custom">Tùy chỉnh</string>
+    <string name="default_note_color_description">Nền của mọi ghi chú chưa có màu riêng, trong trình soạn thảo và danh sách ghi chú. Màu riêng của ghi chú vẫn được ưu tiên; xóa màu đó thì ghi chú trở về màu này.</string>
     <string name="widget_opacity_label">Nền tiện ích</string>
     <string name="widget_opacity_description">Giá trị càng thấp thì hình nền càng hiện rõ qua các tiện ích trên màn hình chính. Màu chữ không đổi, nên ở mức thấp hãy kiểm tra chữ vẫn dễ đọc trên hình nền của bạn.</string>
     <string name="widget_color_label">Màu tiện ích</string>

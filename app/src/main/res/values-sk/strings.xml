@@ -313,6 +313,10 @@
     <string name="custom_theme_too_large">Súbor témy je príliš veľký (viac ako 64 KB).</string>
     <string name="custom_theme_exported">Súbor témy bol uložený.</string>
     <string name="custom_theme_export_failed">Súbor témy sa nepodarilo uložiť.</string>
+    <string name="default_note_color_label">Predvolená farba poznámok</string>
+    <string name="default_note_color_app">Farby aplikácie</string>
+    <string name="default_note_color_custom">Vlastná</string>
+    <string name="default_note_color_description">Pozadie všetkých poznámok bez vlastnej farby, v editore aj v zozname poznámok. Vlastná farba poznámky má prednosť; po jej odstránení sa poznámka vráti k tejto.</string>
     <string name="widget_opacity_label">Pozadie miniaplikácie</string>
     <string name="widget_opacity_description">Čím nižšia hodnota, tým viac tapety presvitá cez miniaplikácie na ploche. Farba textu sa nemení, preto pri nízkych hodnotách skontrolujte, či je text na vašej tapete stále čitateľný.</string>
     <string name="widget_color_label">Farba miniaplikácie</string>

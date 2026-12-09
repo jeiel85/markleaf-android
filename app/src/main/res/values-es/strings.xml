@@ -301,6 +301,10 @@
     <string name="custom_theme_too_large">Ese archivo de tema es demasiado grande (más de 64 KB).</string>
     <string name="custom_theme_exported">Archivo de tema guardado.</string>
     <string name="custom_theme_export_failed">No se pudo guardar el archivo de tema.</string>
+    <string name="default_note_color_label">Color predeterminado de las notas</string>
+    <string name="default_note_color_app">Colores de la app</string>
+    <string name="default_note_color_custom">Personalizado</string>
+    <string name="default_note_color_description">Fondo de todas las notas sin color propio, en el editor y en la lista de notas. El color propio de una nota tiene prioridad; al quitarlo, la nota vuelve a este.</string>
     <string name="widget_opacity_label">Fondo del widget</string>
     <string name="widget_opacity_description">Cuanto más bajo el valor, más se ve tu fondo de pantalla a través de los widgets de la pantalla de inicio. El color del texto no cambia, así que con valores bajos comprueba que siga siendo legible sobre tu fondo.</string>
     <string name="widget_color_label">Color del widget</string>

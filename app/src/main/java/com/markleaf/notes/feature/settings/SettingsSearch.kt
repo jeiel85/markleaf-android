@@ -32,6 +32,10 @@ internal enum class SettingsItem(
         SettingsCategory.APPEARANCE, R.string.custom_theme_label, R.string.custom_theme_description,
         listOf(R.string.custom_theme_import, R.string.custom_theme_export)
     ),
+    DEFAULT_NOTE_COLOR(
+        SettingsCategory.APPEARANCE, R.string.default_note_color_label, R.string.default_note_color_description,
+        listOf(R.string.default_note_color_app, R.string.default_note_color_custom)
+    ),
     WIDGET_OPACITY(SettingsCategory.APPEARANCE, R.string.widget_opacity_label, R.string.widget_opacity_description),
     WIDGET_COLOR(
         SettingsCategory.APPEARANCE, R.string.widget_color_label, R.string.widget_color_description,

@@ -6,22 +6,30 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.markleaf.notes.R
+import com.markleaf.notes.core.text.NoteColors
 import com.markleaf.notes.data.settings.AppSettings
 import com.markleaf.notes.data.settings.AppSettingsRepository
 import com.markleaf.notes.data.settings.ColorPalette
 import com.markleaf.notes.data.settings.CustomTheme
 import com.markleaf.notes.data.settings.ThemeMode
 import com.markleaf.notes.data.settings.WidgetOpacity
+import com.markleaf.notes.feature.editor.NoteColorDialog
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CoroutineScope
 
@@ -114,6 +122,14 @@ internal fun AppearanceSettings(
         onRemove = { scope.launch { settingsRepository.removeCustomTheme() } }
     )
     Spacer(Modifier.height(12.dp))
+    DefaultNoteColorSetting(
+        color = appSettings.defaultNoteColor,
+        titleModifier = anchors.item(SettingsItem.DEFAULT_NOTE_COLOR),
+        onChange = { color ->
+            scope.launch { settingsRepository.setDefaultNoteColor(color) }
+        }
+    )
+    Spacer(Modifier.height(12.dp))
     SettingsGroupHeading(stringResource(R.string.settings_group_widget), first = false)
     Text(
         text = stringResource(R.string.widget_opacity_label),
@@ -157,6 +173,66 @@ internal fun AppearanceSettings(
             scope.launch { settingsRepository.setWidgetCustomColor(color) }
         }
     )
+}
+
+/**
+ * Settings → Appearance → Default note color (#699): the background of every
+ * note without a colour of its own, picked with the same dialog as a note's
+ * colour. [color] is `#RRGGBB` or null for the theme; [onChange] gets the new
+ * one, or null to go back to the theme.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DefaultNoteColorSetting(
+    color: String?,
+    onChange: (String?) -> Unit,
+    titleModifier: Modifier = Modifier
+) {
+    var picking by remember { mutableStateOf(false) }
+
+    Text(
+        text = stringResource(R.string.default_note_color_label),
+        modifier = titleModifier,
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.Medium,
+        color = MaterialTheme.colorScheme.onBackground
+    )
+    Spacer(Modifier.height(8.dp))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (color == null) {
+            Button(onClick = {}) { Text(stringResource(R.string.default_note_color_app)) }
+            OutlinedButton(onClick = { picking = true }) {
+                Text(stringResource(R.string.default_note_color_custom))
+            }
+        } else {
+            OutlinedButton(onClick = { onChange(null) }) {
+                Text(stringResource(R.string.default_note_color_app))
+            }
+            // Selected, but still tappable: it is how the colour gets changed.
+            Button(onClick = { picking = true }) {
+                Swatch(NoteColors.argb(color).toInt(), Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.default_note_color_custom))
+            }
+        }
+    }
+    Spacer(Modifier.height(6.dp))
+    Text(
+        text = stringResource(R.string.default_note_color_description),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+
+    if (picking) {
+        NoteColorDialog(
+            current = color,
+            onPick = { picked ->
+                picking = false
+                onChange(picked)
+            },
+            onDismiss = { picking = false }
+        )
+    }
 }
 
 /**

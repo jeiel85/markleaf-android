@@ -15,6 +15,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.markleaf.notes.core.security.LockPasscodeKind
 import com.markleaf.notes.core.security.PasscodeBackoff
 import com.markleaf.notes.core.security.PasscodeHasher
+import com.markleaf.notes.core.text.NoteColors
 import com.markleaf.notes.core.text.NoteTitleSource
 import java.util.UUID
 import org.json.JSONObject
@@ -81,6 +82,7 @@ class AppSettingsRepository internal constructor(
                 ?.let { value -> enumValueOrDefault(value, WidgetOpacity.OPAQUE) }
                 ?: WidgetOpacity.OPAQUE,
             widgetCustomColor = preferences[WIDGET_CUSTOM_COLOR],
+            defaultNoteColor = NoteColors.normalize(preferences[DEFAULT_NOTE_COLOR]),
             editorFontSize = preferences[EDITOR_FONT_SIZE]
                 ?.let { value -> enumValueOrDefault(value, EditorFontSize.MEDIUM) }
                 ?: EditorFontSize.MEDIUM,
@@ -305,6 +307,19 @@ class AppSettingsRepository internal constructor(
                 preferences.remove(WIDGET_CUSTOM_COLOR)
             } else {
                 preferences[WIDGET_CUSTOM_COLOR] = color
+            }
+        }
+    }
+
+    /** Null takes the default note colour away, putting notes without their
+     *  own colour back on the theme (#699). */
+    suspend fun setDefaultNoteColor(color: String?) {
+        val normalized = NoteColors.normalize(color)
+        persist { preferences ->
+            if (normalized == null) {
+                preferences.remove(DEFAULT_NOTE_COLOR)
+            } else {
+                preferences[DEFAULT_NOTE_COLOR] = normalized
             }
         }
     }
@@ -836,6 +851,7 @@ class AppSettingsRepository internal constructor(
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val WIDGET_OPACITY = stringPreferencesKey("widget_opacity")
         val WIDGET_CUSTOM_COLOR = intPreferencesKey("widget_custom_color")
+        val DEFAULT_NOTE_COLOR = stringPreferencesKey("default_note_color")
         val EDITOR_FONT_SIZE = stringPreferencesKey("editor_font_size")
         val EDITOR_LINE_SPACING = stringPreferencesKey("editor_line_spacing")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")

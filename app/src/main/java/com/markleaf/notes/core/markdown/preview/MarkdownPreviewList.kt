@@ -302,18 +302,22 @@ fun MarkdownPreviewList(
     // A long press on a *link* is the one collision, since that copies the
     // address: the same press is a long press to selection as well, and
     // selection cannot be called off once it starts — only restarted.
-    // Rebuilding the container under a new epoch is that restart. It is also
+    // Rebuilding the rows' containers under a new epoch is that restart. It is also
     // why [linkPressGestures] consumes nothing until it is certain rather than
     // claiming the press early: a consumed pointer reads as a cancelled
     // gesture to the scrolling container too, which left a drag that began on
     // a link unable to scroll at all. `listState` lives outside the key, so the
     // scroll position survives the rebuild.
     //
-    // The lazy-list caveat that comes with selection: it only spans the rows
-    // that are currently composed, so dragging far past what the viewport holds
-    // drops the part that scrolled away. That is how selection behaves in any
-    // LazyColumn, and the alternative — composing the whole note at once — is
-    // the cost this preview exists to avoid.
+    // A selection stays inside one block (#696): each row has its own
+    // SelectionContainer. One container over the whole LazyColumn let a
+    // selection reach across rows, but a row that scrolled out of composition
+    // while a handle was being dragged left the selection pointing at a
+    // selectable that no longer existed, and Compose's SelectionManager threw
+    // `NoSuchElementException: Cannot find value for key N` while ordering
+    // them — a crash, not a lost selection. Spanning rows was already limited
+    // to the rows currently composed; composing the whole note at once to keep
+    // it is the cost this preview exists to avoid.
     var selectionEpoch by remember { mutableIntStateOf(0) }
     // Outside the selection-epoch key, so rebuilding the list does not forget
     // which find step was already revealed (#417).
@@ -360,7 +364,7 @@ fun MarkdownPreviewList(
                 LocalClipboardManager provides selectionClipboard,
                 LocalSourceClipboard provides sourceClipboard
             ) {
-            SelectionContainer(
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
                     // Measuring at full size and only scaling the *drawing* left
@@ -410,19 +414,23 @@ fun MarkdownPreviewList(
                                 revealKey = findRevealKey
                             )
                         }
-                        CompositionLocalProvider(LocalPreviewFindHighlight provides highlight) {
-                            PreviewLineRenderer(
-                                line = line,
-                                // Only a block with something above it needs
-                                // separating from it; see [headingTop].
-                                isFirstBlock = index == 0,
-                                onWikilinkClick = onWikilinkClick,
-                                onImageLongPress = onImageLongPress,
-                                onFootnoteRefClick = onFootnoteRefClick,
-                                onToggleTask = onToggleTask,
-                                isSectionToggled = { id -> id in toggledSectionIds },
-                                onToggleSection = onToggleSection
-                            )
+                        // Per row, not around the list: see the note at
+                        // selectionEpoch above (#696).
+                        SelectionContainer {
+                            CompositionLocalProvider(LocalPreviewFindHighlight provides highlight) {
+                                PreviewLineRenderer(
+                                    line = line,
+                                    // Only a block with something above it needs
+                                    // separating from it; see [headingTop].
+                                    isFirstBlock = index == 0,
+                                    onWikilinkClick = onWikilinkClick,
+                                    onImageLongPress = onImageLongPress,
+                                    onFootnoteRefClick = onFootnoteRefClick,
+                                    onToggleTask = onToggleTask,
+                                    isSectionToggled = { id -> id in toggledSectionIds },
+                                    onToggleSection = onToggleSection
+                                )
+                            }
                         }
                     }
                 }
@@ -1626,9 +1634,9 @@ private fun AnnotatedString.withFindHighlights(
 }
 
 /**
- * Lets a link long press reach the [SelectionContainer] wrapping the whole
- * preview, which is several composables above the row that handled the press.
- * Passing it down as a parameter would thread one callback through five
+ * Lets a link long press restart the preview's selection — every row's
+ * [SelectionContainer] sits under the epoch key several composables above the
+ * row that handled the press (#696). Passing it down as a parameter would thread one callback through five
  * signatures that have no other reason to know about selection.
  */
 private val LocalPreviewSelectionReset = compositionLocalOf<() -> Unit> { {} }

@@ -28,6 +28,10 @@ internal enum class SettingsItem(
         SettingsCategory.APPEARANCE, R.string.color_palette_label, R.string.theme_description,
         listOf(R.string.theme_markleaf_green, R.string.theme_material_you)
     ),
+    DEFAULT_NOTE_COLOR(
+        SettingsCategory.APPEARANCE, R.string.default_note_color_label, R.string.default_note_color_description,
+        listOf(R.string.default_note_color_app, R.string.default_note_color_custom)
+    ),
     WIDGET_OPACITY(SettingsCategory.APPEARANCE, R.string.widget_opacity_label, R.string.widget_opacity_description),
     WIDGET_COLOR(
         SettingsCategory.APPEARANCE, R.string.widget_color_label, R.string.widget_color_description,

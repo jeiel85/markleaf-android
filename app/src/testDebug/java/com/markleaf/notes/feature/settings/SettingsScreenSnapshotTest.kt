@@ -53,8 +53,18 @@ class SettingsScreenSnapshotTest {
     @Config(sdk = [33], qualifiers = "w1280dp-h800dp-mdpi")
     fun twoPaneWide() = capture("settings_two_pane_wide", page = "Privacy & security", twoPane = true)
 
+    /**
+     * Anchored on the widget colour's description, the page's last text. It
+     * was the widget's "Custom" button until Default note color (#699) put a
+     * second "Custom" on the page.
+     */
     @Test
-    fun appearancePage() = capture("settings_appearance_tablet", page = "Appearance", scrollTo = "Custom")
+    fun appearancePage() = capture(
+        "settings_appearance_tablet",
+        page = "Appearance",
+        scrollTo = "App colors follows the Colors setting above. Custom paints both widgets in a color " +
+            "you pick, and the text switches between white and black to stay readable."
+    )
 
     @Test
     fun editorPage() = capture("settings_editor_tablet", page = "Editor", scrollTo = "Add snippet")

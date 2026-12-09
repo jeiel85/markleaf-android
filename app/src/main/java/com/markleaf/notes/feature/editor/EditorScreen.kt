@@ -268,7 +268,11 @@ fun EditorScreen(
             ?: flowOf(null)
     }
     val color by colorFlow.collectAsState(initial = null)
-    NoteColorTheme(color) {
+    // A note without its own colour takes the default one, if set (#699).
+    val defaultColor by remember(settingsRepository) {
+        settingsRepository.settings.map { it.defaultNoteColor }
+    }.collectAsState(initial = null)
+    NoteColorTheme(color ?: defaultColor) {
         EditorScreenContent(
             noteId = noteId,
             onBack = onBack,

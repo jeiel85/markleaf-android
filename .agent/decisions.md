@@ -2156,3 +2156,29 @@ Implications:
 - The home-screen widget and search already order by `pinned, sortOrder, updatedAt` in SQL, so once
   notes have been moved they follow the custom order there too, even while the list itself is sorted
   another way.
+
+### D094 - A Default Note Colour Is An App Setting, Not Written Into Notes
+
+Date: 2026-12-08. Request: #699. Proposed by the issue bot; accepted by the maintainer on 2026-12-09.
+(Numbered after D093, proposed the same day in #701.)
+
+Decision:
+- Settings → Appearance → Default note color: App colors (the default, nothing changes) or Custom,
+  picked with the note colour dialog (D089's presets, sliders, code). Stored as `#RRGGBB` in the
+  DataStore key `default_note_color`.
+- A note without its own colour is drawn with it, in the editor and in the notes list (#677's row
+  and tile fill), through the same `NoteColorTheme`. A note's own colour still wins, and removing it
+  brings the note back to the default.
+- Nothing is written to the notes: `notes.backgroundColor`, the `markleaf_color` key and the sidecar
+  index stay as D089 left them.
+
+Why:
+- A setting rather than stamping the colour onto every note: changing or removing it reaches every
+  note at once, and the synced folder's files are untouched.
+- The note colour dialog rather than a full theme editor: #679 (custom theme import/export) is the
+  larger request and still waits on the maintainer.
+
+Implications:
+- Another device, or Obsidian, shows notes without their own colour in its own default: the
+  default is in a full backup's settings (D090) but not in the folder.
+- The light and dark themes share the one colour, as a note's own colour does.

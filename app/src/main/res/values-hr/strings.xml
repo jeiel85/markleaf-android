@@ -302,6 +302,10 @@
     <string name="theme_markleaf_green">Markleafova zelena</string>
     <string name="theme_material_you">Material You</string>
     <string name="theme_description">Markleafova zelena je izvorna paleta boja inspirirana lišćem. Material You slijedi boje tvoje pozadinske slike na Androidu 12 i novijem.</string>
+    <string name="default_note_color_label">Zadana boja bilješki</string>
+    <string name="default_note_color_app">Boje aplikacije</string>
+    <string name="default_note_color_custom">Prilagođeno</string>
+    <string name="default_note_color_description">Pozadina svih bilješki bez vlastite boje, u uređivaču i na popisu bilješki. Vlastita boja bilješke ima prednost; kad je uklonite, bilješka se vraća na ovu.</string>
     <string name="widget_opacity_label">Pozadina widgeta</string>
     <string name="widget_opacity_description">Što je vrijednost niža, to se više tvoje pozadinske slike vidi kroz widgete na početnom zaslonu. Boja teksta ostaje ista, pa kod niskih vrijednosti provjeri je li tekst i dalje čitljiv na tvojoj pozadini.</string>
     <string name="widget_color_label">Boja widgeta</string>

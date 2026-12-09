@@ -2132,6 +2132,31 @@ Rejected:
 - An Android-form code (`zh-rTW`) in the manifest: it would leak the resource spelling into page
   file names and hreflang links.
 
+### D093 - A Custom Note Order Is A Sort Mode Over The Existing `sortOrder` Column, Arranged From The Long-Press Menu
+
+Date: 2026-12-08. Request: #698. Proposed by the issue bot; pending the maintainer's decision.
+
+Decision:
+- The notes list's sort menu gains Custom order (`NotesSortMode.MANUAL`). It orders by each note's
+  `sortOrder` (the column has been in the schema since database version 8 and was never set from the UI), ties broken
+  by newest edit. Every note starts at 0, so choosing it first shows newest-edited first.
+- Under Custom order, a note's long-press menu offers Move up and Move down. A move passes the note
+  next to it in the section on screen (a tag group, or the list filtered to a tag), and renumbers
+  every active note 0..n-1 in one transaction. Pinned notes still lead, as in every mode.
+- The archive's sort menu does not offer it; the archive has nothing to arrange with.
+
+Why:
+- No schema change: the column, its index and the repository's `reorderNotes` were already there.
+- The long-press menu over drag and drop: a long press already opens the menu and starts a selection,
+  so a drag would have to share or replace that gesture in two lazy layouts.
+
+Implications:
+- The order stays on the device: it is in a full backup (D090) but not in the synced folder's files.
+- A new note (sortOrder 0) appears at the top of the custom order.
+- The home-screen widget and search already order by `pinned, sortOrder, updatedAt` in SQL, so once
+  notes have been moved they follow the custom order there too, even while the list itself is sorted
+  another way.
+
 ### D095 - A Custom Theme Is A Versioned JSON File Of Material 3 Role Colours, One At A Time
 
 Date: 2026-12-09. Request: #679. Direction chosen by the maintainer (option 1 of the bot's review:

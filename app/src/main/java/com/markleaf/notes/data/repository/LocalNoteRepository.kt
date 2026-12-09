@@ -143,8 +143,12 @@ class LocalNoteRepository(
     }
 
     override suspend fun reorderNotes(notes: List<Note>) {
-        notes.forEachIndexed { index, note ->
-            database.noteDao().updateSortOrder(note.id, index)
+        // One transaction, so the list sees the new order once rather than
+        // every row's step on the way to it (#698).
+        database.withTransaction {
+            notes.forEachIndexed { index, note ->
+                database.noteDao().updateSortOrder(note.id, index)
+            }
         }
     }
 

@@ -2182,3 +2182,43 @@ Implications:
 - Another device, or Obsidian, shows notes without their own colour in its own default: the
   default is in a full backup's settings (D090) but not in the folder.
 - The light and dark themes share the one colour, as a note's own colour does.
+
+### D095 - A Custom Theme Is A Versioned JSON File Of Material 3 Role Colours, One At A Time
+
+Date: 2026-12-09. Request: #679. Direction chosen by the maintainer (option 1 of the bot's review:
+"a small schema with M3 role names and a version field, recorded before it is built"). Numbered
+after D094, proposed the same week in #702.
+
+Decision:
+- A theme file is a JSON object: `"markleafTheme": 1` (the format version), an optional `"name"`,
+  and `"light"` / `"dark"` objects mapping Material 3 colour role names, spelt as Compose names them
+  (`primary`, `onSurface`, `surfaceContainerHigh`, …, 36 roles — `CustomThemeCodec.ROLES`), to
+  `#RRGGBB`. The field reference is `docs/THEME_FORMAT.md`.
+- A role a file leaves out keeps Markleaf green's colour for that mode; either mode may be left out.
+  The base is always Markleaf green, never Material You, so wallpaper colours can't leak in.
+- Strict where a mistake would go unnoticed: an unknown role name, a colour that isn't `#RRGGBB`
+  (translucent included), a version that isn't a whole number from 1, or a file setting no colour
+  rejects the import, naming the place (`light.onSurfce`). A higher version is refused as "for a newer
+  Markleaf". Keys outside `light` / `dark` are ignored, so a file can carry a description.
+- Colors gains a third choice, *Custom theme*, offered once a theme is imported. Importing stores the
+  theme and switches to it; Remove forgets it and, if it was in use, goes back to Markleaf green.
+  One theme at a time — a new import replaces the old.
+- Export writes the imported theme with every role filled in, or — with none imported — Markleaf
+  green's colours, as the template to edit or hand to an AI tool.
+- Stored inline as the same JSON in the DataStore key `custom_theme`, so a full backup (D090)
+  carries it; a value that no longer reads is no theme and the app draws green.
+- A note's own background colour (D089) still comes first: `NoteColorTheme` layers it over whatever
+  scheme the app draws, custom included. Home-screen widgets keep their own colour setting (#469)
+  and do not follow a custom theme.
+- Files come and go through the system picker only: no storage permission, no network, no new
+  dependency (the platform's `org.json` reads them). A file over 64 KB is refused unread.
+
+Why:
+- Material 3 roles are what every screen already draws with, so a theme reaches the whole app
+  without per-screen fields, and AI tools and Material Theme Builder already know the names.
+- The version field is the one thing that can't be added later: files outlive the app version that
+  wrote them.
+
+Not done (from #679, left for later if asked):
+- Several saved themes with names to switch between (#679 asked for three), rename, and a preview
+  before applying. Per-component colours (drawer, toolbar, FAB …) beyond the M3 roles.

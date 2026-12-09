@@ -46,6 +46,9 @@ object WidgetPalette {
         return when (WidgetPaletteStore.palette(context)) {
             ColorPalette.MARKLEAF_GREEN -> null
             ColorPalette.MATERIAL_YOU -> dynamicColors(context)
+            // An imported theme (#679) colours the app, not the widgets: they
+            // keep the green card, or the colour picked for them above.
+            ColorPalette.CUSTOM -> null
         }
     }
 

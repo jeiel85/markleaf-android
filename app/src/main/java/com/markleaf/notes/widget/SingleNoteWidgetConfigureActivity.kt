@@ -113,6 +113,7 @@ class SingleNoteWidgetConfigureActivity : FragmentActivity() {
                     ThemeMode.DARK -> true
                 },
                 dynamicColor = appSettings.colorPalette == ColorPalette.MATERIAL_YOU,
+                customTheme = appSettings.activeCustomTheme,
                 bodyFontFamily = rememberBodyFontFamily(appSettings)
             ) {
                 // The launcher starts this activity directly, so app lock has to

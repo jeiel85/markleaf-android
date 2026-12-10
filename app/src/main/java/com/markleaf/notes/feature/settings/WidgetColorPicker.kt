@@ -167,31 +167,14 @@ internal fun ColorPickerDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(64.dp)
-                        .background(Color(color), RoundedCornerShape(16.dp))
-                        .padding(horizontal = 16.dp),
-                    contentAlignment = Alignment.CenterStart
-                ) {
-                    Text(
-                        text = previewText,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = Color(readableTextColorOn(color))
-                    )
-                }
-                Spacer(Modifier.height(12.dp))
-                PresetSwatches(selectedColor = color, onPick = ::setFrom, presets = presets)
-                Spacer(Modifier.height(12.dp))
-                LabeledSlider(R.string.widget_color_hue, hue, 0f..360f) { hue = it; onSlider() }
-                LabeledSlider(R.string.widget_color_saturation, saturation, 0f..1f) {
-                    saturation = it; onSlider()
-                }
-                LabeledSlider(R.string.widget_color_brightness, brightness, 0f..1f) {
-                    brightness = it; onSlider()
-                }
+            // The code field sits above the scrolling part rather than at its
+            // bottom (#664). At the bottom, focusing it under a keyboard that
+            // covers half the screen asked the scroll to bring it into view while
+            // the dialog itself was being resized for the keyboard, and on
+            // Android 11 the dialog jumped up and down until a key was typed,
+            // then once per key. Outside the scroll there is nothing to bring
+            // into view: the field stays where it is and the rest scrolls below.
+            Column {
                 OutlinedTextField(
                     value = hexText,
                     onValueChange = { typed ->
@@ -209,6 +192,37 @@ internal fun ColorPickerDialog(
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                     modifier = Modifier.fillMaxWidth()
                 )
+                Spacer(Modifier.height(12.dp))
+                Column(
+                    Modifier
+                        .weight(1f, fill = false)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(64.dp)
+                            .background(Color(color), RoundedCornerShape(16.dp))
+                            .padding(horizontal = 16.dp),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        Text(
+                            text = previewText,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = Color(readableTextColorOn(color))
+                        )
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    PresetSwatches(selectedColor = color, onPick = ::setFrom, presets = presets)
+                    Spacer(Modifier.height(12.dp))
+                    LabeledSlider(R.string.widget_color_hue, hue, 0f..360f) { hue = it; onSlider() }
+                    LabeledSlider(R.string.widget_color_saturation, saturation, 0f..1f) {
+                        saturation = it; onSlider()
+                    }
+                    LabeledSlider(R.string.widget_color_brightness, brightness, 0f..1f) {
+                        brightness = it; onSlider()
+                    }
+                }
             }
         },
         confirmButton = {

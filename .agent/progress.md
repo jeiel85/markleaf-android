@@ -2949,3 +2949,8 @@ Verification: `verify-release-notes.ps1`, `verify-landing-versions.ps1`, `verify
 
 Selected task: weekly release of what merged since v2.75.0 (#612 hanging indent and Obsidian syntax, #613 File name title rule, #621 editor options, #628 attachments and colours, #629 formatting fixes, #630 backup and restore, #635 list date and fixes, #636 tag groups, #638 Room schema 19, #640 phone tag drawer, #649 passcode field above the keyboard, #650 locked-notes grid, #651 editor dividers, #652 duplicate note, #653 two-column grid, #654 lock from the editor; #637/#639 docs moves).
 Verification: `verify-release-notes.ps1`, `verify-landing-versions.ps1`, `verify-locales.ps1` locally; CI `build` + `instrumented-tests` on the release PR.
+
+## 2026-12-10 - v2.77.0: custom note order, theme files and Traditional Chinese
+
+Selected task: weekly release of what merged since v2.76.0 (#660 blank lines as space, #661 HTML export, #666 pattern unlock, #668 save on leave, #670 pinned divider, #682 backup dialog scroll, #683 ⋮ menu colours, #684 `/` panel close, #685 duplicate stays on the list, #686 panel syntax column, #687 note colours in the list, #688 drag row buttons, #689 even grid tiles, #693 Highlight button, #694 list/grid menu toggle, #695 insert tags, #697 Traditional Chinese, #701 custom order, #702 default note colour, #704 trash preview, #705 theme file, #706 preview selection crash). None of these PRs added Unreleased CHANGELOG entries, so both CHANGELOG editions were written from the PR bodies.
+Verification: `verify-release-notes.ps1`, `verify-landing-versions.ps1`, `verify-locales.ps1` locally; CI `build` + `instrumented-tests` on the release PR.

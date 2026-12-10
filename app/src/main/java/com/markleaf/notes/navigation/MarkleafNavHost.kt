@@ -315,6 +315,12 @@ fun MarkleafNavHost(
         composable(NavRoutes.NOTES) {
             val viewModel = viewModel<NotesViewModel>(factory = viewModelFactory)
             val coroutineScope = rememberCoroutineScope()
+            // Shown beside "All notes" in the tag rail and the phone drawer (#714):
+            // the notes that list holds, so it moves as notes are added or removed.
+            // Read inside the rail, so a new count recomposes the rail rather than
+            // this whole destination (the tablet's editor pane included).
+            val allNotes = viewModel.notes.collectAsState()
+            val allNotesCount = { allNotes.value.size }
             // "Open the list on" (#545). Bounded like the editor's settings read:
             // a DataStore that never answers leaves the list on all notes.
             LaunchedEffect(viewModel) {
@@ -403,6 +409,7 @@ fun MarkleafNavHost(
                         ) {
                             TagRail(
                                 selectedTag = selectedTag,
+                                allNotesCount = allNotesCount,
                                 onSelectTag = { viewModel.selectTag(it) },
                                 onCollapse = { isTagRailCollapsed = true }
                             )
@@ -560,6 +567,7 @@ fun MarkleafNavHost(
                         ModalDrawerSheet(modifier = Modifier.widthIn(max = 300.dp)) {
                             TagRail(
                                 selectedTag = phoneSelectedTag,
+                                allNotesCount = allNotesCount,
                                 onSelectTag = { tag ->
                                     viewModel.selectTag(tag)
                                     coroutineScope.launch { tagDrawerState.close() }

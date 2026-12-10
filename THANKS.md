@@ -103,6 +103,7 @@ deciding the clipped leaf was worth a pull request.
 | [@LILITHNCL](https://github.com/LILITHNCL) | [#541](https://github.com/jeiel85/markleaf-android/pull/541) — copy button on code blocks |
 | [@gubacsiaronmate](https://github.com/gubacsiaronmate) | [#581](https://github.com/jeiel85/markleaf-android/pull/581) — sentence capitalization in the editor |
 | [@good-learner-x](https://github.com/good-learner-x) | [#581](https://github.com/jeiel85/markleaf-android/pull/581) — its review, and confirming [#580](https://github.com/jeiel85/markleaf-android/issues/580) with FUTO Keyboard |
+| [@AcideFluorhydrique](https://github.com/AcideFluorhydrique) | [#691](https://github.com/jeiel85/markleaf-android/pull/691) — Traditional Chinese |
 
 Reporting something new? [Issues](https://github.com/jeiel85/markleaf-android/issues)
 for bugs, [Discussions](https://github.com/jeiel85/markleaf-android/discussions)

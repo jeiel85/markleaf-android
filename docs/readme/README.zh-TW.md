@@ -67,7 +67,7 @@
 
 **Markleaf** 是一款 Android Markdown 筆記應用程式，它刻意拿掉多餘的東西，讓你只專注於兩件事：記錄和整理。資料只保存在你的裝置上，標準 Markdown 格式則確保了完整的所有權與可攜性。就連同步也只透過 *你自己選擇的資料夾* 進行 — Markleaf 本身從不進行同步或上傳。
 
-[**查看品牌頁面**](https://jeiel85.github.io/markleaf-android/index.zh-TW.html) · [目前版本：v2.76.0](https://github.com/jeiel85/markleaf-android/releases/tag/v2.76.0) · [隱私權政策](https://jeiel85.github.io/markleaf-android/privacy.zh-TW.html) · [F-Droid](https://f-droid.org/packages/com.markleaf.notes/) · [Google Play](https://play.google.com/store/apps/details?id=com.markleaf.notes)
+[**查看品牌頁面**](https://jeiel85.github.io/markleaf-android/index.zh-TW.html) · [目前版本：v2.77.0](https://github.com/jeiel85/markleaf-android/releases/tag/v2.77.0) · [隱私權政策](https://jeiel85.github.io/markleaf-android/privacy.zh-TW.html) · [F-Droid](https://f-droid.org/packages/com.markleaf.notes/) · [Google Play](https://play.google.com/store/apps/details?id=com.markleaf.notes)
 
 ---
 
@@ -174,7 +174,7 @@ com.markleaf.notes
 > **Google Play 更新目前暫停中。** 在個人開發者的韓國營業登記政策要求解決之前，新版本不會推送到 Play 商店。要取得目前版本，請使用 **GitHub Releases**。等 F-Droid 的建置跟上後，它仍是推薦的更新管道。（如果你已經從 Play 商店安裝，應用程式會繼續正常運作。）
 
 - **F-Droid** *（推薦，可自動更新）*：[F-Droid 上的 Markleaf](https://f-droid.org/packages/com.markleaf.notes/) — 在 F-Droid 用戶端中搜尋，或透過上面的連結安裝。它的目錄可能會晚於 GitHub 發布；如果暫時還沒有顯示目前版本，請使用下面的 GitHub Releases。它使用相同的簽署金鑰（SHA-256 `0be97352…f91a`），因此即使你先側載了 GitHub 的 APK，之後的更新也能無縫銜接。
-- **直接安裝 APK**：[GitHub v2.76.0 發布頁面](https://github.com/jeiel85/markleaf-android/releases/tag/v2.76.0) 附有兩個 APK——`markleaf-v2.76.0.apk` 與 F-Droid/Play 上的版本相同（沒有自動更新、沒有額外權限），`markleaf-v2.76.0-sideload.apk` 則開啟了應用程式內更新檢查（新增 `INTERNET` 和 `REQUEST_INSTALL_PACKAGES` 權限）。想要應用程式內更新就下載 sideload 版，然後在你的 Android 裝置上執行安裝——兩者使用相同的簽署金鑰，之後互相切換會被視為一般更新，而不是重新安裝。
+- **直接安裝 APK**：[GitHub v2.77.0 發布頁面](https://github.com/jeiel85/markleaf-android/releases/tag/v2.77.0) 附有兩個 APK——`markleaf-v2.77.0.apk` 與 F-Droid/Play 上的版本相同（沒有自動更新、沒有額外權限），`markleaf-v2.77.0-sideload.apk` 則開啟了應用程式內更新檢查（新增 `INTERNET` 和 `REQUEST_INSTALL_PACKAGES` 權限）。想要應用程式內更新就下載 sideload 版，然後在你的 Android 裝置上執行安裝——兩者使用相同的簽署金鑰，之後互相切換會被視為一般更新，而不是重新安裝。
 - **Google Play**：[Google Play 上的 Markleaf](https://play.google.com/store/apps/details?id=com.markleaf.notes) — **更新已暫停**（見上方說明）。如果你已經安裝，它會繼續可用；目前版本請使用 GitHub Releases，或等 F-Droid 上架後使用 F-Droid。
 
 ### 從原始碼建置

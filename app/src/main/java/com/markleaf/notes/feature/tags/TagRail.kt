@@ -38,11 +38,14 @@ import com.markleaf.notes.data.repository.LocalTagRepository
  * [onSelectTag]; "All notes" (and re-tapping the active tag) clears the filter.
  *
  * [selectedTag] is the normalized full tag name currently filtering the list,
- * or null for "all notes".
+ * or null for "all notes". [allNotesCount] reads how many notes "All notes"
+ * holds, shown at the end of its row (#714); a function so that only the rail
+ * recomposes when it changes.
  */
 @Composable
 fun TagRail(
     selectedTag: String?,
+    allNotesCount: () -> Int,
     onSelectTag: (String?) -> Unit,
     modifier: Modifier = Modifier,
     onCollapse: (() -> Unit)? = null
@@ -86,6 +89,7 @@ fun TagRail(
                 depth = 0,
                 selected = selectedTag == null,
                 emphasized = true,
+                count = allNotesCount(),
                 onClick = { onSelectTag(null) }
             )
         }
@@ -108,7 +112,8 @@ private fun TagRailRow(
     depth: Int,
     selected: Boolean,
     emphasized: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    count: Int? = null
 ) {
     val background = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
     val textColor = when {
@@ -116,17 +121,31 @@ private fun TagRailRow(
         emphasized -> MaterialTheme.colorScheme.primary
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
-    Text(
-        text = label,
-        style = MaterialTheme.typography.bodyMedium,
-        fontWeight = if (emphasized) FontWeight.SemiBold else FontWeight.Normal,
-        color = textColor,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
+    Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .background(background)
-            .padding(start = (16 + depth * 16).dp, end = 12.dp, top = 10.dp, bottom = 10.dp)
-    )
+            .padding(start = (16 + depth * 16).dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (emphasized) FontWeight.SemiBold else FontWeight.Normal,
+            color = textColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        if (count != null) {
+            Text(
+                text = count.toString(),
+                style = MaterialTheme.typography.labelMedium,
+                color = if (selected) textColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                modifier = Modifier.padding(start = 8.dp)
+            )
+        }
+    }
 }

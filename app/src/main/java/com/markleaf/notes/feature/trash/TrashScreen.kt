@@ -19,6 +19,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -50,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -73,10 +78,12 @@ import com.markleaf.notes.ui.component.SelectionTopAppBar
 import com.markleaf.notes.ui.component.rememberNoteSelection
 import com.markleaf.notes.data.settings.AppSettings
 import com.markleaf.notes.data.settings.AppSettingsRepository
+import com.markleaf.notes.data.settings.NotesLayout
 import com.markleaf.notes.data.sync.NoteFolderMirror
 import com.markleaf.notes.data.sync.syncFolderUriOrNull
 import com.markleaf.notes.data.sync.mirrorMetadata
 import com.markleaf.notes.domain.model.Note
+import com.markleaf.notes.feature.notes.NOTES_GRID_MIN_TILE
 import com.markleaf.notes.ui.viewmodel.TrashViewModel
 import com.markleaf.notes.util.AttachmentManager
 import kotlinx.coroutines.Dispatchers
@@ -135,6 +142,7 @@ fun TrashScreen(
     // Held here rather than inside the list, which leaves composition while a
     // note is open: Back returns to where the reader was, not to the top.
     val listState = rememberLazyListState()
+    val gridState = rememberLazyGridState()
 
     // Deleting forever drops the Room row; the attachment bytes and the
     // sync-folder file are cleaned up here, where the context and settings are.
@@ -243,6 +251,42 @@ fun TrashScreen(
                     title = stringResource(R.string.trash_empty),
                     hint = stringResource(R.string.trash_empty_hint)
                 )
+            } else if (appSettings.notesLayout == NotesLayout.GRID) {
+                // The notes list's layout setting, so the trash looks like the
+                // list it came from (#713). A tile has no Restore or Delete of its
+                // own: a tap opens the note, whose bar has both, and a long press
+                // selects, as in the list.
+                LazyVerticalGrid(
+                    state = gridState,
+                    columns = GridCells.Adaptive(minSize = NOTES_GRID_MIN_TILE),
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    appSettings.trashRetention.days?.let { days ->
+                        item(key = "retention-notice", span = { GridItemSpan(maxLineSpan) }) {
+                            Text(
+                                text = pluralStringResource(R.plurals.trash_retention_notice, days, days),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
+                            )
+                        }
+                    }
+                    items(trashedNotes.size, key = { trashedNotes[it].id }) { index ->
+                        val note = trashedNotes[index]
+                        TrashNoteTile(
+                            note = note,
+                            checked = if (selection.active) note.id in selection.ids else null,
+                            previewLabel = previewLabel,
+                            selectLabel = selectLabel,
+                            onOpen = { previewNoteId = note.id },
+                            onToggle = { selection.toggle(note.id) },
+                            onSelect = { selection.start(note.id) }
+                        )
+                    }
+                }
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -423,6 +467,67 @@ fun TrashScreen(
                     Text(stringResource(R.string.cancel))
                 }
             }
+        )
+    }
+}
+
+/**
+ * A trashed note as a grid tile (#713), the same height as the notes list's
+ * tiles: two lines of title and four of the note, kept even when shorter.
+ * [checked] is null outside a selection; then a tap opens the note and a long
+ * press starts a selection. While selecting, both pick or unpick it.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun TrashNoteTile(
+    note: Note,
+    checked: Boolean?,
+    previewLabel: String,
+    selectLabel: String,
+    onOpen: () -> Unit,
+    onToggle: () -> Unit,
+    onSelect: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .background(
+                if (checked == true) {
+                    MaterialTheme.colorScheme.secondaryContainer
+                } else {
+                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+                }
+            )
+            .combinedClickable(
+                onClickLabel = if (checked == null) previewLabel else null,
+                onLongClickLabel = if (checked == null) selectLabel else null,
+                onClick = { if (checked != null) onToggle() else onOpen() },
+                onLongClick = { if (checked != null) onToggle() else onSelect() }
+            )
+            .semantics(mergeDescendants = true) {
+                if (checked != null) selected = checked
+            }
+            .padding(12.dp)
+    ) {
+        Row(verticalAlignment = Alignment.Top) {
+            if (checked != null) SelectionMark(checked, size = 18.dp)
+            Text(
+                text = if (note.title.isBlank()) stringResource(R.string.untitled_parenthesized) else note.title,
+                style = MaterialTheme.typography.titleSmall,
+                minLines = 2,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            text = note.excerpt,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            minLines = 4,
+            maxLines = 4,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }

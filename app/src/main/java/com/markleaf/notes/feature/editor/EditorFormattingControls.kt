@@ -188,7 +188,11 @@ internal fun EditorFormattingControls(
     onRedo: () -> Unit = {},
     onSnippet: (SnippetButton) -> Unit = {},
     onMoveLine: (up: Boolean) -> Unit = {},
-    onPreview: () -> Unit = {}
+    onPreview: () -> Unit = {},
+    // Around the row only, not the `Aa` panel above it: the row is drawn in
+    // the app theme's colours over a coloured note (#678), so this is where the
+    // caller paints the strip behind it.
+    rowModifier: Modifier = Modifier
 ) {
     val triggerFocusRequester = remember { FocusRequester() }
     val firstActionFocusRequester = remember { FocusRequester() }
@@ -232,6 +236,10 @@ internal fun EditorFormattingControls(
                 )
             }
 
+            // The row is the app's toolbar, not part of the note: it keeps the
+            // app theme's colours over a note's own background colour (#678).
+            // The `Aa` panel above stays in the note's colours, as before.
+            AppColorTheme { Box(modifier = rowModifier.fillMaxWidth()) {
             if (state.selectionActive) {
                 SelectionFormattingActions(
                     // Undo and redo take two of the slots a 360dp phone has,
@@ -288,6 +296,7 @@ internal fun EditorFormattingControls(
                     }
                 )
             }
+            } }
         }
     }
 }

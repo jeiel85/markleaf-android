@@ -1,5 +1,7 @@
 package com.markleaf.notes.feature.settings
 
+import java.text.Normalizer
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -100,6 +102,29 @@ class SettingsSearchTest {
         assertEquals(SettingsCategory.PRIVACY, hit.section)
         assertEquals(null, hit.item)
         assertEquals("Privacy & security", hit.title)
+    }
+
+    @Test
+    fun accentStrippingMatchesTheRegexItReplaced() {
+        // #721: the old regex threw on Android 9, so it was replaced by a
+        // per-code-point check. The JVM still compiles the regex, so it serves
+        // as the reference here for what "drop Latin accents" meant.
+        val reference = Regex("(?<=\\p{IsLatin})[\\u0300-\\u036F]+")
+        fun old(text: String): String {
+            // The pre-#721 normalize(), verbatim apart from the regex.
+            val stripped = Normalizer.normalize(text, Normalizer.Form.NFD).replace(reference, "")
+            val composed = Normalizer.normalize(stripped, Normalizer.Form.NFC).lowercase(Locale.ROOT)
+            return buildString {
+                composed.forEach { c ->
+                    if (c in '\uAC00'..'\uD7A3') append(Normalizer.normalize(c.toString(), Normalizer.Form.NFD))
+                    else append(c)
+                }
+            }
+        }
+        listOf(
+            "Thème", "tiếng Việt", "Cỡ chữ", "ÅÇÑØ", "Мой", "がいど", "설정",
+            "e\u0301\u0302x", "1\u0301a", "\u0301start", "и\u0306e\u0301", "𝔄\u0301", "",
+        ).forEach { assertEquals(it, old(it), SettingsSearch.normalize(it)) }
     }
 
     @Test

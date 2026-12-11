@@ -54,6 +54,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Surface
@@ -63,6 +64,7 @@ import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -239,7 +241,10 @@ internal fun EditorFormattingControls(
             // The row is the app's toolbar, not part of the note: it keeps the
             // app theme's colours over a note's own background colour (#678).
             // The `Aa` panel above stays in the note's colours, as before.
-            AppColorTheme { Box(modifier = rowModifier.fillMaxWidth()) {
+            // The content colour too: the Scaffold provided the note's, and
+            // the row's icon buttons tint with it by default (Codex on #719).
+            AppColorTheme { CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
+            Box(modifier = rowModifier.fillMaxWidth()) {
             if (state.selectionActive) {
                 SelectionFormattingActions(
                     // Undo and redo take two of the slots a 360dp phone has,
@@ -296,7 +301,7 @@ internal fun EditorFormattingControls(
                     }
                 )
             }
-            } }
+            } } }
         }
     }
 }

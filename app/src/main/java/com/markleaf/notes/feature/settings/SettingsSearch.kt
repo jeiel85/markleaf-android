@@ -236,7 +236,7 @@ internal object SettingsSearch {
      * only works on jamo.
      */
     fun normalize(text: String): String {
-        val stripped = Normalizer.normalize(text, Normalizer.Form.NFD).replace(LATIN_ACCENTS, "")
+        val stripped = stripLatinAccents(Normalizer.normalize(text, Normalizer.Form.NFD))
         val composed = Normalizer.normalize(stripped, Normalizer.Form.NFC).lowercase(Locale.ROOT)
         return buildString {
             composed.forEach { c ->
@@ -246,7 +246,32 @@ internal object SettingsSearch {
         }
     }
 
+    /**
+     * Drops each run of combining marks U+0300–U+036F that directly follows a
+     * Latin letter, from decomposed (NFD) text.
+     *
+     * Why not a regex: `(?<=\p{IsLatin})` compiles on the JVM and newer
+     * Android, but Android 9's ICU rejects the script property and throws,
+     * which crashed Settings on open (#721). Checking the script per code
+     * point behaves the same on every API level.
+     */
+    private fun stripLatinAccents(decomposed: String): String = buildString {
+        var afterLatin = false
+        var i = 0
+        while (i < decomposed.length) {
+            val cp = decomposed.codePointAt(i)
+            if (cp in COMBINING_ACCENTS) {
+                // Marks continue the run; they never start or end one.
+                if (!afterLatin) appendCodePoint(cp)
+            } else {
+                appendCodePoint(cp)
+                afterLatin = Character.UnicodeScript.of(cp) == Character.UnicodeScript.LATIN
+            }
+            i += Character.charCount(cp)
+        }
+    }
+
     private val HANGUL_SYLLABLES = '\uAC00'..'\uD7A3'
-    private val LATIN_ACCENTS = Regex("(?<=\\p{IsLatin})[\\u0300-\\u036F]+")
+    private val COMBINING_ACCENTS = 0x0300..0x036F
     private val WHITESPACE = Regex("\\s+")
 }

@@ -241,9 +241,11 @@ internal fun EditorFormattingControls(
             // The row is the app's toolbar, not part of the note: it keeps the
             // app theme's colours over a note's own background colour (#678).
             // The `Aa` panel above stays in the note's colours, as before.
-            // The content colour too: the Scaffold provided the note's, and
-            // the row's icon buttons tint with it by default (Codex on #719).
-            AppColorTheme { CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
+            // The content colour too, under a note colour only: the Scaffold
+            // provided the note's, and the row's icon buttons tint with it by
+            // default (Codex on #719). Elsewhere it stays what it was.
+            val appContentColor = LocalAppColorScheme.current?.onBackground ?: LocalContentColor.current
+            AppColorTheme { CompositionLocalProvider(LocalContentColor provides appContentColor) {
             Box(modifier = rowModifier.fillMaxWidth()) {
             if (state.selectionActive) {
                 SelectionFormattingActions(

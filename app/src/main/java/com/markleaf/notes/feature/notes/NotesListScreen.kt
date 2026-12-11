@@ -44,6 +44,7 @@ import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.KeyboardCommandKey
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PushPin
@@ -59,6 +60,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -720,17 +722,38 @@ fun NotesListScreen(
         floatingActionButton = {
             // Hidden while selecting: a new note mid-selection would open the
             // editor over a bar of actions waiting for the picked notes.
-            if (!selection.active) FloatingActionButton(
-                modifier = Modifier.fabSharedBounds(),
-                onClick = {
-                    hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-                    onFabClick()
-                }
+            if (!selection.active) Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_add),
-                    contentDescription = stringResource(R.string.add_note)
-                )
+                // The tag drawer within thumb reach, above "+" (#715): the
+                // same action as the app bar's button at the top left, which
+                // is the only other way in, since an edge swipe is the system
+                // Back gesture and the drawer takes no swipe to open (#545).
+                if (onShowTagRail != null) {
+                    SmallFloatingActionButton(
+                        onClick = onShowTagRail,
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    ) {
+                        Icon(
+                            Icons.Default.Menu,
+                            contentDescription = stringResource(R.string.show_tags)
+                        )
+                    }
+                }
+                FloatingActionButton(
+                    modifier = Modifier.fabSharedBounds(),
+                    onClick = {
+                        hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onFabClick()
+                    }
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_add),
+                        contentDescription = stringResource(R.string.add_note)
+                    )
+                }
             }
         },
         floatingActionButtonPosition = FabPosition.End

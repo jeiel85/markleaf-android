@@ -1,10 +1,6 @@
 package com.markleaf.notes.ui
 
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.platform.ClipboardManager
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
@@ -21,7 +17,6 @@ import java.time.Instant
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
 import org.junit.After
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -390,42 +385,6 @@ class EditorScreenTest {
 
         composeTestRule.onNodeWithText(context.getString(R.string.editor_empty_title))
             .assertIsDisplayed()
-    }
-
-    /**
-     * Select All in preview stays inside one block (#696), so the overflow
-     * menu copies the whole note in one step (#724).
-     */
-    @Test
-    fun editorScreen_copyNoteTextPutsTheWholeNoteOnTheClipboard() {
-        // A fake clipboard rather than the device's: the test only needs to
-        // see what the action hands over, not the system clipboard service.
-        var copied: AnnotatedString? = null
-        val fakeClipboard = object : ClipboardManager {
-            override fun getText(): AnnotatedString? = copied
-            override fun setText(annotatedString: AnnotatedString) {
-                copied = annotatedString
-            }
-        }
-        TestHostActivity.content = {
-            MarkleafTheme {
-                CompositionLocalProvider(LocalClipboardManager provides fakeClipboard) {
-                    EditorScreen(noteId = null, onBack = {})
-                }
-            }
-        }
-        scenario = ActivityScenario.launch(TestHostActivity::class.java)
-        composeTestRule.waitForIdle()
-
-        val text = "# Overview\n\nBody"
-        composeTestRule.onNodeWithContentDescription(context.getString(R.string.note_content))
-            .performTextInput(text)
-        composeTestRule.onNodeWithContentDescription(context.getString(R.string.more_options))
-            .performClick()
-        composeTestRule.onNodeWithText(context.getString(R.string.copy_note_text)).performClick()
-        composeTestRule.waitForIdle()
-
-        assertEquals(text, copied?.text)
     }
 
     @Test

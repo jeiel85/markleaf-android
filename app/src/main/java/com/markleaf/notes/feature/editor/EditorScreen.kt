@@ -2,6 +2,7 @@ package com.markleaf.notes.feature.editor
 
 import android.text.format.DateFormat
 import android.util.Log
+import android.os.Build
 import android.widget.Toast
 import com.markleaf.notes.BuildConfig
 import androidx.activity.compose.BackHandler
@@ -31,6 +32,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Toc
 import androidx.compose.material.icons.filled.CenterFocusStrong
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Palette
@@ -81,12 +83,14 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontFamily
@@ -317,6 +321,7 @@ private fun EditorScreenContent(
     initialFindQuery: String = ""
 ) {
     val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
     val db = remember { AppDatabase.getInstance(context) }
     val viewStateDao = remember { db.noteViewStateDao() }
     // Last-known position of the surface that is not on screen, kept in memory
@@ -1912,6 +1917,22 @@ private fun EditorScreenContent(
                             }
                         )
                     }
+                    // The whole note in one step (#724). A selection in preview
+                    // stays inside one block since #696, so Select All there
+                    // cannot reach the rest of the note; this copies the
+                    // Markdown source in either mode.
+                    DropdownMenuItem(
+                        leadingIcon = { Icon(Icons.Default.ContentCopy, contentDescription = null) },
+                        text = { Text(stringResource(R.string.copy_note_text)) },
+                        onClick = {
+                            overflowExpanded = false
+                            clipboard.setText(AnnotatedString(editorState.text))
+                            // Android 13+ confirms a copy itself.
+                            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                                Toast.makeText(context, R.string.note_text_copied, Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    )
                     if (noteId != null) {
                         DropdownMenuItem(
                             leadingIcon = { Icon(Icons.Default.Share, contentDescription = null) },

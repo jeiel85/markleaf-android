@@ -673,5 +673,7 @@
     <string name="preview_link_address_copied">リンクのアドレスをコピーしました</string>
     <string name="copy_code_block">コードブロックをコピー</string>
     <string name="preview_code_copied">コードをコピーしました</string>
+    <string name="copy_note_text">ノートのテキストをコピー</string>
+    <string name="note_text_copied">ノートのテキストをコピーしました</string>
 
 </resources>

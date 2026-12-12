@@ -688,5 +688,7 @@
     <string name="preview_link_address_copied">Dirección del enlace copiada</string>
     <string name="copy_code_block">Copiar bloque de código</string>
     <string name="preview_code_copied">Código copiado</string>
+    <string name="copy_note_text">Copiar el texto de la nota</string>
+    <string name="note_text_copied">Texto de la nota copiado</string>
 
 </resources>

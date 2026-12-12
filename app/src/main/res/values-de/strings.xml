@@ -688,5 +688,7 @@
     <string name="preview_link_address_copied">Linkadresse kopiert</string>
     <string name="copy_code_block">Codeblock kopieren</string>
     <string name="preview_code_copied">Code kopiert</string>
+    <string name="copy_note_text">Notiztext kopieren</string>
+    <string name="note_text_copied">Notiztext kopiert</string>
 
 </resources>

@@ -1,5 +1,6 @@
 package com.markleaf.notes.ui
 
+import android.content.ClipboardManager
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -17,6 +18,7 @@ import java.time.Instant
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -385,6 +387,29 @@ class EditorScreenTest {
 
         composeTestRule.onNodeWithText(context.getString(R.string.editor_empty_title))
             .assertIsDisplayed()
+    }
+
+    /**
+     * Select All in preview stays inside one block (#696), so the overflow
+     * menu copies the whole note in one step (#724).
+     */
+    @Test
+    fun editorScreen_copyNoteTextPutsTheWholeNoteOnTheClipboard() {
+        launchEditor()
+        val text = "# Overview\n\nBody"
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.note_content))
+            .performTextInput(text)
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.more_options))
+            .performClick()
+        composeTestRule.onNodeWithText(context.getString(R.string.copy_note_text)).performClick()
+        composeTestRule.waitForIdle()
+
+        var copied: String? = null
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val clipboard = context.getSystemService(ClipboardManager::class.java)
+            copied = clipboard.primaryClip?.getItemAt(0)?.text?.toString()
+        }
+        assertEquals(text, copied)
     }
 
     @Test

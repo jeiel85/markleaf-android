@@ -713,5 +713,7 @@
     <string name="preview_link_address_copied">Adresa poveznice kopirana</string>
     <string name="copy_code_block">Kopiraj blok koda</string>
     <string name="preview_code_copied">Kod kopiran</string>
+    <string name="copy_note_text">Kopiraj tekst bilješke</string>
+    <string name="note_text_copied">Tekst bilješke kopiran</string>
 
 </resources>

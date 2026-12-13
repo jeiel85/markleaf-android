@@ -66,11 +66,13 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
@@ -1793,7 +1795,9 @@ private fun EditorScreenContent(
     }
 
     Scaffold(
-        topBar = topBar@{
+        // The top bar is the app's, not part of the note: it keeps the app
+        // theme's colours over a note with its own background colour (#678).
+        topBar = { AppColorTheme topBar@{
             if (showOutline) {
                 NoteOutlineTopBar(onClose = dismissOutline)
                 return@topBar
@@ -2007,7 +2011,7 @@ private fun EditorScreenContent(
                     }
                 }
             )
-        }
+        } }
     ) { paddingValues ->
         if (showOutline) {
             NoteOutlineContent(
@@ -2671,6 +2675,7 @@ private fun EditorScreenContent(
                                 rowSnippets.isNotEmpty() || rowActions.isNotEmpty() || showsMoveLine || showsRowPreview
                             )
                     ) {
+                        val appBackground = (LocalAppColorScheme.current ?: MaterialTheme.colorScheme).background
                         EditorFormattingControls(
                             state = EditorFormattingUiState(
                                 selectionActive = showsSelectionActions,
@@ -2696,7 +2701,9 @@ private fun EditorScreenContent(
                                 if (!expanded) shouldRequestEditorFocus = true
                             },
                             onAction = applyFormattingAction,
-                            backgroundColor = MaterialTheme.colorScheme.background,
+                            // The row is in the app theme's colours (#678); the
+                            // note's own colour is not its background.
+                            backgroundColor = appBackground,
                             onUndo = performUndo,
                             onRedo = performRedo,
                             onSnippet = applySnippet,
@@ -2708,7 +2715,19 @@ private fun EditorScreenContent(
                                 MaterialTheme.colorScheme.outlineVariant,
                                 atTop = true,
                                 extend = 20.dp
-                            )
+                            ),
+                            // The app's colour behind the row, across the body's
+                            // 20dp side padding and its 12dp bottom padding, so
+                            // the strip reaches the screen edges and the keyboard
+                            // rather than floating on the note's colour (#678).
+                            rowModifier = Modifier.drawBehind {
+                                val side = 20.dp.toPx()
+                                drawRect(
+                                    color = appBackground,
+                                    topLeft = Offset(-side, 0f),
+                                    size = Size(size.width + 2 * side, size.height + 12.dp.toPx())
+                                )
+                            }
                         )
                     }
                 }

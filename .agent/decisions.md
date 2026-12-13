@@ -2020,6 +2020,10 @@ Decision:
   the colour or a step away from it, text is black or white by contrast, accents keep the theme.
 - Amended 2026-12-04 (#676): the editor's ⋮ menu keeps the app theme's colours. It is the app's
   menu rather than part of the note, and tinted with the note's colour it read as part of the page.
+- Amended 2026-12-11 (#678, proposed by the issue bot; pending the maintainer's decision): the
+  editor's top bar (edit, preview, focus and outline alike) and the row above the keyboard keep the
+  app theme's colours too, the row on an app-coloured strip to the screen edges. The page itself,
+  the `Aa` panel, and the sheets and dialogs opened from the editor keep the note's colours.
 
 Why:
 - `markleaf_`-prefixed rather than `color`: a bare `color` is a key people and other tools already

@@ -92,8 +92,17 @@ class EditorMoveLineButtonsTest {
     private fun up() = composeRule.onNodeWithContentDescription(context.getString(R.string.move_line_up))
     private fun down() = composeRule.onNodeWithContentDescription(context.getString(R.string.move_line_down))
 
+    /**
+     * Input: the range to select in the note field.
+     * Output: none; returns once the field reports that exact selection.
+     * Why wait on the selection and not only on idle: on CI the main run of
+     * d550c24 (2026-12-11) counted the row before the selection had landed,
+     * so the selection row was not drawn yet and only the top bar's More was
+     * found. waitForIdle alone does not cover that gap under Robolectric.
+     */
     private fun select(range: TextRange) {
         field().performTextInputSelection(range)
+        composeRule.waitUntil(timeoutMillis = 5_000) { selection() == range }
         composeRule.waitForIdle()
     }
 
@@ -153,7 +162,10 @@ class EditorMoveLineButtonsTest {
         select(TextRange(content.indexOf("milk"), content.indexOf("milk") + 4))
 
         val more = composeRule.onAllNodesWithContentDescription(context.getString(R.string.more_options))
-        // The top bar's ⋮ and the row's More.
+        // The top bar's ⋮ and the row's More. Wait for the row to be drawn
+        // first: a selection row that is late must not read as a More that is
+        // missing. If More really is pushed off, this still times out.
+        composeRule.waitUntil(timeoutMillis = 5_000) { more.fetchSemanticsNodes().size == 2 }
         more.assertCountEquals(2)
         // Squeezed, it was laid out narrower than its 48dp, or not at all.
         val minWidthPx = with(composeRule.density) { 47.dp.toPx() }

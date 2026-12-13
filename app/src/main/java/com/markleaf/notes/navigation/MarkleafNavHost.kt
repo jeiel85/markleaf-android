@@ -33,14 +33,20 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.NavigationDrawerItem
+import androidx.compose.material3.NavigationDrawerItemDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
@@ -563,7 +569,35 @@ fun MarkleafNavHost(
                                 onSelectTag = { tag ->
                                     viewModel.selectTag(tag)
                                     coroutineScope.launch { tagDrawerState.close() }
-                                }
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+                            // Locked notes and Trash, one tap from the drawer
+                            // (#716). They stay in the ⋮ menu as well. Pinned
+                            // below the tags so a long tag list can't push
+                            // them out of reach.
+                            HorizontalDivider()
+                            NavigationDrawerItem(
+                                icon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
+                                label = { Text(stringResource(R.string.locked_notes_title)) },
+                                selected = false,
+                                onClick = {
+                                    coroutineScope.launch { tagDrawerState.close() }
+                                    navController.navigate(NavRoutes.LOCKED)
+                                },
+                                modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                            )
+                            NavigationDrawerItem(
+                                icon = { Icon(Icons.Default.Delete, contentDescription = null) },
+                                label = { Text(stringResource(R.string.trash)) },
+                                selected = false,
+                                onClick = {
+                                    coroutineScope.launch { tagDrawerState.close() }
+                                    navController.navigate(NavRoutes.TRASH)
+                                },
+                                modifier = Modifier
+                                    .padding(NavigationDrawerItemDefaults.ItemPadding)
+                                    .padding(bottom = 12.dp)
                             )
                         }
                     }

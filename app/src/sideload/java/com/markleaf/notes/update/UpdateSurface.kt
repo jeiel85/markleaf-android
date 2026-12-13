@@ -106,7 +106,7 @@ internal object UpdateSurface {
         var dialogOpen by remember { mutableStateOf(false) }
 
         LaunchedEffect(Unit) {
-            offered = withContext(Dispatchers.IO) {
+            val found = withContext(Dispatchers.IO) {
                 // 지난번 설치 앱에 넘긴 APK는 여기서 치운다(`UpdateInstaller.install` 참조).
                 // 설치 앱은 뜨자마자 파일을 자기 쪽으로 복사하므로, 사용자가 이 화면으로 다시
                 // 돌아올 무렵에는 이미 다 읽은 뒤다. 내려받는 중이면 그 파일이므로 건드리지 않는다.
@@ -115,6 +115,13 @@ internal object UpdateSurface {
                 }
                 refresh(preferences)
             }
+            // 화면 상태는 메인 스레드에서 쓴다. 앱에서는 이 효과가 이미 메인에서 재개되므로
+            // 아무 일도 하지 않는 전환이다. 하지만 compose-ui-test(1.7)는 효과를
+            // UnconfinedTestDispatcher로 돌려서, 그대로 두면 IO 워커에서 `offered`를 쓰고
+            // 리컴포저까지 그 스레드에서 깨운다. 그러면 내비 호스트의 SharedTransitionLayout
+            // 관찰자가 IO 스레드에서 알림을 받아 "Detected multithreaded access to
+            // SnapshotStateObserver"로 테스트가 죽는다(LaunchDispatchTest, 2026-12-04·12-13 CI).
+            withContext(Dispatchers.Main.immediate) { offered = found }
         }
 
         val manifest = offered ?: return

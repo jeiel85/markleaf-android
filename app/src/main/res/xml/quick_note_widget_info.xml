@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- minWidth/minHeight and targetCell* set the size the widget is placed at;
+     minResize* let it shrink below that (#731). At one row tall only the header
+     with the "+" button is left, which is still a working quick-compose button. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/quick_note_widget_description"
     android:initialLayout="@layout/widget_quick_note"
     android:minWidth="180dp"
     android:minHeight="180dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="40dp"
     android:previewImage="@drawable/ic_add"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="3"

@@ -290,6 +290,19 @@ internal fun EditorSettings(
         }
     )
     Spacer(Modifier.height(12.dp))
+    SettingsSwitchRow(
+        title = stringResource(R.string.sync_parent_tasks),
+        titleModifier = anchors.item(SettingsItem.SYNC_PARENT_TASKS),
+        description = stringResource(R.string.sync_parent_tasks_description),
+        checked = appSettings.syncParentTasks,
+        onCheckedChange = { checked ->
+            HapticFeedback.light(context)
+            scope.launch {
+                settingsRepository.setSyncParentTasks(checked)
+            }
+        }
+    )
+    Spacer(Modifier.height(12.dp))
     DateFormatSetting(
         style = appSettings.dateInsertStyle,
         pattern = appSettings.dateInsertPattern,

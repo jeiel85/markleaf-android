@@ -333,6 +333,8 @@
     <string name="strike_checked_items_description">In der Vorschau wird der Text eines abgehakten Eintrags zusätzlich zur helleren Farbe durchgestrichen. Die Notiz selbst ändert sich nicht.</string>
     <string name="move_checked_items_to_bottom">Abgehakte Einträge nach unten verschieben</string>
     <string name="move_checked_items_to_bottom_description">Wird ein Eintrag in der Vorschau oder mit der Kontrollkästchen-Schaltfläche abgehakt, wandert seine Zeile samt eingerückter Untereinträge ans Ende der Liste. Das ändert die Reihenfolge der Zeilen in der Notizdatei. Einträge in einem Zitat oder Callout bleiben, wo sie sind.</string>
+    <string name="sync_parent_tasks">Übergeordnete Aufgabe mit ihren Unteraufgaben abhaken</string>
+    <string name="sync_parent_tasks_description">Sind nach einem Tippen auf ein Kästchen in der Vorschau alle Unteraufgaben einer Aufgabe abgehakt, wird auch diese Aufgabe abgehakt; wird eine davon wieder geöffnet, wird sie es auch. Dabei ändert sich in der Datei der Notiz eine andere Zeile als die angetippte. Beim Tippen im Editor geschieht das nicht.</string>
     <string name="date_format_label">Datumsformat</string>
     <string name="date_format_description">Wie „Heutiges Datum“ und „Datum auswählen“ in der Schnelleinfügung mit / und im Formatierungsbereich ein Datum schreiben. Jede Auswahl zeigt, was sie jetzt einfügen würde. Enthält das Format eine Uhrzeit, fragt „Datum auswählen“ auch nach der Uhrzeit.</string>
     <string name="date_format_custom">Eigenes</string>

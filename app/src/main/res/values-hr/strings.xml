@@ -353,6 +353,8 @@
     <string name="strike_checked_items_description">U pregledu je tekst označene stavke precrtan, a ne samo svjetliji. Sama bilješka se ne mijenja.</string>
     <string name="move_checked_items_to_bottom">Premjesti označene stavke na dno</string>
     <string name="move_checked_items_to_bottom_description">Kad označite stavku, u pregledu ili gumbom za potvrdni okvir, njezin redak i ugniježđene stavke ispod premještaju se na kraj popisa. Time se mijenja redoslijed redaka u datoteci bilješke. Stavke u citatu ili oblačiću ostaju na mjestu.</string>
+    <string name="sync_parent_tasks">Označi nadređeni zadatak s njegovim podzadacima</string>
+    <string name="sync_parent_tasks_description">Kada su nakon dodira potvrdnog okvira u pregledu označeni svi podzadaci nekog zadatka, označava se i taj zadatak, a poništavanje jednog od njih poništava i njega. Time se u datoteci bilješke mijenja i redak koji niste dodirnuli. Tipkanje u uređivaču to ne radi.</string>
     <string name="date_format_label">Format datuma</string>
     <string name="date_format_description">Kako „Današnji datum“ i „Odaberi datum“ pišu datum u brzom umetanju s / i na ploči za oblikovanje. Svaki izbor pokazuje što bi sada umetnuo. Ako format sadrži vrijeme, „Odaberi datum“ traži i vrijeme.</string>
     <string name="date_format_custom">Prilagođeno</string>

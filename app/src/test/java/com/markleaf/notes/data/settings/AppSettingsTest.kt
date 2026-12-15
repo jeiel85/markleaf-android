@@ -15,6 +15,8 @@ class AppSettingsTest {
         assertEquals(MarkdownSyntaxVisibility.SHOW, settings.markdownSyntaxVisibility)
         // #734: markers keep the syntax colour's contrast until the user opts into faint ones.
         assertFalse(settings.faintMarkdownMarkers)
+        // #727: a tap changes only the tapped line until the user opts into syncing parents.
+        assertFalse(settings.syncParentTasks)
         assertEquals(EditorLineWidth.COMFORTABLE, settings.lineWidth)
         assertEquals(800, settings.lineWidth.maxWidthDp)
     }

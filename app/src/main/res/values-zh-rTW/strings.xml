@@ -329,6 +329,8 @@
     <string name="strike_checked_items_description">在預覽中，已勾選的項目除了變淺之外，文字上還會顯示刪除線。筆記內容本身不會改變。</string>
     <string name="move_checked_items_to_bottom">已勾選項目移到底部</string>
     <string name="move_checked_items_to_bottom_description">在預覽中或用核取方塊按鈕勾選項目時，該行及其下方巢狀的項目會移到列表末尾。這會真正改變筆記檔案中各行的順序。引用或標註區塊中的項目保持不動。</string>
+    <string name="sync_parent_tasks">子任務全部完成時勾選父任務</string>
+    <string name="sync_parent_tasks_description">在預覽中點按核取方塊後，如果某個任務下的子任務全部已勾選，該任務也會被勾選；取消勾選其中一個子任務時，它也會取消勾選。這會改動筆記檔案中你所點按的那一行以外的行。在編輯器中直接輸入時不會這樣做。</string>
     <string name="date_format_label">日期格式</string>
     <string name="date_format_description">/ 快速插入和格式面板中的“今天的日期”與“選擇日期”寫入日期的方式。每個選項顯示現在插入時的樣子。如果格式包含時間，“選擇日期”還會讓你選擇時間。</string>
     <string name="date_format_custom">自訂</string>

@@ -345,6 +345,8 @@
     <string name="strike_checked_items_description">In the preview, a checked item gets a line through its text as well as the lighter color. The note itself doesn\'t change.</string>
     <string name="move_checked_items_to_bottom">Move checked items to the bottom</string>
     <string name="move_checked_items_to_bottom_description">Checking an item, in the preview or with the checkbox button, moves its line and any items nested under it to the end of its list. This changes the order of lines in the note\'s file. Items in a quote or callout stay put.</string>
+    <string name="sync_parent_tasks">Check a parent task with its sub-tasks</string>
+    <string name="sync_parent_tasks_description">When tapping a checkbox in the preview leaves every sub-task under a task checked, that task is checked too, and unchecking one of them unchecks it. This changes a line in the note\'s file other than the one you tapped. Typing in the editor doesn\'t do it.</string>
     <string name="date_format_label">Date format</string>
     <string name="date_format_description">How Today’s date and Pick a date write a date, in / quick insert and the formatting panel. Each choice shows what it would insert now. A format with a time makes Pick a date ask for the time as well.</string>
     <string name="date_format_custom">Custom</string>

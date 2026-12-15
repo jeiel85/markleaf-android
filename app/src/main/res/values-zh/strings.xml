@@ -329,6 +329,8 @@
     <string name="strike_checked_items_description">在预览中，已勾选的项目除了变浅之外，文字上还会显示删除线。笔记内容本身不会改变。</string>
     <string name="move_checked_items_to_bottom">已勾选项目移到底部</string>
     <string name="move_checked_items_to_bottom_description">在预览中或用复选框按钮勾选项目时，该行及其下方嵌套的项目会移到列表末尾。这会真正改变笔记文件中各行的顺序。引用或标注块中的项目保持不动。</string>
+    <string name="sync_parent_tasks">子任务全部完成时勾选父任务</string>
+    <string name="sync_parent_tasks_description">在预览中点按复选框后，如果某个任务下的子任务全部已勾选，该任务也会被勾选；取消勾选其中一个子任务时，它也会取消勾选。这会改动笔记文件中你所点按的那一行之外的行。在编辑器中直接输入时不会这样做。</string>
     <string name="date_format_label">日期格式</string>
     <string name="date_format_description">/ 快速插入和格式面板中的“今天的日期”与“选择日期”写入日期的方式。每个选项显示现在插入时的样子。如果格式包含时间，“选择日期”还会让你选择时间。</string>
     <string name="date_format_custom">自定义</string>

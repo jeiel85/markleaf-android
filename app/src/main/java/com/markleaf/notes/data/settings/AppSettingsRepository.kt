@@ -134,6 +134,7 @@ class AppSettingsRepository internal constructor(
             indentParagraphs = preferences[INDENT_PARAGRAPHS] ?: false,
             strikeCheckedItems = preferences[STRIKE_CHECKED_ITEMS] ?: false,
             moveCheckedItemsToBottom = preferences[MOVE_CHECKED_ITEMS_TO_BOTTOM] ?: false,
+            syncParentTasks = preferences[SYNC_PARENT_TASKS] ?: false,
             dateInsertStyle = DateInsertStyle.fromStored(preferences[DATE_INSERT_STYLE]),
             dateInsertPattern = preferences[DATE_INSERT_PATTERN] ?: "",
             listDateField = ListDateField.fromStored(preferences[LIST_DATE_FIELD]),
@@ -581,6 +582,12 @@ class AppSettingsRepository internal constructor(
         }
     }
 
+    suspend fun setSyncParentTasks(enabled: Boolean) {
+        persist { preferences ->
+            preferences[SYNC_PARENT_TASKS] = enabled
+        }
+    }
+
     suspend fun setDateInsertStyle(style: DateInsertStyle) {
         persist { preferences ->
             preferences[DATE_INSERT_STYLE] = style.name
@@ -892,6 +899,7 @@ class AppSettingsRepository internal constructor(
         val INDENT_PARAGRAPHS = booleanPreferencesKey("indent_paragraphs")
         val STRIKE_CHECKED_ITEMS = booleanPreferencesKey("strike_checked_items")
         val MOVE_CHECKED_ITEMS_TO_BOTTOM = booleanPreferencesKey("move_checked_items_to_bottom")
+        val SYNC_PARENT_TASKS = booleanPreferencesKey("sync_parent_tasks")
         val DATE_INSERT_STYLE = stringPreferencesKey("date_insert_style")
         val DATE_INSERT_PATTERN = stringPreferencesKey("date_insert_pattern")
         val LIST_DATE_FIELD = stringPreferencesKey("list_date_field")

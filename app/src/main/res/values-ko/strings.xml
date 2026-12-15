@@ -323,6 +323,8 @@
     <string name="strike_checked_items_description">미리보기에서 체크한 항목은 흐린 색과 함께 글자에 취소선이 그어집니다. 노트 내용은 바뀌지 않습니다.</string>
     <string name="move_checked_items_to_bottom">체크한 항목을 맨 아래로 이동</string>
     <string name="move_checked_items_to_bottom_description">미리보기나 체크박스 버튼으로 항목을 체크하면 그 줄과 아래에 딸린 항목이 목록 끝으로 이동합니다. 노트 파일의 줄 순서가 실제로 바뀝니다. 인용문이나 콜아웃 안의 항목은 그대로 둡니다.</string>
+    <string name="sync_parent_tasks">하위 할 일에 맞춰 상위 할 일 체크</string>
+    <string name="sync_parent_tasks_description">미리보기에서 체크박스를 눌러 어떤 할 일 아래의 하위 할 일이 모두 체크되면 그 할 일도 체크되고, 하위 할 일을 하나 풀면 다시 풀립니다. 누른 줄이 아닌 줄도 노트 파일에서 바뀝니다. 에디터에서 직접 입력할 때는 적용되지 않습니다.</string>
     <string name="date_format_label">날짜 형식</string>
     <string name="date_format_description">/ 빠른 삽입과 서식 패널의 오늘 날짜·날짜 선택이 날짜를 쓰는 방식입니다. 각 선택지는 지금 넣으면 들어갈 모습을 보여 줍니다. 시간이 들어간 형식이면 날짜 선택에서 시간도 고릅니다.</string>
     <string name="date_format_custom">직접 지정</string>

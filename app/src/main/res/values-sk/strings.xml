@@ -344,6 +344,8 @@
     <string name="strike_checked_items_description">V náhľade je text zaškrtnutej položky okrem svetlejšej farby aj prečiarknutý. Samotná poznámka sa nemení.</string>
     <string name="move_checked_items_to_bottom">Presunúť zaškrtnuté položky na koniec</string>
     <string name="move_checked_items_to_bottom_description">Keď položku zaškrtnete v náhľade alebo tlačidlom začiarkavacieho políčka, jej riadok aj vnorené položky pod ňou sa presunú na koniec zoznamu. Tým sa mení poradie riadkov v súbore poznámky. Položky v citácii alebo v bloku upozornenia zostanú na mieste.</string>
+    <string name="sync_parent_tasks">Zaškrtnúť nadradenú úlohu spolu s podúlohami</string>
+    <string name="sync_parent_tasks_description">Keď sú po ťuknutí na začiarkavacie políčko v náhľade zaškrtnuté všetky podúlohy úlohy, zaškrtne sa aj táto úloha, a zrušenie jednej z nich zruší aj ju. V súbore poznámky sa tak mení aj iný riadok než ten, na ktorý ste ťukli. Písanie v editore to nerobí.</string>
     <string name="date_format_label">Formát dátumu</string>
     <string name="date_format_description">Ako „Dnešný dátum“ a „Vybrať dátum“ zapisujú dátum v rýchlom vkladaní cez / a na paneli formátovania. Každá voľba ukazuje, čo by teraz vložila. Ak formát obsahuje čas, „Vybrať dátum“ sa opýta aj na čas.</string>
     <string name="date_format_custom">Vlastný</string>

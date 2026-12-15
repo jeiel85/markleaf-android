@@ -107,6 +107,7 @@ import com.markleaf.notes.core.markdown.HintVisualTransformation
 import com.markleaf.notes.core.markdown.MarkdownEditActions
 import com.markleaf.notes.core.markdown.MarkdownSyntaxVisualTransformation
 import com.markleaf.notes.core.markdown.PreviewLineType
+import com.markleaf.notes.core.markdown.PreviewTaskToggle
 import com.markleaf.notes.core.markdown.SimpleMarkdownPreview
 import com.markleaf.notes.core.markdown.markdownSyntaxColors
 import com.markleaf.notes.core.markdown.preview.LocalPreviewStrikeCheckedTasks
@@ -2146,20 +2147,19 @@ private fun EditorScreenContent(
                                 // so the row redraws on its own; a null result means the
                                 // line stopped being a task item since this preview was
                                 // built, and the tap is dropped rather than guessed at.
+                                // "Check a parent task with its sub-tasks" (#727) and
+                                // "Move checked items to the bottom" (#616) ride in the
+                                // same edit, so one undo puts everything back.
                                 onToggleTask = { sourceLine ->
-                                    MarkdownEditActions.toggleTaskAtLine(editorState.text, sourceLine)
-                                        ?.let { updated ->
-                                            // "Move checked items to the bottom" (#616):
-                                            // the move rides in the same edit, so one
-                                            // undo puts the item back unchecked.
-                                            val placed = if (appSettings.moveCheckedItemsToBottom) {
-                                                CheckedItemOrder.moveToListEnd(updated, sourceLine)?.text ?: updated
-                                            } else {
-                                                updated
-                                            }
-                                            applyEdit(editorState.copy(text = placed))
-                                            if (isLoaded) saver.requestSave()
-                                        }
+                                    PreviewTaskToggle.toggle(
+                                        markdown = editorState.text,
+                                        lineIndex = sourceLine,
+                                        syncParentTasks = appSettings.syncParentTasks,
+                                        moveCheckedToBottom = appSettings.moveCheckedItemsToBottom,
+                                    )?.let { placed ->
+                                        applyEdit(editorState.copy(text = placed))
+                                        if (isLoaded) saver.requestSave()
+                                    }
                                 },
                                 onWikilinkClick = { linkTarget ->
                                     coroutineScope.launch {

@@ -333,6 +333,8 @@
     <string name="strike_checked_items_description">Dans l\'aperçu, le texte d\'un élément coché est barré en plus d\'être plus clair. La note elle-même ne change pas.</string>
     <string name="move_checked_items_to_bottom">Déplacer les éléments cochés en bas</string>
     <string name="move_checked_items_to_bottom_description">Cocher un élément, dans l\'aperçu ou avec le bouton de case à cocher, déplace sa ligne et les éléments imbriqués en dessous à la fin de la liste. L\'ordre des lignes change donc dans le fichier de la note. Les éléments d\'une citation ou d\'un encadré ne bougent pas.</string>
+    <string name="sync_parent_tasks">Cocher la tâche parente avec ses sous-tâches</string>
+    <string name="sync_parent_tasks_description">Si, après avoir touché une case dans l\'aperçu, toutes les sous-tâches d\'une tâche sont cochées, cette tâche est cochée aussi, et décocher l\'une d\'elles la décoche. Cela modifie dans le fichier de la note une autre ligne que celle touchée. La saisie dans l\'éditeur ne le fait pas.</string>
     <string name="date_format_label">Format de date</string>
     <string name="date_format_description">Comment « Date du jour » et « Choisir une date » écrivent une date, dans l\'insertion rapide / et le panneau de mise en forme. Chaque choix montre ce qu\'il insérerait maintenant. Avec un format qui contient l\'heure, « Choisir une date » demande aussi l\'heure.</string>
     <string name="date_format_custom">Personnalisé</string>

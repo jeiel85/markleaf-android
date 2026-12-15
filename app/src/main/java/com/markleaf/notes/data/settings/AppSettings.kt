@@ -146,6 +146,10 @@ data class AppSettings(
      *  the note's file; see [com.markleaf.notes.core.markdown.CheckedItemOrder].
      *  Off by default (#616). */
     val moveCheckedItemsToBottom: Boolean = false,
+    /** Tapping a checkbox in the preview checks the task above it once all of
+     *  its sub-tasks are checked, and unchecks it when one is unchecked; see
+     *  [com.markleaf.notes.core.markdown.PreviewTaskToggle]. Off by default (#727). */
+    val syncParentTasks: Boolean = false,
     /** How `/date`, Today's date and Pick a date write a date. [DateInsertStyle.ISO]
      *  by default, which is what they always inserted (#617). */
     val dateInsertStyle: DateInsertStyle = DateInsertStyle.ISO,

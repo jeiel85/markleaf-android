@@ -323,6 +323,8 @@
     <string name="strike_checked_items_description">プレビューで、チェックした項目は薄い色に加えて文字に取り消し線が引かれます。ノートの内容は変わりません。</string>
     <string name="move_checked_items_to_bottom">チェックした項目を一番下へ移動</string>
     <string name="move_checked_items_to_bottom_description">プレビューまたはチェックボックスボタンで項目をチェックすると、その行と下にネストされた項目がリストの末尾へ移動します。ノートのファイル内の行の順序が実際に変わります。引用やコールアウト内の項目は移動しません。</string>
+    <string name="sync_parent_tasks">サブタスクに合わせて親タスクをチェック</string>
+    <string name="sync_parent_tasks_description">プレビューでチェックボックスをタップして、あるタスクの下のサブタスクがすべてチェックされると、そのタスクもチェックされます。サブタスクを1つ外すと、親のチェックも外れます。タップした行以外の行もノートのファイル上で変わります。エディタで直接入力したときは働きません。</string>
     <string name="date_format_label">日付の形式</string>
     <string name="date_format_description">/ クイック挿入と書式パネルの「今日の日付」と「日付を選択」が日付を書く形式です。各選択肢には今挿入した場合の表示が出ます。時刻を含む形式では、「日付を選択」で時刻も選びます。</string>
     <string name="date_format_custom">カスタム</string>

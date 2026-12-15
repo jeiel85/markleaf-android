@@ -324,6 +324,8 @@
     <string name="strike_checked_items_description">Trong bản xem trước, chữ của mục đã đánh dấu bị gạch ngang, ngoài màu nhạt hơn. Bản thân ghi chú không thay đổi.</string>
     <string name="move_checked_items_to_bottom">Chuyển mục đã đánh dấu xuống cuối</string>
     <string name="move_checked_items_to_bottom_description">Khi đánh dấu một mục, trong bản xem trước hoặc bằng nút hộp kiểm, dòng của nó và các mục lồng bên dưới sẽ chuyển xuống cuối danh sách. Thao tác này thay đổi thứ tự các dòng trong tệp ghi chú. Mục nằm trong trích dẫn hoặc chú thích được giữ nguyên.</string>
+    <string name="sync_parent_tasks">Đánh dấu việc cha theo các việc con</string>
+    <string name="sync_parent_tasks_description">Khi chạm vào ô đánh dấu trong bản xem trước khiến mọi việc con dưới một việc đều đã được đánh dấu, việc đó cũng được đánh dấu; bỏ đánh dấu một việc con sẽ bỏ đánh dấu nó. Điều này thay đổi một dòng khác với dòng bạn đã chạm trong tệp của ghi chú. Gõ trong trình soạn thảo thì không.</string>
     <string name="date_format_label">Định dạng ngày</string>
     <string name="date_format_description">Cách mục Ngày hôm nay và Chọn ngày viết ngày, trong chèn nhanh / và bảng định dạng. Mỗi lựa chọn hiển thị nội dung sẽ được chèn lúc này. Nếu định dạng có giờ, Chọn ngày sẽ hỏi cả giờ.</string>
     <string name="date_format_custom">Tùy chỉnh</string>

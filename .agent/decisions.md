@@ -2256,3 +2256,28 @@ Implications:
 - In sidecar mode a later change travels with the next body change only, as for the colour (D089).
 - A device on an older version shows the app font, and keeps `markleaf_font` as someone else's key.
 - The Room schema snapshot `app/schemas/.../20.json` needs a local KSP compile, as v19's did (#618).
+
+### D097 - A Parent Task Follows Its Sub-Tasks Only On A Preview Tap, And Only When Turned On
+
+Date: 2026-12-15. Request: #727 (from discussion #725). Direction chosen by the maintainer on
+2026-12-15.
+
+Decision:
+- Settings → Editor → "Check a parent task with its sub-tasks", off by default. With it on, tapping a
+  checkbox in the preview checks a task once every task directly under it is checked, and unchecks
+  it when one of them is unchecked. It climbs while each parent is a task and its state changes.
+- Only task children decide a parent; a plain bullet or paragraph under it is ignored. A parent with
+  no task children, or one that is not a task, stops the climb. Checking a parent does not check its
+  sub-tasks.
+- Typing `x` in the editor and the checkbox formatting button do not do it.
+- Nesting is the preview's own parse, as for "Move checked items to the bottom" (#616), so a task in
+  a code block or a table cell is never a parent. Each flip changes one character in place.
+- With "Move checked items to the bottom" also on, a parent this checks moves to the end of its list
+  as the tapped item does. Everything is one edit, so one undo puts it all back (D070).
+
+Why:
+- The note is a plain Markdown file in a folder the user may open elsewhere. Markdown has no rule
+  that a parent completes with its children, so changing a line the user did not tap has to be
+  something they asked for, not the default.
+- Rewriting a line above the caret while someone types would be a surprise, and a half-typed list
+  has no settled structure to follow.

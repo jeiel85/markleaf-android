@@ -333,6 +333,8 @@
     <string name="strike_checked_items_description">En la vista previa, el texto de un elemento marcado aparece tachado además de en un color más claro. La nota en sí no cambia.</string>
     <string name="move_checked_items_to_bottom">Mover los elementos marcados al final</string>
     <string name="move_checked_items_to_bottom_description">Al marcar un elemento, en la vista previa o con el botón de casilla, su línea y los elementos anidados debajo pasan al final de la lista. Esto cambia el orden de las líneas en el archivo de la nota. Los elementos dentro de una cita o un aviso no se mueven.</string>
+    <string name="sync_parent_tasks">Marcar la tarea principal con sus subtareas</string>
+    <string name="sync_parent_tasks_description">Si al tocar una casilla en la vista previa quedan marcadas todas las subtareas de una tarea, esa tarea también se marca, y al desmarcar una de ellas se desmarca. Esto cambia en el archivo de la nota una línea distinta de la que tocaste. Escribir en el editor no lo hace.</string>
     <string name="date_format_label">Formato de fecha</string>
     <string name="date_format_description">Cómo escriben la fecha «Fecha de hoy» y «Elegir una fecha» en la inserción rápida con / y en el panel de formato. Cada opción muestra lo que insertaría ahora. Si el formato lleva hora, «Elegir una fecha» también pide la hora.</string>
     <string name="date_format_custom">Personalizado</string>

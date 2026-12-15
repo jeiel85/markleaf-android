@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.layout.imePadding
@@ -82,7 +81,7 @@ import com.markleaf.notes.data.sync.mirrorMetadata
 import com.markleaf.notes.domain.model.Note
 import com.markleaf.notes.ui.component.EmptyState
 import com.markleaf.notes.ui.viewmodel.LockedNotesViewModel
-import com.markleaf.notes.feature.notes.NOTES_GRID_MIN_TILE
+import com.markleaf.notes.feature.notes.NotesGridCells
 import androidx.compose.runtime.collectAsState
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
@@ -462,7 +461,7 @@ private fun LockedNotesList(
             }
             // The same adaptive columns and spacing as the Notes list grid.
             NotesLayout.GRID -> LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = NOTES_GRID_MIN_TILE),
+                columns = NotesGridCells,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -493,8 +492,9 @@ private fun LockedNoteRow(
                 .fillMaxWidth()
                 .then(
                     if (tile) {
-                        // The grid pads and spaces its tiles itself.
-                        Modifier.heightIn(min = 120.dp)
+                        // The grid pads and spaces its tiles itself; their
+                        // height comes from the fixed line counts below.
+                        Modifier
                     } else {
                         Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                     }
@@ -528,11 +528,15 @@ private fun LockedNoteRow(
                         MaterialTheme.typography.titleMedium
                     },
                     color = MaterialTheme.colorScheme.primary,
+                    // Every tile the same height, as in the notes grid (#674):
+                    // two title lines and four excerpt lines, blank or not.
+                    // Lines rather than a dp keep them even at any font size.
+                    minLines = if (tile) 2 else 1,
                     maxLines = if (tile) 2 else 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            if (note.excerpt.isNotEmpty()) {
+            if (tile || note.excerpt.isNotEmpty()) {
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = note.excerpt,
@@ -542,6 +546,7 @@ private fun LockedNoteRow(
                         MaterialTheme.typography.bodyMedium
                     },
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    minLines = if (tile) 4 else 1,
                     maxLines = if (tile) 4 else 2,
                     overflow = TextOverflow.Ellipsis
                 )

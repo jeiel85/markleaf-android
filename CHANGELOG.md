@@ -4,6 +4,15 @@ All notable changes to Markleaf are documented in this file. This English editio
 
 > 💬 **Questions or feedback?** Start a thread in [GitHub Discussions](https://github.com/jeiel85/markleaf-android/discussions). Bug reports still belong in [Issues](https://github.com/jeiel85/markleaf-android/issues).
 
+## Unreleased
+
+### Fixed
+- **Images written as HTML are kept in HTML and PDF exports.** An `<img src="attachments/…">` tag, which notes brought over from Obsidian often use, showed in the preview but was a broken image in the exported file. It is now embedded like a Markdown image. (#262)
+- **A new note you keep empty under a name you typed shows up in the list.** A note named exactly "Untitled" with nothing in it stayed out of the notes list until the app restarted. (#262)
+- **Phones 320dp wide show the notes grid in two columns.** The grid fell back to one wide column on small phones and at large display sizes; it now keeps two narrower columns down to about 290dp. The tablet's list pane beside an open note keeps one. This applies to the notes list, Locked notes and the trash. (#262)
+- **Locked notes grid tiles are all the same height**, as in the notes grid. (#262)
+- **The widget and search follow the notes list's sort.** After notes had been moved in Custom order, the home-screen widget and search results stayed in that order even when the list was sorted another way. Both now use the order the notes list uses. (#262)
+
 ## v2.77.0 - Custom note order, theme files and Traditional Chinese - 2026-12-10
 
 This week: Markleaf speaks Traditional Chinese, notes can be put in an order of your own, and the app's colours can come from a theme file you import, export and edit. Export a note as one HTML file, unlock Locked notes with a pattern, give every note without a colour of its own a default one, read a trashed note in full before restoring it, and see each note's colour in the notes list. The formatting panel gains a Highlight button and shows the Markdown each row writes, row buttons can be dragged into place, and tags you already use can be inserted from a list. Fixed: a crash when selecting text in the preview, and text typed just before leaving a note could be lost. No new permissions; notes and their files are stored as before.

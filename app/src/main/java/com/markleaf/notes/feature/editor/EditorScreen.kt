@@ -142,6 +142,7 @@ import com.markleaf.notes.domain.model.Note
 import com.markleaf.notes.util.AttachmentManager
 import com.markleaf.notes.util.ExportUtil
 import com.markleaf.notes.util.HapticFeedback
+import com.markleaf.notes.ui.viewmodel.UntouchedNewNotes
 import com.markleaf.notes.util.LocalMarkdownLink
 import com.markleaf.notes.util.ExportPdf
 import com.markleaf.notes.util.ExportHtml
@@ -658,6 +659,9 @@ private fun EditorScreenContent(
                 if (!current.trashed) autosave(text)
             }
             val discarding = id != null && isLoaded && !named && isEmptyNoteText(editorState.text, seededThisVisit)
+            // A note this visit keeps is listed now, even if what it holds
+            // looks like an untouched "+" note — a name typed as "Untitled".
+            if (id != null && isLoaded && !discarding) UntouchedNewNotes.release(id)
             if (id != null && unsavedText != null && !discarding) {
                 hostScope.launch {
                     try {
@@ -718,12 +722,16 @@ private fun EditorScreenContent(
                                 }
                             }
                             WidgetRefresh.notesChanged(context)
-                        } else if (unsavedText != null) {
-                            // A blank note that is kept (pinned, locked, ...)
-                            // is still saved as cleared, as the debounce would
-                            // have done. The row was read before this save, so
-                            // a save can never make a discarded note look kept.
-                            saveOnLeave(id, unsavedText)
+                        } else {
+                            // Kept after all (pinned, locked, ...): listed.
+                            UntouchedNewNotes.release(id)
+                            if (unsavedText != null) {
+                                // A blank note that is kept is still saved as
+                                // cleared, as the debounce would have done. The
+                                // row was read before this save, so a save can
+                                // never make a discarded note look kept.
+                                saveOnLeave(id, unsavedText)
+                            }
                         }
                     } catch (cancellation: CancellationException) {
                         throw cancellation

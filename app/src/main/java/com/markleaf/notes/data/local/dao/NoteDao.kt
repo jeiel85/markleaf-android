@@ -136,16 +136,20 @@ interface NoteDao {
     // multiplies (#140 "search shows the same note multiple times"). Matching
     // by `rowid IN (...)` collapses that to one row per note regardless of how
     // many postings exist.
+    // The search queries order by pinned, then most recently edited: the
+    // screen re-sorts what they return into the notes list's order (#262),
+    // so this only decides which 200 come back, and the newest are the ones
+    // to keep — not those first in a custom order (#698) no longer chosen.
     @Query("""
         SELECT * FROM notes
         WHERE trashed = 0 AND archived = 0 AND locked = 0
           AND rowid IN (SELECT rowid FROM notes_fts WHERE notes_fts MATCH :query)
-        ORDER BY pinned DESC, sortOrder ASC, updatedAt DESC
+        ORDER BY pinned DESC, updatedAt DESC
         LIMIT 200
     """)
     fun searchNotesFts(query: String): Flow<List<NoteEntity>>
 
-    @Query("SELECT * FROM notes WHERE trashed = 0 AND archived = 0 AND locked = 0 AND (title LIKE '%' || :query || '%' OR contentMarkdown LIKE '%' || :query || '%' OR excerpt LIKE '%' || :query || '%') ORDER BY pinned DESC, sortOrder ASC, updatedAt DESC LIMIT 200")
+    @Query("SELECT * FROM notes WHERE trashed = 0 AND archived = 0 AND locked = 0 AND (title LIKE '%' || :query || '%' OR contentMarkdown LIKE '%' || :query || '%' OR excerpt LIKE '%' || :query || '%') ORDER BY pinned DESC, updatedAt DESC LIMIT 200")
     fun searchNotesLike(query: String): Flow<List<NoteEntity>>
 
     @Query("""
@@ -153,7 +157,7 @@ interface NoteDao {
         INNER JOIN note_tag_cross_ref ON notes.id = note_tag_cross_ref.noteId
         INNER JOIN tags ON tags.id = note_tag_cross_ref.tagId
         WHERE notes.trashed = 0 AND notes.archived = 0 AND notes.locked = 0 AND tags.name = :tagName
-        ORDER BY notes.pinned DESC, notes.sortOrder ASC, notes.updatedAt DESC
+        ORDER BY notes.pinned DESC, notes.updatedAt DESC
         LIMIT 200
     """)
     fun searchNotesByTag(tagName: String): Flow<List<NoteEntity>>

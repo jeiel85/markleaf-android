@@ -7,7 +7,9 @@ import android.widget.RemoteViewsService
 import com.markleaf.notes.R
 import com.markleaf.notes.data.local.AppDatabase
 import com.markleaf.notes.data.local.entity.toDomain
+import com.markleaf.notes.data.settings.AppSettingsRepository
 import com.markleaf.notes.domain.model.Note
+import com.markleaf.notes.feature.notes.sortNotesForDisplay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
@@ -16,7 +18,7 @@ import kotlinx.coroutines.runBlocking
  *
  * Why runBlocking is OK here: RemoteViewsFactory.onDataSetChanged() is called on a
  * background thread by the AppWidgetManager precisely so we can do synchronous I/O.
- * Notes are bounded (top 10), so the read is fast.
+ * Only the top 10 are kept for the rows.
  */
 class QuickNoteWidgetService : RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory =
@@ -52,9 +54,12 @@ private class QuickNoteWidgetFactory(
         colors = WidgetPalette.colors(context)
         notes = runBlocking {
             val db = AppDatabase.getInstance(context)
-            // observeNotes already filters trashed + archived and sorts by
-            // pinned → sortOrder → updatedAt. Take the top 10 for the widget.
-            db.noteDao().observeNotes().first().take(10).map { it.toDomain() }
+            // In the notes list's order (#262): the query sorts by pinned →
+            // sortOrder → updatedAt, which is the custom order and only right
+            // while the list uses it. The list has no limit, so this sorts
+            // everything before taking the top 10.
+            val mode = AppSettingsRepository(context).settings.first().notesSortMode
+            sortNotesForDisplay(db.noteDao().observeNotes().first().map { it.toDomain() }, mode).take(10)
         }
     }
 

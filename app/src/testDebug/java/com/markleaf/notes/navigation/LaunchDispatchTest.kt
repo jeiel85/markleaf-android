@@ -16,11 +16,11 @@ import com.markleaf.notes.data.repository.LocalNoteRepository
 import com.markleaf.notes.ui.theme.MarkleafTheme
 import com.markleaf.notes.ui.viewmodel.MarkleafViewModelFactory
 import kotlinx.coroutines.runBlocking
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.ExternalResource
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -44,7 +44,19 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [33], qualifiers = "w360dp-h640dp-mdpi")
 class LaunchDispatchTest {
 
-    @get:Rule
+    // The database closes in a rule outside the compose rule, so it closes only
+    // after the activity and its composition are gone. Closed in @After, which
+    // runs inside the compose rule, the host's LaunchedEffects could still be
+    // querying Room: on CI the selection effect's `observeNote(id).first {}`
+    // hit "connection pool has been closed" and failed the test.
+    @get:Rule(order = 0)
+    val closeDatabaseLast = object : ExternalResource() {
+        override fun after() {
+            if (::database.isInitialized) database.close()
+        }
+    }
+
+    @get:Rule(order = 1)
     val composeRule = createComposeRule()
 
     private lateinit var database: AppDatabase
@@ -57,11 +69,6 @@ class LaunchDispatchTest {
             ApplicationProvider.getApplicationContext<Context>(),
             AppDatabase::class.java
         ).allowMainThreadQueries().build()
-    }
-
-    @After
-    fun tearDown() {
-        database.close()
     }
 
     private fun setHost(

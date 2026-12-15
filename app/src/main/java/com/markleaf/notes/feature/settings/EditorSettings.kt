@@ -236,6 +236,21 @@ internal fun EditorSettings(
         }
     )
     Spacer(Modifier.height(12.dp))
+    // Only the highlighter draws markers faint, so the switch waits on it (#734).
+    SettingsSwitchRow(
+        title = stringResource(R.string.faint_markdown_markers),
+        titleModifier = anchors.item(SettingsItem.FAINT_MARKDOWN_MARKERS),
+        description = stringResource(R.string.faint_markdown_markers_description),
+        checked = appSettings.faintMarkdownMarkers,
+        enabled = appSettings.markdownSyntaxVisibility == MarkdownSyntaxVisibility.SHOW,
+        onCheckedChange = { checked ->
+            HapticFeedback.light(context)
+            scope.launch {
+                settingsRepository.setFaintMarkdownMarkers(checked)
+            }
+        }
+    )
+    Spacer(Modifier.height(12.dp))
     SettingsSwitchRow(
         title = stringResource(R.string.indent_paragraphs),
         titleModifier = anchors.item(SettingsItem.INDENT_PARAGRAPHS),

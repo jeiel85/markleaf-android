@@ -2412,11 +2412,12 @@ private fun EditorScreenContent(
                     // Re-key only when the colours, body face, visibility, or text
                     // scale actually change.
                     val monospaceBody = MaterialTheme.typography.bodyLarge.fontFamily == FontFamily.Monospace
+                    val faintMarkers = appSettings.faintMarkdownMarkers
                     val syntaxVisualTransformation =
-                        remember(colorScheme, monospaceBody, markdownSyntaxVisible, editorFontScale) {
+                        remember(colorScheme, monospaceBody, faintMarkers, markdownSyntaxVisible, editorFontScale) {
                             if (markdownSyntaxVisible) {
                                 MarkdownSyntaxVisualTransformation(
-                                    markdownSyntaxColors(colorScheme, monospaceBody),
+                                    markdownSyntaxColors(colorScheme, monospaceBody, faintMarkers),
                                     editorFontScale
                                 )
                             } else {

@@ -2,6 +2,8 @@ package com.markleaf.notes.core.markdown
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -168,5 +170,33 @@ class MarkdownSyntaxHighlighterTest {
 
         assertEquals(Color.Unspecified, codeBackground(monospaceBody = false))
         assertEquals(scheme.onSurfaceVariant.copy(alpha = 0.1f), codeBackground(monospaceBody = true))
+    }
+
+    // #734: Settings -> Editor -> Faint Markdown symbols fades and shrinks the
+    // markers only; off, they keep the syntax colour at the text's own size.
+    @Test
+    fun highlight_faintMarkersAreFadedAndSmallerOnlyWhenAskedFor() {
+        val markdown = "# Title\nSome **bold** text"
+        val scheme = androidx.compose.material3.lightColorScheme()
+
+        fun markerStyles(faint: Boolean) =
+            MarkdownSyntaxHighlighter.highlight(markdown, markdownSyntaxColors(scheme, faintMarkers = faint))
+                .spanStyles
+                .filter { span ->
+                    // The `#` and both `**` pairs, each muted on its own.
+                    (span.start == 0 && span.end == 1) ||
+                        (span.end - span.start == 2 && markdown.substring(span.start, span.end) == "**")
+                }
+                .filter { it.item.fontWeight == FontWeight.Normal }
+                .map { it.item }
+
+        val plain = markerStyles(faint = false)
+        assertEquals(3, plain.size)
+        assertTrue(plain.all { it.color == scheme.onSurfaceVariant && it.fontSize == TextUnit.Unspecified })
+
+        val faint = markerStyles(faint = true)
+        assertEquals(3, faint.size)
+        assertTrue(faint.all { it.color == scheme.onSurfaceVariant.copy(alpha = FAINT_MARKER_ALPHA) })
+        assertTrue(faint.all { it.fontSize == FAINT_MARKER_SIZE.em })
     }
 }

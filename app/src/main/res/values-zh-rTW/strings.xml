@@ -321,6 +321,8 @@
     <string name="settings_markdown">Markdown</string>
     <string name="show_markdown_syntax">顯示 Markdown 語法</string>
     <string name="show_markdown_syntax_description">即時編輯器會在輸入時醒目顯示 Markdown 標記。</string>
+    <string name="faint_markdown_markers">淡化 Markdown 符號</string>
+    <string name="faint_markdown_markers_description">將 # 和 ** 等 Markdown 符號顯示得更小更淡，讓文字讀起來更接近預覽。符號仍保留在筆記中，游標也照常經過。</string>
     <string name="indent_paragraphs">新段落首行縮排</string>
     <string name="indent_paragraphs_description">在有文字的行按 Enter，下一行會以兩個全形空格開頭，符合中文寫作習慣。在只有縮排的行按 Enter 會刪除縮排。標題、列表、引用和程式碼不受影響。</string>
     <string name="strike_checked_items">已勾選項目顯示刪除線</string>

@@ -13,6 +13,8 @@ class AppSettingsTest {
         val settings = AppSettings()
 
         assertEquals(MarkdownSyntaxVisibility.SHOW, settings.markdownSyntaxVisibility)
+        // #734: markers keep the syntax colour's contrast until the user opts into faint ones.
+        assertFalse(settings.faintMarkdownMarkers)
         assertEquals(EditorLineWidth.COMFORTABLE, settings.lineWidth)
         assertEquals(800, settings.lineWidth.maxWidthDp)
     }

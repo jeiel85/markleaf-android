@@ -2,6 +2,7 @@ package com.markleaf.notes.core.markdown
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -9,6 +10,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
 /**
@@ -40,7 +42,16 @@ data class MarkdownSyntaxColors(
      */
     val inlineCodeBackground: Color = Color.Unspecified,
     /** Behind `==highlighted==` text (#608). */
-    val highlightBackground: Color = Color.Unspecified
+    val highlightBackground: Color = Color.Unspecified,
+    /**
+     * The muted markers (`#`, `**`, `_`, backticks, `~~`, link brackets).
+     * Unspecified draws them in [syntax]. Only Settings → Editor → Faint
+     * Markdown symbols sets it, to a colour under the text contrast floor
+     * the user chose for themselves (#734).
+     */
+    val marker: Color = Color.Unspecified,
+    /** The size of those markers; unspecified keeps the size of the text around them (#734). */
+    val markerSize: TextUnit = TextUnit.Unspecified
 )
 
 /**
@@ -52,7 +63,11 @@ fun markdownSyntaxColors(
     scheme: ColorScheme,
     // Settings → Editor → Monospace sets the body in the face code already
     // uses, leaving colour as code's only cue; a wash restores a second one.
-    monospaceBody: Boolean = false
+    monospaceBody: Boolean = false,
+    // Settings → Editor → Faint Markdown symbols: the markers fade and shrink
+    // so the text reads closer to the preview (#734). Off by default, so the
+    // markers keep the syntax colour's contrast unless the user opts out of it.
+    faintMarkers: Boolean = false
 ): MarkdownSyntaxColors = MarkdownSyntaxColors(
     heading = scheme.primary,
     emphasis = scheme.tertiary,
@@ -72,8 +87,16 @@ fun markdownSyntaxColors(
     // The fenced block's wash, so inline and block code read as one kind.
     inlineCodeBackground = if (monospaceBody) scheme.onSurfaceVariant.copy(alpha = 0.1f) else Color.Unspecified,
     // The preview's highlight band, so `==text==` looks the same in both.
-    highlightBackground = scheme.tertiaryContainer
+    highlightBackground = scheme.tertiaryContainer,
+    marker = if (faintMarkers) scheme.onSurfaceVariant.copy(alpha = FAINT_MARKER_ALPHA) else Color.Unspecified,
+    markerSize = if (faintMarkers) FAINT_MARKER_SIZE.em else TextUnit.Unspecified
 )
+
+/** How much of the syntax colour a faint marker keeps (#734). */
+internal const val FAINT_MARKER_ALPHA = 0.35f
+
+/** A faint marker's size against the text around it (#734). */
+internal const val FAINT_MARKER_SIZE = 0.8f
 
 /**
  * Bear-style live preview: applies inline span styles directly to the editor's
@@ -441,7 +464,8 @@ object MarkdownSyntaxHighlighter {
      * styled content next to them.
      */
     private fun muteMarkerStyle(colors: MarkdownSyntaxColors): SpanStyle = SpanStyle(
-        color = colors.syntax,
+        color = colors.marker.takeOrElse { colors.syntax },
+        fontSize = colors.markerSize,
         fontWeight = FontWeight.Normal,
         fontStyle = FontStyle.Normal,
         textDecoration = TextDecoration.None

@@ -356,6 +356,8 @@
     <string name="settings_markdown">Markdown</string>
     <string name="show_markdown_syntax">Показывать синтаксис Markdown</string>
     <string name="show_markdown_syntax_description">Редактор подсвечивает символы Markdown прямо во время набора.</string>
+    <string name="faint_markdown_markers">Приглушать символы Markdown</string>
+    <string name="faint_markdown_markers_description">Символы Markdown, такие как # и **, рисуются мельче и бледнее, и текст читается ближе к предпросмотру. Они остаются в заметке, и курсор по-прежнему проходит через них.</string>
     <string name="indent_paragraphs">Отступ в новых абзацах</string>
     <string name="indent_paragraphs_description">Enter в строке с текстом начинает следующую строку с двух полноширинных пробелов, как принято в китайском письме. Enter в строке, где есть только отступ, удаляет его. Заголовки, списки, цитаты и код не затрагиваются.</string>
     <string name="strike_checked_items">Зачёркивать отмеченные пункты</string>

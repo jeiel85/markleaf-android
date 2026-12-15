@@ -325,6 +325,8 @@
     <string name="settings_markdown">Markdown</string>
     <string name="show_markdown_syntax">Markdown-Syntax anzeigen</string>
     <string name="show_markdown_syntax_description">Der Editor hebt Markdown-Zeichen beim Tippen hervor.</string>
+    <string name="faint_markdown_markers">Markdown-Zeichen abschwächen</string>
+    <string name="faint_markdown_markers_description">Markdown-Zeichen wie # und ** werden kleiner und blasser dargestellt, sodass sich der Text eher wie die Vorschau liest. Sie bleiben in der Notiz, und der Cursor läuft weiterhin durch sie hindurch.</string>
     <string name="indent_paragraphs">Neue Absätze einrücken</string>
     <string name="indent_paragraphs_description">Enter in einer Textzeile beginnt die nächste Zeile mit zwei vollbreiten Leerzeichen, wie im Chinesischen üblich. Enter in einer Zeile, die nur die Einrückung enthält, entfernt sie. Überschriften, Listen, Zitate und Code bleiben unverändert.</string>
     <string name="strike_checked_items">Abgehakte Einträge durchstreichen</string>

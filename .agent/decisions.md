@@ -2020,7 +2020,7 @@ Decision:
   the colour or a step away from it, text is black or white by contrast, accents keep the theme.
 - Amended 2026-12-04 (#676): the editor's ⋮ menu keeps the app theme's colours. It is the app's
   menu rather than part of the note, and tinted with the note's colour it read as part of the page.
-- Amended 2026-12-11 (#678, proposed by the issue bot; pending the maintainer's decision): the
+- Amended 2026-12-11 (#678, proposed by the issue bot; accepted and merged in #719): the
   editor's top bar (edit, preview, focus and outline alike) and the row above the keyboard keep the
   app theme's colours too, the row on an app-coloured strip to the screen edges. The page itself,
   the `Aa` panel, and the sheets and dialogs opened from the editor keep the note's colours.
@@ -2138,7 +2138,7 @@ Rejected:
 
 ### D093 - A Custom Note Order Is A Sort Mode Over The Existing `sortOrder` Column, Arranged From The Long-Press Menu
 
-Date: 2026-12-08. Request: #698. Proposed by the issue bot; pending the maintainer's decision.
+Date: 2026-12-08. Request: #698. Proposed by the issue bot; accepted and merged in #701.
 
 Decision:
 - The notes list's sort menu gains Custom order (`NotesSortMode.MANUAL`). It orders by each note's

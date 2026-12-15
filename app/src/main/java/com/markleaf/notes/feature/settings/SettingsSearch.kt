@@ -58,6 +58,9 @@ internal enum class SettingsItem(
         listOf(R.string.line_width_narrow, R.string.line_width_comfortable, R.string.line_width_wide)
     ),
     MARKDOWN_SYNTAX(SettingsCategory.EDITOR, R.string.show_markdown_syntax, R.string.show_markdown_syntax_description),
+    FAINT_MARKDOWN_MARKERS(
+        SettingsCategory.EDITOR, R.string.faint_markdown_markers, R.string.faint_markdown_markers_description
+    ),
     INDENT_PARAGRAPHS(SettingsCategory.EDITOR, R.string.indent_paragraphs, R.string.indent_paragraphs_description),
     STRIKE_CHECKED_ITEMS(SettingsCategory.EDITOR, R.string.strike_checked_items, R.string.strike_checked_items_description),
     MOVE_CHECKED_TO_BOTTOM(

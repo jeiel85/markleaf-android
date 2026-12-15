@@ -5,6 +5,9 @@ import com.markleaf.notes.core.text.NoteTitleSource
 
 data class AppSettings(
     val markdownSyntaxVisibility: MarkdownSyntaxVisibility = MarkdownSyntaxVisibility.SHOW,
+    /** With syntax highlighting on, Markdown markers fade and shrink so the
+     *  text reads closer to the preview. Off by default (#734). */
+    val faintMarkdownMarkers: Boolean = false,
     val lineWidth: EditorLineWidth = EditorLineWidth.COMFORTABLE,
     val editorFont: EditorFont = EditorFont.SANS,
     val screenshotProtection: Boolean = false,

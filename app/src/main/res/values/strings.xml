@@ -334,6 +334,8 @@
     <string name="settings_markdown">Markdown</string>
     <string name="show_markdown_syntax">Show Markdown syntax</string>
     <string name="show_markdown_syntax_description">The live editor highlights Markdown characters while you write.</string>
+    <string name="faint_markdown_markers">Faint Markdown symbols</string>
+    <string name="faint_markdown_markers_description">Markdown characters such as # and ** are drawn smaller and paler, so the text reads closer to the preview. They stay in the note and the cursor still moves through them.</string>
     <string name="indent_paragraphs">Indent new paragraphs</string>
     <string name="indent_paragraphs_description">Enter on a line of text starts the next line with two full-width spaces, as in Chinese writing. Enter on a line with only the indent removes it. Headings, lists, quotes and code are left alone.</string>
     <string name="strike_checked_items">Strike through checked items</string>

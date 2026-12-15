@@ -57,6 +57,7 @@ class AppSettingsRepository internal constructor(
             markdownSyntaxVisibility = preferences[MARKDOWN_SYNTAX_VISIBILITY]
                 ?.let { value -> enumValueOrDefault(value, MarkdownSyntaxVisibility.SHOW) }
                 ?: MarkdownSyntaxVisibility.SHOW,
+            faintMarkdownMarkers = preferences[FAINT_MARKDOWN_MARKERS] ?: false,
             lineWidth = preferences[LINE_WIDTH]
                 ?.let { value -> enumValueOrDefault(value, EditorLineWidth.COMFORTABLE) }
                 ?: EditorLineWidth.COMFORTABLE,
@@ -339,6 +340,12 @@ class AppSettingsRepository internal constructor(
     suspend fun setMarkdownSyntaxVisibility(visibility: MarkdownSyntaxVisibility) {
         persist { preferences ->
             preferences[MARKDOWN_SYNTAX_VISIBILITY] = visibility.name
+        }
+    }
+
+    suspend fun setFaintMarkdownMarkers(enabled: Boolean) {
+        persist { preferences ->
+            preferences[FAINT_MARKDOWN_MARKERS] = enabled
         }
     }
 
@@ -838,6 +845,7 @@ class AppSettingsRepository internal constructor(
 
     private companion object {
         val MARKDOWN_SYNTAX_VISIBILITY = stringPreferencesKey("markdown_syntax_visibility")
+        val FAINT_MARKDOWN_MARKERS = booleanPreferencesKey("faint_markdown_markers")
         val LINE_WIDTH = stringPreferencesKey("line_width")
         val EDITOR_FONT = stringPreferencesKey("editor_font")
         val CUSTOM_FONT_FILE = stringPreferencesKey("custom_font_file")

@@ -35,6 +35,31 @@ class ExportHtmlTest {
     }
 
     @Test
+    fun renderDocument_embedsAnImageWrittenAsRawHtml() {
+        // Notes brought over from Obsidian often carry <img> tags (#262).
+        val html = ExportHtml.renderDocument(
+            note("# Trip\n\n<img src=\"attachments/a.png\" width=\"200\">\n\nText <img alt='b' src='attachments/a.png'> more"),
+            "Untitled",
+            EditorFont.SANS
+        ) { destination -> png.takeIf { destination == "attachments/a.png" } }
+
+        assertEquals(2, Regex("""<img [^>]*src="data:image/png;base64,AQID"""").findAll(html).count())
+        assertFalse(html.contains("attachments/a.png"))
+    }
+
+    @Test
+    fun renderDocument_leavesARawHtmlImageItCannotServeAsWritten() {
+        val html = ExportHtml.renderDocument(
+            note("<img data-src=\"attachments/a.png\" src=\"https://example.com/x.png\">"),
+            "Untitled",
+            EditorFont.SANS
+        ) { destination -> png.takeIf { destination == "attachments/a.png" } }
+
+        assertTrue(html.contains("data-src=\"attachments/a.png\" src=\"https://example.com/x.png\""))
+        assertFalse(html.contains("base64,AQID"))
+    }
+
+    @Test
     fun renderDocument_writesAnImagePastTheBudgetAsText() {
         // One copy fits ("data:image/png;base64," + 4 characters), the second doesn't.
         val oneCopy = "data:image/png;base64,AQID".length.toLong()

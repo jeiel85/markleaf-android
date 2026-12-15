@@ -68,6 +68,20 @@ class UntouchedNewNotesTest {
     }
 
     @Test
+    fun `a note the editor keeps is listed even when it looks untouched`() = runTest {
+        // Named "Untitled" by hand with nothing in it: the row says the same
+        // as an untouched note, so the list can't tell; the editor can (#262).
+        val viewModel = NotesViewModel(repository)
+        val created = viewModel.createNote(draft = true)
+        repository.put(created.copy(title = "Untitled"))
+        assertEquals(emptyList<String>(), viewModel.ids())
+
+        UntouchedNewNotes.release(created.id)
+
+        assertEquals("listed without another write to the row", listOf(created.id), viewModel.ids())
+    }
+
+    @Test
     fun `the heading a new note starts with does not count as text`() = runTest {
         val viewModel = NotesViewModel(repository)
         val created = viewModel.createNote(draft = true)

@@ -105,6 +105,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.markleaf.notes.R
 import com.markleaf.notes.data.settings.AppSettings
@@ -131,6 +132,7 @@ import com.markleaf.notes.ui.component.pressScale
 import com.markleaf.notes.ui.viewmodel.NotesViewModel
 import com.markleaf.notes.util.AttachmentManager
 import com.markleaf.notes.util.NoteDuplicate
+import com.markleaf.notes.widget.WidgetRefresh
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -149,6 +151,35 @@ import java.time.temporal.ChronoUnit
  * (360 to 384dp wide) showed the "grid" as one column of cards (#641).
  */
 internal val NOTES_GRID_MIN_TILE = 156.dp
+
+/**
+ * How narrow a tile may get so a narrow screen still shows two columns: two
+ * need 2 x 128 + 8 = 264dp inside the padding, so a 320dp phone (296dp) gets
+ * two 144dp tiles where [NOTES_GRID_MIN_TILE] alone gave it one wide column
+ * (#262). A tablet's list pane beside the editor is narrower than that and
+ * keeps its single readable column.
+ */
+internal val NOTES_GRID_NARROW_TILE = 128.dp
+
+/**
+ * The grid's columns, here, in Locked notes and in the trash: as many
+ * [NOTES_GRID_MIN_TILE] tiles as fit, but two rather than one whenever two
+ * [NOTES_GRID_NARROW_TILE] tiles do. Widths are shared out as
+ * [GridCells.Adaptive] does, the remainder a pixel each from the left.
+ */
+internal object NotesGridCells : GridCells {
+    override fun Density.calculateCrossAxisCellSizes(availableSize: Int, spacing: Int): List<Int> =
+        notesGridCellSizes(availableSize, spacing, NOTES_GRID_MIN_TILE.roundToPx(), NOTES_GRID_NARROW_TILE.roundToPx())
+}
+
+internal fun notesGridCellSizes(availableSize: Int, spacing: Int, minTile: Int, narrowTile: Int): List<Int> {
+    var count = maxOf((availableSize + spacing) / (minTile + spacing), 1)
+    if (count == 1 && availableSize - spacing >= 2 * narrowTile) count = 2
+    val usable = availableSize - spacing * (count - 1)
+    val base = usable / count
+    val remainder = usable % count
+    return List(count) { index -> base + if (index < remainder) 1 else 0 }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -566,7 +597,11 @@ fun NotesListScreen(
                         NotesSortMenuButton(
                             sortMode = sortMode,
                             onSortModeChange = { mode ->
-                                scope.launch { settingsRepository.setNotesSortMode(mode) }
+                                scope.launch {
+                                    settingsRepository.setNotesSortMode(mode)
+                                    // The widget lists notes in this order too (#262).
+                                    WidgetRefresh.notesChanged(context)
+                                }
                             },
                             includeManual = true
                         )
@@ -924,7 +959,7 @@ fun NotesListScreen(
                     // Adaptive, not a fixed column count: this screen is also the
                     // tablet's narrow list pane beside the editor, where a fixed
                     // two columns would leave nothing readable in either.
-                    columns = GridCells.Adaptive(minSize = NOTES_GRID_MIN_TILE),
+                    columns = NotesGridCells,
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(paddingValues),

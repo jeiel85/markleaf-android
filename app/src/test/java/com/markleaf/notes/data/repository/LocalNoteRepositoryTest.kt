@@ -264,6 +264,21 @@ class LocalNoteRepositoryTest {
     }
 
     @Test
+    fun `searchNotes orders by recent edits, not the list's custom order`() = runTest {
+        // The search screen sorts the results into the list's order itself
+        // (#262); the query's order only picks which 200 come back, so a
+        // custom order (#698) no longer chosen must not decide that.
+        val older = note("older", "Hello old", Instant.ofEpochMilli(1L))
+        val newer = note("newer", "Hello new", Instant.ofEpochMilli(2L))
+        repository.createNote(older)
+        repository.createNote(newer)
+        repository.reorderNotes(listOf(older.copy(sortOrder = 0), newer.copy(sortOrder = 1)))
+
+        val results = repository.searchNotes("Hello").first()
+        assertEquals(listOf("newer", "older"), results.map { it.id })
+    }
+
+    @Test
     fun `searchNotes returns each note once even with duplicate fts postings`() = runTest {
         val now = Instant.ofEpochMilli(1L)
         repository.createNote(

@@ -1,10 +1,14 @@
 package com.markleaf.notes.data.settings
 
 import com.markleaf.notes.core.security.LockPasscodeKind
+import com.markleaf.notes.core.text.NoteFonts
 import com.markleaf.notes.core.text.NoteTitleSource
 
 data class AppSettings(
     val markdownSyntaxVisibility: MarkdownSyntaxVisibility = MarkdownSyntaxVisibility.SHOW,
+    /** With syntax highlighting on, Markdown markers fade and shrink so the
+     *  text reads closer to the preview. Off by default (#734). */
+    val faintMarkdownMarkers: Boolean = false,
     val lineWidth: EditorLineWidth = EditorLineWidth.COMFORTABLE,
     val editorFont: EditorFont = EditorFont.SANS,
     val screenshotProtection: Boolean = false,
@@ -485,6 +489,18 @@ enum class EditorFont {
      * [AppSettings.customFontFile]. With no such file it draws as [SANS].
      */
     CUSTOM
+}
+
+/**
+ * The font a note is drawn and exported in (#692, D096): its own [noteFont]
+ * (`sans`, `serif` or `monospace`, see [NoteFonts]) when it has one, otherwise
+ * [appFont], the font chosen in Settings.
+ */
+fun noteBodyFont(noteFont: String?, appFont: EditorFont): EditorFont = when (NoteFonts.normalize(noteFont)) {
+    NoteFonts.SANS -> EditorFont.SANS
+    NoteFonts.SERIF -> EditorFont.SERIF
+    NoteFonts.MONOSPACE -> EditorFont.MONOSPACE
+    else -> appFont
 }
 
 enum class EditorLineWidth(

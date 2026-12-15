@@ -120,6 +120,9 @@
     <string name="note_color_sample">Vaša bilješka na ovoj boji</string>
     <string name="note_color_apply">Primijeni</string>
     <string name="note_color_remove">Ukloni boju</string>
+    <string name="note_font">Font bilješke</string>
+    <string name="note_font_app">Font aplikacije</string>
+    <string name="note_font_description">Samo za ovu bilješku. Font svih bilježaka postavlja se u postavkama.</string>
     <string name="heading">Naslov</string>
     <string name="bullet_list">Grafički popis</string>
     <string name="ordered_list">Numerirani popis</string>
@@ -342,6 +345,8 @@
     <string name="settings_markdown">Markdown</string>
     <string name="show_markdown_syntax">Prikaži Markdown sintaksu</string>
     <string name="show_markdown_syntax_description">Uređivač u stvarnom vremenu ističe Markdown znakove kada pišeš.</string>
+    <string name="faint_markdown_markers">Prigušeni Markdown znakovi</string>
+    <string name="faint_markdown_markers_description">Markdown znakovi poput # i ** prikazuju se manji i blijeđi, pa se tekst čita sličnije pregledu. Ostaju u bilješci i pokazivač i dalje prolazi kroz njih.</string>
     <string name="indent_paragraphs">Uvuci nove odlomke</string>
     <string name="indent_paragraphs_description">Enter u retku s tekstom započinje sljedeći redak s dva razmaka pune širine, kao u kineskom pisanju. Enter u retku koji sadrži samo uvlaku uklanja je. Naslovi, popisi, citati i kod ostaju nepromijenjeni.</string>
     <string name="strike_checked_items">Precrtaj označene stavke</string>

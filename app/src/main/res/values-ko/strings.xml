@@ -112,6 +112,9 @@
     <string name="note_color_sample">이 색 위의 노트</string>
     <string name="note_color_apply">적용</string>
     <string name="note_color_remove">색 없애기</string>
+    <string name="note_font">노트 글꼴</string>
+    <string name="note_font_app">앱 글꼴</string>
+    <string name="note_font_description">이 노트에만 적용됩니다. 모든 노트의 글꼴은 설정에서 바꿉니다.</string>
     <string name="heading">제목</string>
     <string name="bullet_list">글머리 기호</string>
     <string name="ordered_list">번호 매기기</string>
@@ -312,6 +315,8 @@
     <string name="settings_markdown">Markdown</string>
     <string name="show_markdown_syntax">Markdown 문법 표시</string>
     <string name="show_markdown_syntax_description">에디터에서 작성하는 동안 Markdown 기호를 색으로 강조합니다.</string>
+    <string name="faint_markdown_markers">Markdown 기호 흐리게</string>
+    <string name="faint_markdown_markers_description"># 이나 ** 같은 Markdown 기호를 더 작고 옅게 그려, 글이 미리보기에 가깝게 읽힙니다. 기호는 노트에 그대로 있고 커서도 그대로 지나갑니다.</string>
     <string name="indent_paragraphs">새 문단 들여쓰기</string>
     <string name="indent_paragraphs_description">글이 있는 줄에서 Enter를 누르면 다음 줄이 전각 공백 두 칸으로 시작합니다. 중국어 글쓰기 방식입니다. 들여쓰기만 있는 줄에서 Enter를 누르면 들여쓰기가 지워집니다. 제목, 목록, 인용, 코드에는 적용되지 않습니다.</string>
     <string name="strike_checked_items">체크한 항목에 취소선</string>

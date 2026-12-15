@@ -1,6 +1,7 @@
 package com.markleaf.notes.data.sync
 
 import com.markleaf.notes.core.text.NoteColors
+import com.markleaf.notes.core.text.NoteFonts
 import com.markleaf.notes.domain.model.Note
 import java.time.Instant
 import java.time.format.DateTimeFormatter
@@ -49,7 +50,7 @@ object SyncFrontmatter {
 
     /** Keys we own and emit explicitly — never echoed back from [Parsed.unknownEntries]. */
     private val RESERVED_KEYS = setOf(
-        "markleaf_id", "created_at", "updated_at", "pinned", "archived", "body_sha256", COLOR_KEY
+        "markleaf_id", "created_at", "updated_at", "pinned", "archived", "body_sha256", COLOR_KEY, FONT_KEY
     )
 
     /**
@@ -61,6 +62,12 @@ object SyncFrontmatter {
      * one is byte-for-byte what it was before the key existed.
      */
     const val COLOR_KEY = "markleaf_color"
+
+    /**
+     * The note's body font (#692, D096): `sans`, `serif` or `monospace`.
+     * Prefixed and written only when set, for the same reasons as [COLOR_KEY].
+     */
+    const val FONT_KEY = "markleaf_font"
 
     private val isoFormatter: DateTimeFormatter = DateTimeFormatter.ISO_INSTANT
 
@@ -110,7 +117,13 @@ object SyncFrontmatter {
          * dropped rather than kept: the key is ours, and the next write
          * states what the note really has.
          */
-        val color: String? = null
+        val color: String? = null,
+        /**
+         * `markleaf_font`, normalised by [NoteFonts.normalize]; null when the
+         * file has none or its value is not a font the app offers (#692). An
+         * unreadable value is dropped, as for [color].
+         */
+        val font: String? = null
     )
 
     /**
@@ -188,6 +201,9 @@ object SyncFrontmatter {
             // other readers would see an empty value.
             sb.append(COLOR_KEY).append(": \"").append(color).append("\"\n")
         }
+        note.fontFamily?.let { NoteFonts.normalize(it) }?.let { font ->
+            sb.append(FONT_KEY).append(": ").append(font).append('\n')
+        }
         extraEntries.forEach { entry ->
             val key = topLevelKeyOf(entry.lineSequence().firstOrNull().orEmpty())
             // A null key is a comment or a line we can't read as `key: value`;
@@ -259,6 +275,7 @@ object SyncFrontmatter {
         var archived: Boolean? = null
         var bodySha256: String? = null
         var color: String? = null
+        var font: String? = null
         val unknownEntries = mutableListOf<String>()
 
         groupEntries(frontmatterLines).forEach { entry ->
@@ -278,12 +295,14 @@ object SyncFrontmatter {
                 "archived" -> archived = value.equals("true", ignoreCase = true)
                 "body_sha256" -> bodySha256 = value.takeIf { it.isNotEmpty() }
                 COLOR_KEY -> color = NoteColors.normalize(value)
+                FONT_KEY -> font = NoteFonts.normalize(value)
             }
         }
 
         return Parsed(
             markleafId, createdAt, updatedAt, pinned, archived, body, unknownEntries,
-            hasFrontmatter = true, blockClosed = true, bodySha256 = bodySha256, color = color
+            hasFrontmatter = true, blockClosed = true, bodySha256 = bodySha256, color = color,
+            font = font
         )
     }
 

@@ -116,6 +116,9 @@
     <string name="note_color_sample">此颜色上的笔记</string>
     <string name="note_color_apply">应用</string>
     <string name="note_color_remove">移除颜色</string>
+    <string name="note_font">笔记字体</string>
+    <string name="note_font_app">应用字体</string>
+    <string name="note_font_description">仅用于此笔记。所有笔记的字体在设置中更改。</string>
     <string name="heading">标题</string>
     <string name="bullet_list">项目符号列表</string>
     <string name="ordered_list">编号列表</string>
@@ -318,6 +321,8 @@
     <string name="settings_markdown">Markdown</string>
     <string name="show_markdown_syntax">显示 Markdown 语法</string>
     <string name="show_markdown_syntax_description">实时编辑器会在输入时突出显示 Markdown 标记。</string>
+    <string name="faint_markdown_markers">淡化 Markdown 符号</string>
+    <string name="faint_markdown_markers_description">将 # 和 ** 等 Markdown 符号显示得更小更淡，让文字读起来更接近预览。符号仍保留在笔记中，光标也照常经过。</string>
     <string name="indent_paragraphs">新段落首行缩进</string>
     <string name="indent_paragraphs_description">在有文字的行按回车，下一行会以两个全角空格开头，符合中文写作习惯。在只有缩进的行按回车会删除缩进。标题、列表、引用和代码不受影响。</string>
     <string name="strike_checked_items">已勾选项目显示删除线</string>

@@ -96,6 +96,19 @@ class ExportPdfTest {
         assertFalse(body.contains("attachments/n1/a.png"))
     }
 
+    /** An `<img>` written as raw HTML resolves like a Markdown image (#262), entities decoded as the preview reads them. */
+    @Test
+    fun `a raw html image is pointed at the resolved source`() {
+        val html = ExportPdf.renderDocument(
+            note("# Trip\n\n<img src=\"attachments/n1/a&amp;b.png\" alt=\"Beach\">"),
+            "Untitled"
+        ) { destination -> if (destination == "attachments/n1/a&b.png") "https://markleaf.invalid/image/0" else null }
+        val body = bodyOf(html)
+
+        assertTrue(body, body.contains("<img src=\"https://markleaf.invalid/image/0\" alt=\"Beach\">"))
+        assertFalse(body.contains("attachments/n1"))
+    }
+
     /** Unresolvable images read the way the in-app preview shows them, not as a broken icon. */
     @Test
     fun `an unresolvable image becomes the same text the preview shows`() {

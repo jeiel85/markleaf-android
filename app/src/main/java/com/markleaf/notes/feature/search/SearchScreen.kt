@@ -52,6 +52,7 @@ import com.markleaf.notes.ui.component.EmptyState
 import com.markleaf.notes.ui.viewmodel.SearchViewModel
 import com.markleaf.notes.navigation.NoteSource
 import com.markleaf.notes.navigation.noteSharedBounds
+import com.markleaf.notes.feature.notes.sortNotesForDisplay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -100,7 +101,12 @@ fun SearchScreen(
             emptyList()
         }
     }
-    val noteResults = if (titlesOnly) titleResults else searchResults
+    // Full-text matches in the notes list's order, the custom one included
+    // while it is chosen there (#698), and the list's other orders once it
+    // isn't (#262). At most 200 rows, so sorting here is cheap.
+    val sortMode = appSettings.notesSortMode
+    val sortedResults = remember(searchResults, sortMode) { sortNotesForDisplay(searchResults, sortMode) }
+    val noteResults = if (titlesOnly) titleResults else sortedResults
 
     LaunchedEffect(initialQuery) {
         if (initialQuery.isNotBlank() && searchQuery != initialQuery) {

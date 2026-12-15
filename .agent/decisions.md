@@ -2257,7 +2257,40 @@ Implications:
 - A device on an older version shows the app font, and keeps `markleaf_font` as someone else's key.
 - The Room schema snapshot `app/schemas/.../20.json` needs a local KSP compile, as v19's did (#618).
 
-### D097 - A Parent Task Follows Its Sub-Tasks Only On A Preview Tap, And Only When Turned On
+### D097 - Faint Markdown Markers Are An Opt-In Switch With Fixed Values, Not A New Default
+
+Date: 2026-12-15. Request: #734. Proposed by the issue bot in #736; accepted and merged by the
+maintainer on 2026-12-15.
+
+Decision:
+- Settings → Editor gains *Faint Markdown symbols*, off by default, right under *Show Markdown
+  syntax* and disabled while that is off. It is one boolean, `faint_markdown_markers` in DataStore.
+- When on, the markers the live editor already mutes (`#`, `**`, `_`, backticks, `~~`, link
+  brackets) are drawn in `onSurfaceVariant` at 35% alpha and at 0.8em of the text around them
+  (`FAINT_MARKER_ALPHA`, `FAINT_MARKER_SIZE`). The values are fixed, not user-adjustable.
+- Span styles only: the markers stay in the note's text, and offsets, the cursor and selection move
+  through them as before.
+
+Why:
+- `EditorColorContrastTest` pins the syntax colour the markers use at the 4.5:1 text floor. Fading
+  them for everyone would undo that, so the faint look is something a user chooses for themselves.
+- Fixed values over the slider the reporter suggested: two knobs for a small visual preference is
+  more setting than the request needs, and one switch can be replaced later without migrating more
+  than a boolean.
+
+Rejected:
+- Faint markers as the new default, with no setting: below the contrast floor for everyone, and it
+  would move every editor golden.
+- Adjustable opacity and size sliders.
+- Hiding markers outside the cursor's line, as `docs/ROADMAP.md` Phase 30 "Living Markdown" plans:
+  closest to what was asked, but it needs that phase's IME and selection feasibility harness first.
+  This switch does not block it; it can replace the switch.
+
+Implications:
+- Easy to reverse: removing the setting leaves an unread key in DataStore and nothing else.
+- Only the editor's highlighter reads it. Preview, export and the synced file are unchanged.
+
+### D098 - A Parent Task Follows Its Sub-Tasks Only On A Preview Tap, And Only When Turned On
 
 Date: 2026-12-15. Request: #727 (from discussion #725). Direction chosen by the maintainer on
 2026-12-15.

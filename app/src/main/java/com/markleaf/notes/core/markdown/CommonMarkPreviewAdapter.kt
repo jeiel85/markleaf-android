@@ -908,7 +908,7 @@ internal object CommonMarkPreviewAdapter {
      * `Html5Entities` sits in an internal package: a commonmark upgrade that
      * moves it fails the build here rather than at run time.
      */
-    private fun decodeHtmlEntities(text: String): String {
+    internal fun decodeHtmlEntities(text: String): String {
         if ('&' !in text) return text
         return HTML_ENTITY_REGEX.replace(text) { match ->
             val body = match.groupValues[1]

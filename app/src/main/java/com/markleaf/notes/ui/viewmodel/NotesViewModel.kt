@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import java.time.Instant
@@ -84,9 +85,11 @@ class NotesViewModel(
 
     private fun observeNotes() {
         viewModelScope.launch {
-            noteRepository.observeNotes().collect { noteList ->
-                _notes.value = UntouchedNewNotes.withoutUntouched(noteList)
-            }
+            // Re-filtered when the editor releases a note it keeps (#262), which
+            // may not change the row at all: a name typed as "Untitled".
+            combine(noteRepository.observeNotes(), UntouchedNewNotes.releases) { noteList, _ ->
+                UntouchedNewNotes.withoutUntouched(noteList)
+            }.collect { _notes.value = it }
         }
     }
 
@@ -253,9 +256,23 @@ internal fun noteMatchesTag(note: Note, tag: String): Boolean {
  */
 internal object UntouchedNewNotes {
     private val ids: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    private val released = MutableStateFlow(0)
+
+    /** Ticks each time [release] lists a note, so a list re-filters without a new row. */
+    val releases: StateFlow<Int> = released
 
     fun add(id: String) {
         ids += id
+    }
+
+    /**
+     * Lists [id] from now on, whatever it holds. The editor calls this when it
+     * leaves a note it keeps: one with a name given by hand, or pinned, locked
+     * or archived while open. Without it a note kept empty under a name typed
+     * as exactly the default stayed out of the list until a restart (#262).
+     */
+    fun release(id: String) {
+        if (ids.remove(id)) released.update { it + 1 }
     }
 
     fun withoutUntouched(notes: List<Note>): List<Note> {
@@ -273,8 +290,8 @@ internal object UntouchedNewNotes {
 
     // "# " is what "Start new notes with a heading" puts in an empty note,
     // and an autosave of it stores the title an empty body gets. A name typed
-    // by hand is anything else; one typed as exactly that default stays
-    // unlisted until the body has words, which is the one cost of this check.
+    // by hand is anything else; one typed as exactly that default can't be
+    // told apart here, so the editor [release]s the note when it keeps it.
     private fun isUntouched(note: Note): Boolean {
         val text = note.contentMarkdown
         val emptyBody = text.isBlank() || text.trim() == "#"
@@ -282,5 +299,7 @@ internal object UntouchedNewNotes {
         return emptyBody && defaultName
     }
 
+    // [released] is a tick, not a count anyone reads, so it is not reset: a
+    // view model a previous test left collecting would wake on it.
     internal fun clearForTest() = ids.clear()
 }

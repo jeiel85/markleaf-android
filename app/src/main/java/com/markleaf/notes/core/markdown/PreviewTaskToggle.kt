@@ -1,5 +1,6 @@
 package com.markleaf.notes.core.markdown
 
+import org.commonmark.ext.task.list.items.TaskListItemMarker
 import org.commonmark.node.AbstractVisitor
 import org.commonmark.node.ListBlock
 import org.commonmark.node.ListItem
@@ -29,9 +30,6 @@ import org.commonmark.node.Node
  * the nesting is exactly the one the preview draws.
  */
 object PreviewTaskToggle {
-
-    /** A list marker and its task box, after any `>` of a quote or callout. */
-    private val taskBox = Regex("""^((?:[ \t]*>)*[ \t]*(?:[-*+]|\d{1,9}[.)])) \[([ xX])]""")
 
     /**
      * The text after tapping the checkbox on [lineIndex] (0-based) of
@@ -79,12 +77,13 @@ object PreviewTaskToggle {
         while (true) {
             val parent = (item.parent as? ListBlock)?.parent as? ListItem ?: break
             val parentLine = firstLine(parent)
-            // States are read from the text as flipped so far, so a parent
-            // sees the sub-task it was just completed by.
-            val parentChecked = checkedState(lineAt(text, parentLine)) ?: break
-            val childStates = childItems(parent).mapNotNull { child ->
-                checkedState(lineAt(text, firstLine(child)))
-            }
+            // Whether an item is a task, and whether it is checked, is the
+            // parser's task marker: the preview draws a box for `-  [ ]` too,
+            // and a stricter pattern here would skip that child and complete
+            // the parent under it (Codex on #742). The parse is of the text
+            // before any parent was flipped, so a flipped line reads inverted.
+            val parentChecked = checkedState(parent, changed) ?: break
+            val childStates = childItems(parent).mapNotNull { child -> checkedState(child, changed) }
             if (childStates.isEmpty()) break
             val shouldBeChecked = childStates.all { it }
             if (parentChecked == shouldBeChecked) break
@@ -95,14 +94,13 @@ object PreviewTaskToggle {
         return Synced(text, changed)
     }
 
-    /** True for `[x]`/`[X]`, false for `[ ]`, null when the line is no task. */
-    private fun checkedState(line: String): Boolean? =
-        taskBox.find(line)?.groupValues?.get(2)?.let { it != " " }
-
-    private fun lineAt(markdown: String, lineIndex: Int): String {
-        val start = MarkdownEditActions.offsetOfLine(markdown, lineIndex) ?: return ""
-        val end = markdown.indexOf('\n', start).takeIf { it >= 0 } ?: markdown.length
-        return markdown.substring(start, end)
+    /**
+     * True when [item] is a checked task, false when an open one, null when it
+     * is no task. [flipped] holds the lines changed since the parse.
+     */
+    private fun checkedState(item: ListItem, flipped: List<Int>): Boolean? {
+        val marker = item.firstChild as? TaskListItemMarker ?: return null
+        return marker.isChecked != (firstLine(item) in flipped)
     }
 
     /** The items of the lists directly inside [item], not deeper ones. */

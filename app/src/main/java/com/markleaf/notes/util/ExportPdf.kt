@@ -31,6 +31,7 @@ import org.commonmark.node.BlockQuote
 import org.commonmark.node.CustomNode
 import org.commonmark.node.Heading
 import org.commonmark.node.HtmlBlock
+import org.commonmark.node.HtmlInline
 import org.commonmark.node.Image
 import org.commonmark.node.Text
 import org.commonmark.ext.footnotes.FootnotesExtension
@@ -308,11 +309,26 @@ object ExportPdf {
      */
     private fun inlineImages(document: org.commonmark.node.Node, imageSource: (String) -> String?) {
         val images = mutableListOf<Image>()
+        val htmlBlocks = mutableListOf<HtmlBlock>()
+        val htmlInlines = mutableListOf<HtmlInline>()
         document.accept(object : AbstractVisitor() {
             override fun visit(image: Image) {
                 images += image
             }
+
+            override fun visit(htmlBlock: HtmlBlock) {
+                htmlBlocks += htmlBlock
+            }
+
+            override fun visit(htmlInline: HtmlInline) {
+                htmlInlines += htmlInline
+            }
         })
+        // An `<img>` written as raw HTML — what notes brought over from
+        // Obsidian often carry — gets the same address a Markdown image does.
+        // One the source can't serve is left as written (#262).
+        for (block in htmlBlocks) block.literal = rewriteHtmlImageSources(block.literal, imageSource)
+        for (inline in htmlInlines) inline.literal = rewriteHtmlImageSources(inline.literal, imageSource)
         for (image in images) {
             val source = imageSource(image.destination)
             if (source != null) {
@@ -330,6 +346,27 @@ object ExportPdf {
             }
         }
     }
+
+    /**
+     * [html] with the `src` of each `<img>` tag pointed at what [imageSource]
+     * returns for it, read as the preview reads it (entities decoded). A tag
+     * whose source returns null, or that has no `src`, is left as it was.
+     * `data-src` and other attributes ending in `src` are not touched.
+     */
+    internal fun rewriteHtmlImageSources(html: String, imageSource: (String) -> String?): String {
+        if (!html.contains("<img", ignoreCase = true)) return html
+        return HTML_IMG_TAG.replace(html) { tag ->
+            val attribute = HTML_SRC_ATTRIBUTE.find(tag.value) ?: return@replace tag.value
+            val raw = attribute.groupValues.drop(2).firstOrNull { it.isNotEmpty() } ?: return@replace tag.value
+            val source = imageSource(CommonMarkPreviewAdapter.decodeHtmlEntities(raw))
+                ?: return@replace tag.value
+            tag.value.replaceRange(attribute.range, "${attribute.groupValues[1]}\"${escape(source)}\"")
+        }
+    }
+
+    private val HTML_IMG_TAG = Regex("""<img\b[^>]*>""", RegexOption.IGNORE_CASE)
+    private val HTML_SRC_ATTRIBUTE =
+        Regex("""(\ssrc\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s>"']+))""", RegexOption.IGNORE_CASE)
 
     /**
      * The `font-family` for the page's text, and the `@font-face` it needs, for

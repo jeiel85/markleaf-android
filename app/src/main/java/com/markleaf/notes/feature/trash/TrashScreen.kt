@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -83,7 +82,7 @@ import com.markleaf.notes.data.sync.NoteFolderMirror
 import com.markleaf.notes.data.sync.syncFolderUriOrNull
 import com.markleaf.notes.data.sync.mirrorMetadata
 import com.markleaf.notes.domain.model.Note
-import com.markleaf.notes.feature.notes.NOTES_GRID_MIN_TILE
+import com.markleaf.notes.feature.notes.NotesGridCells
 import com.markleaf.notes.ui.viewmodel.TrashViewModel
 import com.markleaf.notes.util.AttachmentManager
 import kotlinx.coroutines.Dispatchers
@@ -258,7 +257,7 @@ fun TrashScreen(
                 // selects, as in the list.
                 LazyVerticalGrid(
                     state = gridState,
-                    columns = GridCells.Adaptive(minSize = NOTES_GRID_MIN_TILE),
+                    columns = NotesGridCells,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),

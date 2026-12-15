@@ -246,6 +246,44 @@ class PreviewTaskToggleTest {
     }
 
     @Test
+    fun aSubTaskWithTwoSpacesAfterItsMarkerStillCounts() {
+        // The preview draws `-  [ ]` as a task too (Codex on #742): it is still
+        // open, so checking the other sub-task must not complete the parent.
+        val markdown = """
+            - [ ] parent
+              - [ ] normal
+              -  [ ] still open
+        """.trimIndent()
+
+        assertEquals(
+            """
+                - [ ] parent
+                  - [x] normal
+                  -  [ ] still open
+            """.trimIndent(),
+            tap(markdown, 1)
+        )
+    }
+
+    @Test
+    fun aParentTheToggleCannotRewriteIsLeftAsItIs() {
+        // `-  [ ]` is a task to the preview, but the tap's one-space pattern
+        // cannot flip it, so the climb stops there instead of guessing.
+        val markdown = """
+            -  [ ] parent
+              - [ ] only child
+        """.trimIndent()
+
+        assertEquals(
+            """
+                -  [ ] parent
+                  - [x] only child
+            """.trimIndent(),
+            tap(markdown, 1)
+        )
+    }
+
+    @Test
     fun aLineThatIsNoTaskIsDropped() {
         assertNull(tap("just text\n- [ ] task", 0))
     }

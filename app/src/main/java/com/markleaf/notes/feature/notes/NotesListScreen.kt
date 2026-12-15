@@ -1003,10 +1003,14 @@ fun NotesListScreen(
     }
 }
 
-/** The line between two sections that have no heading: pinned notes and the rest (#665). */
+/**
+ * The line between two sections that have no heading: pinned notes and the rest (#665).
+ * It is the only thing marking where the pinned notes end, so it uses the stronger
+ * outline role at 2dp; the 1dp outlineVariant hairline was hard to see (#735).
+ */
 @Composable
 private fun SectionDivider(modifier: Modifier = Modifier) {
-    HorizontalDivider(modifier = modifier, color = MaterialTheme.colorScheme.outlineVariant)
+    HorizontalDivider(modifier = modifier, thickness = 2.dp, color = MaterialTheme.colorScheme.outline)
 }
 
 @Composable

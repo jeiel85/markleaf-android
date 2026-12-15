@@ -112,6 +112,9 @@
     <string name="note_color_sample">Tu nota sobre este color</string>
     <string name="note_color_apply">Aplicar</string>
     <string name="note_color_remove">Quitar color</string>
+    <string name="note_font">Fuente de la nota</string>
+    <string name="note_font_app">Fuente de la app</string>
+    <string name="note_font_description">Solo para esta nota. La fuente de todas las notas se elige en Ajustes.</string>
     <string name="heading">Encabezado</string>
     <string name="bullet_list">Lista con viñetas</string>
     <string name="ordered_list">Lista numerada</string>

@@ -110,6 +110,9 @@
     <string name="note_color_sample">Vaša poznámka na tejto farbe</string>
     <string name="note_color_apply">Použiť</string>
     <string name="note_color_remove">Odstrániť farbu</string>
+    <string name="note_font">Písmo poznámky</string>
+    <string name="note_font_app">Písmo aplikácie</string>
+    <string name="note_font_description">Iba pre túto poznámku. Písmo všetkých poznámok nastavíte v nastaveniach.</string>
     <string name="heading">Nadpis</string>
     <string name="bullet_list">Zoznam s odrážkami</string>
     <string name="ordered_list">Číslovaný zoznam</string>

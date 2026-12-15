@@ -112,6 +112,9 @@
     <string name="note_color_sample">Deine Notiz auf dieser Farbe</string>
     <string name="note_color_apply">Übernehmen</string>
     <string name="note_color_remove">Farbe entfernen</string>
+    <string name="note_font">Schriftart der Notiz</string>
+    <string name="note_font_app">App-Schriftart</string>
+    <string name="note_font_description">Nur für diese Notiz. Die Schriftart aller Notizen stellst du in den Einstellungen ein.</string>
     <string name="heading">Überschrift</string>
     <string name="bullet_list">Aufzählungsliste</string>
     <string name="ordered_list">Nummerierte Liste</string>

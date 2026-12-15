@@ -120,6 +120,9 @@
     <string name="note_color_sample">Vaša bilješka na ovoj boji</string>
     <string name="note_color_apply">Primijeni</string>
     <string name="note_color_remove">Ukloni boju</string>
+    <string name="note_font">Font bilješke</string>
+    <string name="note_font_app">Font aplikacije</string>
+    <string name="note_font_description">Samo za ovu bilješku. Font svih bilježaka postavlja se u postavkama.</string>
     <string name="heading">Naslov</string>
     <string name="bullet_list">Grafički popis</string>
     <string name="ordered_list">Numerirani popis</string>

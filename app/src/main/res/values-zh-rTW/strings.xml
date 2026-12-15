@@ -116,6 +116,9 @@
     <string name="note_color_sample">此顏色上的筆記</string>
     <string name="note_color_apply">套用</string>
     <string name="note_color_remove">移除顏色</string>
+    <string name="note_font">筆記字型</string>
+    <string name="note_font_app">應用程式字型</string>
+    <string name="note_font_description">僅套用於此筆記。所有筆記的字型請在設定中變更。</string>
     <string name="heading">標題</string>
     <string name="bullet_list">項目符號列表</string>
     <string name="ordered_list">編號列表</string>

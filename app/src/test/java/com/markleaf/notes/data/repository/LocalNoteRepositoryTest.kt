@@ -302,6 +302,37 @@ class LocalNoteRepositoryTest {
     }
 
     @Test
+    fun `searchNotes finds text in the middle of a word`() = runTest {
+        // #744: the index matches words from their start only, so "ok" missed "book".
+        repository.createNote(note("book", "A good book"))
+        repository.createNote(note("other", "Obsidian notes"))
+
+        assertEquals(listOf("book"), repository.searchNotes("ok").first().map { it.id })
+        assertEquals(listOf("other"), repository.searchNotes("ob").first().map { it.id })
+    }
+
+    @Test
+    fun `searchNotes finds a Chinese character inside a run`() = runTest {
+        // #744: with the simple tokenizer 「广州市」 is one token, so 「州」 never
+        // matched from the index.
+        repository.createNote(note("cn", "我住在广州市"))
+        repository.createNote(note("en", "Hello"))
+
+        assertEquals(listOf("cn"), repository.searchNotes("州").first().map { it.id })
+        assertEquals(listOf("cn"), repository.searchNotes("广州").first().map { it.id })
+    }
+
+    @Test
+    fun `searchNotes with two words still needs both`() = runTest {
+        // The substring half must not widen a two-word search: "50 c" is either
+        // both words from their start or the exact text, and only one note has them.
+        repository.createNote(note("pct", "Save 50% today"))
+        repository.createNote(note("plain", "Save 50 coins"))
+
+        assertEquals(listOf("plain"), repository.searchNotes("50 c").first().map { it.id })
+    }
+
+    @Test
     fun `searchNotes with tag query finds dash tag through tag index`() = runTest {
         val now = Instant.ofEpochMilli(1L)
         val tagged = Note(

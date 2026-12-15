@@ -18,6 +18,9 @@ import androidx.room.Fts4
  * with prefix (`token*`) matching, so space-separated scripts — including Korean —
  * still match. Only space-less Japanese/Chinese loses the marginal `unicode61`
  * polish, which is the v2.16-pre behaviour the app shipped with for its whole life.
+ * Since #744 the search also takes notes that contain the query anywhere
+ * ([NoteDao.searchNotesFtsOrSubstring]), so a word's middle and a character
+ * inside a Chinese or Japanese run are found without changing the tokenizer.
  *
  * **Why FTS4, not FTS5.** Room only generates `@Fts3` / `@Fts4` schemas; there is
  * no `@Fts5` annotation. Migrating to raw FTS5 would mean dropping Room's content

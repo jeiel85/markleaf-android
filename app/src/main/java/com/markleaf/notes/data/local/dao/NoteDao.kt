@@ -149,6 +149,28 @@ interface NoteDao {
     """)
     fun searchNotesFts(query: String): Flow<List<NoteEntity>>
 
+    /**
+     * [searchNotesFts], plus every note whose title, text or excerpt contains
+     * [likePattern] anywhere (#744). The `simple` tokenizer only matches a word
+     * from its start, so "ok" missed "book" and 「州」 missed 「广州」, where a
+     * run of Chinese is one token. [likePattern] is the query with `\`, `%`
+     * and `_` escaped by the caller, so a `%` in a search is a `%`, not
+     * "anything". LIKE is case-insensitive for ASCII only, as before.
+     */
+    @Query("""
+        SELECT * FROM notes
+        WHERE trashed = 0 AND archived = 0 AND locked = 0
+          AND (
+            rowid IN (SELECT rowid FROM notes_fts WHERE notes_fts MATCH :ftsQuery)
+            OR title LIKE '%' || :likePattern || '%' ESCAPE '\'
+            OR contentMarkdown LIKE '%' || :likePattern || '%' ESCAPE '\'
+            OR excerpt LIKE '%' || :likePattern || '%' ESCAPE '\'
+          )
+        ORDER BY pinned DESC, updatedAt DESC
+        LIMIT 200
+    """)
+    fun searchNotesFtsOrSubstring(ftsQuery: String, likePattern: String): Flow<List<NoteEntity>>
+
     @Query("SELECT * FROM notes WHERE trashed = 0 AND archived = 0 AND locked = 0 AND (title LIKE '%' || :query || '%' OR contentMarkdown LIKE '%' || :query || '%' OR excerpt LIKE '%' || :query || '%') ORDER BY pinned DESC, updatedAt DESC LIMIT 200")
     fun searchNotesLike(query: String): Flow<List<NoteEntity>>
 

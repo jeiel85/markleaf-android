@@ -133,7 +133,13 @@ class LocalNoteRepository(
                 if (ftsQuery.isBlank()) {
                     database.noteDao().searchNotesLike(query)
                 } else {
-                    database.noteDao().searchNotesFts(ftsQuery)
+                    // Word-start matches from the index, and the whole query
+                    // anywhere in the note, so the middle of a word and a
+                    // Chinese or Japanese run are found too (#744).
+                    database.noteDao().searchNotesFtsOrSubstring(
+                        ftsQuery = ftsQuery,
+                        likePattern = trimmedQuery.escapeLikePattern()
+                    )
                 }
             }
         }
@@ -157,6 +163,10 @@ class LocalNoteRepository(
             entities.map { it.toDomain() }
         }
     }
+
+    /** Escapes LIKE's wildcards for `ESCAPE '\\'`, so the text matches as typed. */
+    private fun String.escapeLikePattern(): String =
+        replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
     private fun String.toFtsPrefixQuery(): String {
         return split(Regex("\\s+"))

@@ -127,9 +127,10 @@ under **Settings → Sync & export → Note metadata**:
   the `markleaf_id` line: it is how Markleaf finds the note, and it is why
   renaming the file on the computer is safe in this mode. Other keys you add
   to the block are kept. A note with a background colour also has a line
-  like `markleaf_color: "#FFF3B0"`; delete it to remove the colour. A note
-  with its own font has `markleaf_font: serif` (or `sans`, `monospace`);
-  delete it to use the app's font again.
+  like `markleaf_color: "#FFF3B0"`, and a note with its own font has
+  `markleaf_font: serif` (or `sans`, `monospace`). To remove either on the
+  computer, delete the line and also edit the note or move `updated_at`
+  forward: a file whose text and `updated_at` are unchanged is not read again.
 - **Beside the files.** The files hold only what you wrote, and the links
   live in hidden `.markleaf-index-…` files in the same folder. Sync those
   hidden files too; Syncthing does by default. The trade-off: with no id in

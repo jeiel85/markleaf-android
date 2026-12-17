@@ -14,13 +14,18 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * The selection bar's title keeps the count in view (#750). With a large system
  * font and four actions beside it, "5 selected" was cut to "Selected…" and the
  * number was the part that disappeared.
+ *
+ * Native graphics, so text is measured with real font widths: the legacy mode's
+ * widths say "12 selected" fits in 40dp.
  */
 @RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [33], qualifiers = "w360dp-h640dp-mdpi")
 class SelectionCountTest {
     @get:Rule

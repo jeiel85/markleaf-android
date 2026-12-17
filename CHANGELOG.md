@@ -4,9 +4,29 @@ All notable changes to Markleaf are documented in this file. This English editio
 
 > 💬 **Questions or feedback?** Start a thread in [GitHub Discussions](https://github.com/jeiel85/markleaf-android/discussions). Bug reports still belong in [Issues](https://github.com/jeiel85/markleaf-android/issues).
 
-## Unreleased
+## v2.78.0 - Note fonts, parent tasks and search inside words - 2026-12-17
+
+This week: a note can have its own font, a parent task can check itself once all its sub-tasks are done, and search finds text in the middle of a word and inside Chinese text. The phone's tag drawer shows how many notes you have and opens Locked notes and Trash, a second button above "+" opens it, and the trash follows the list's grid layout. Markdown symbols in the editor can be made faint, and the formatting panel shows what each inline mark does. Fixed: Settings crashed on opening on Android 9, and five smaller problems in exports, the grid, the widget and search. No new permissions; a note without a font of its own is stored exactly as before.
+
+### Added
+- **A font for one note.** In the editor, ⋮ → **Note font** sets Sans, Serif or Monospace for that note alone; **App font**, the default, follows Settings → Editor. The whole editor screen and the note's HTML and PDF exports use it. Like the background colour, it travels with the note: a `markleaf_font` line in a synced folder's file, and it is kept in a full backup and by Duplicate. A font file imported in Settings can't be chosen per note, because it exists on one device only. Thanks to @malekairmaroc7 for the idea. (#692)
+- **Check a parent task with its sub-tasks.** Settings → Editor → **Check a parent task with its sub-tasks**, off by default. With it on, ticking the last open sub-task in the preview ticks the task above it, unticking one unticks it, and this carries up through every level of tasks. Ticking a parent does not tick its sub-tasks, and typing `x` in the editor does not trigger it. Thanks to @wegonnbeokay for the idea. (#727)
+- **Faint Markdown symbols.** Settings → Editor → **Faint Markdown symbols**, off by default, draws `#`, `**`, `_`, backticks, `~~` and link brackets smaller and paler in the editor, so a note reads closer to its preview. The symbols stay in the text and the cursor moves through them as before. It needs Show Markdown syntax to be on. Thanks to @uszymyszy for the idea. (#734)
+- **The number of notes beside "All notes".** The tag drawer on phones and the tag pane on tablets show how many notes the list holds, and the number follows as notes are added, trashed, archived or locked. Thanks to @nichousha123 for the idea. (#714)
+- **Locked notes and Trash in the phone's drawer.** Both sit at the bottom of the tag drawer, below the tags, and stay in the ⋮ menu too. Thanks to @nichousha123 for the idea. (#716)
+- **A button above "+" that opens the tag drawer.** A small ☰ button on the notes list does what the button at the top left does, within thumb reach. On a tablet it shows only while the tag pane is hidden. Thanks to @nichousha123 for the idea. (#715)
+- **The trash as a grid.** When the notes list is a grid, the trash is one too, with tiles of the same size. A tile has no buttons of its own: tap it to read the note, with Restore and Delete forever at the top, or long-press to select several. The list layout is unchanged. Thanks to @nichousha123 for the idea. (#713)
+
+### Changed
+- **The formatting panel shows what each inline mark does.** The Bold, Italic, Strikethrough, Highlight and Inline code rows now show their marks around a sample drawn with the effect, such as `~~Aa~~` struck through. Thanks to @nichousha123 for the suggestion. (#709)
+- **The editor's top bar and keyboard row keep the app's colours on a coloured note.** The note's colour now fills the page, the formatting panel and the dialogs opened from the editor; the top bar and the row above the keyboard stay in the app's theme. Thanks to @nichousha123 for the suggestion. (#678)
+- **The line after pinned notes is easier to see.** It is thicker and drawn in a stronger theme colour. Thanks to @nichousha123 for the report. (#735)
+- **The Quick Note widget can be made smaller.** It can be resized down to two columns by one row; at one row only its header and the "+" button show. Widgets already on the home screen keep their size until you resize them. Thanks to @sobjey9 for the request. (#731)
 
 ### Fixed
+- **Settings opens on Android 9.** Since v2.68.0, opening Settings closed the app on Android 9, which rejects a text pattern the settings search used. Thanks to @torostools for the report and the log. (#721)
+- **Search finds text in the middle of a word and inside Chinese text.** Searching "ok" now finds "book", and 州 finds 广州; before, search matched only from the start of a word, and a run of Chinese or Japanese characters counted as one word. Searches for several words and tag searches work as before. Thanks to @nichousha123 for the report. (#744)
+- **The colour code field stays put while you type.** On some phones the colour picker jumped up and down when its colour code field was tapped and at every key. The field now sits above the part that scrolls. This could not be reproduced here, so please report if it still happens. Thanks to @nichousha123 for the report. (#664)
 - **Images written as HTML are kept in HTML and PDF exports.** An `<img src="attachments/…">` tag, which notes brought over from Obsidian often use, showed in the preview but was a broken image in the exported file. It is now embedded like a Markdown image. (#262)
 - **A new note you keep empty under a name you typed shows up in the list.** A note named exactly "Untitled" with nothing in it stayed out of the notes list until the app restarted. (#262)
 - **Phones 320dp wide show the notes grid in two columns.** The grid fell back to one wide column on small phones and at large display sizes; it now keeps two narrower columns down to about 290dp. The tablet's list pane beside an open note keeps one. This applies to the notes list, Locked notes and the trash. (#262)

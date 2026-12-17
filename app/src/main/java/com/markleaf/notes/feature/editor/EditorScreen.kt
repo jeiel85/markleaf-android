@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -1832,7 +1833,25 @@ private fun EditorScreenContent(
         if (returningToEdit) shouldRequestEditorFocus = true
     }
 
+    // The navigation bar is the system's, not part of the note (#749). The page
+    // is drawn edge to edge, so without this the note's colour showed through
+    // the bar at the bottom of the screen. Only the bottom edge: in the tablet
+    // panes the editor does not reach the side of the screen, so a side inset
+    // would paint a strip beside the note list instead of under the bar.
+    val navigationBarColor = (LocalAppColorScheme.current ?: MaterialTheme.colorScheme).background
+    val navigationBarInsets = WindowInsets.navigationBars
     Scaffold(
+        modifier = Modifier.drawWithContent {
+            drawContent()
+            val bottom = navigationBarInsets.getBottom(this).toFloat()
+            if (bottom > 0f) {
+                drawRect(
+                    color = navigationBarColor,
+                    topLeft = Offset(0f, size.height - bottom),
+                    size = Size(size.width, bottom)
+                )
+            }
+        },
         // The top bar is the app's, not part of the note: it keeps the app
         // theme's colours over a note with its own background colour (#678).
         topBar = { AppColorTheme topBar@{

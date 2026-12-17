@@ -74,6 +74,9 @@ Listed by first report.
 | [@iJahangard](https://github.com/iJahangard) | [#608](https://github.com/jeiel85/markleaf-android/issues/608) |
 | [@ajmhp](https://github.com/ajmhp) | [#611](https://github.com/jeiel85/markleaf-android/discussions/611) |
 | [@nichousha123](https://github.com/nichousha123) | [#614](https://github.com/jeiel85/markleaf-android/issues/614), [#615](https://github.com/jeiel85/markleaf-android/issues/615), [#616](https://github.com/jeiel85/markleaf-android/issues/616), [#617](https://github.com/jeiel85/markleaf-android/issues/617), [#618](https://github.com/jeiel85/markleaf-android/issues/618), [#619](https://github.com/jeiel85/markleaf-android/issues/619), [#620](https://github.com/jeiel85/markleaf-android/issues/620) |
+| [@torostools](https://github.com/torostools) | [#721](https://github.com/jeiel85/markleaf-android/issues/721) |
+| [@wegonnbeokay](https://github.com/wegonnbeokay) | [#725](https://github.com/jeiel85/markleaf-android/discussions/725) |
+| [@sobjey9](https://github.com/sobjey9) | [#731](https://github.com/jeiel85/markleaf-android/issues/731) |
 
 Not every request here was accepted — a couple were declined, and saying no to a
 thoughtful suggestion is its own kind of debt. Being told what you want from the

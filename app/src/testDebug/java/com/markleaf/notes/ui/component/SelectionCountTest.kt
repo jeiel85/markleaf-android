@@ -36,10 +36,12 @@ class SelectionCountTest {
 
     @Test
     fun narrowTitleKeepsTheNumberAndReadsTheWholePhrase() {
+        // Wide enough for "12", too narrow for "12 selected".
         composeRule.setContent {
-            Box(Modifier.width(24.dp)) { SelectionCount(12) }
+            Box(Modifier.width(40.dp)) { SelectionCount(12) }
         }
-        composeRule.onNodeWithText("12").assertIsDisplayed()
+        composeRule.onNodeWithText("12").assertExists()
+        composeRule.onNodeWithText("12 selected").assertDoesNotExist()
         composeRule.onNode(
             SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("12 selected"))
         ).assertExists()

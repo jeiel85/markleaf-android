@@ -1325,8 +1325,10 @@ private fun NoteCard(
                         // A note that opens with a photo shows the photo where its
                         // excerpt would be (#754) — the excerpt was only the photo's
                         // raw path. The blank four lines underneath keep the tile
-                        // exactly as tall as its neighbours (#674).
-                        Box {
+                        // exactly as tall as its neighbours (#674). The box takes
+                        // the tile's width: the blank text has none, and the photo
+                        // only fills what its parent measured (Codex on #758).
+                        Box(modifier = Modifier.fillMaxWidth()) {
                             Text(
                                 text = "",
                                 style = MaterialTheme.typography.bodySmall,

@@ -161,8 +161,10 @@ internal val NOTES_GRID_MIN_TILE = 156.dp
  * How narrow a tile may get so a narrow screen still shows two columns: two
  * need 2 x 128 + 8 = 264dp inside the padding, so a 320dp phone (296dp) gets
  * two 144dp tiles where [NOTES_GRID_MIN_TILE] alone gave it one wide column
- * (#262). A tablet's list pane beside the editor is narrower than that and
- * keeps its single readable column.
+ * (#262). A tablet's list pane beside the editor follows the same rule: it
+ * is about 304dp wide on a 1024dp tablet with the tag pane shown (280dp
+ * inside the padding), so it shows two 136dp tiles (#757). Only a pane under
+ * 288dp keeps a single column.
  */
 internal val NOTES_GRID_NARROW_TILE = 128.dp
 

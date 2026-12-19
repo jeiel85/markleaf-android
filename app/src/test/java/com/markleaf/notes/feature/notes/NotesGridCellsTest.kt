@@ -31,6 +31,13 @@ class NotesGridCellsTest {
     }
 
     @Test
+    fun aTabletListPaneBesideAnOpenNoteGetsTwoColumns() {
+        // #757: about 304dp wide on a 1024dp tablet with the tag pane shown,
+        // 24dp of padding. The v2.78.0 notes said this pane keeps one column.
+        assertEquals(listOf(136, 136), sizes(280))
+    }
+
+    @Test
     fun theNarrowTileIsTheSmallestASecondColumnGets() {
         assertEquals(listOf(128, 128), sizes(264))
     }

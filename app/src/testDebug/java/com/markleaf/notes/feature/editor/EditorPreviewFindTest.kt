@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -39,6 +40,13 @@ import org.robolectric.annotation.GraphicsMode
  * Find in note from preview (#417): the overflow menu offers it there, it
  * counts matches in the rendered text, offers no replace row, and stepping to a
  * match inside a collapsed `<details>` section opens that section.
+ *
+ * Each test waits for the note's text before its first tap. The editor reads
+ * the note off the main thread, which `waitForIdle` does not wait for, and the
+ * step that finishes loading also sets the mode the note opens in. A tap on
+ * Preview that got in first was undone by it: Find then opened over the editor,
+ * with its replace row, and the test failed in a full run now and then while
+ * passing alone.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -74,6 +82,7 @@ class EditorPreviewFindTest {
             }
         }
         composeRule.waitForIdle()
+        awaitNoteText("tart")
 
         composeRule.onNodeWithContentDescription(context.getString(R.string.preview)).performClick()
         composeRule.onNodeWithText("hidden pear").assertDoesNotExist()
@@ -107,6 +116,7 @@ class EditorPreviewFindTest {
             }
         }
         composeRule.waitForIdle()
+        awaitNoteText("hidden pear")
 
         composeRule.onNodeWithContentDescription(context.getString(R.string.more_options)).performClick()
         composeRule.onNodeWithText(context.getString(R.string.find_in_note)).performClick()
@@ -137,6 +147,7 @@ class EditorPreviewFindTest {
             }
         }
         composeRule.waitForIdle()
+        awaitNoteText("needle start")
 
         composeRule.onNodeWithContentDescription(context.getString(R.string.preview)).performClick()
         composeRule.onNodeWithContentDescription(context.getString(R.string.more_options)).performClick()
@@ -173,6 +184,7 @@ class EditorPreviewFindTest {
             }
         }
         composeRule.waitForIdle()
+        awaitNoteText("needle start")
 
         composeRule.onNodeWithContentDescription(context.getString(R.string.preview)).performClick()
         composeRule.onNodeWithContentDescription(context.getString(R.string.more_options)).performClick()
@@ -189,6 +201,17 @@ class EditorPreviewFindTest {
         composeRule.waitForIdle()
 
         composeRule.onNodeWithText("hidden body").assertIsDisplayed()
+    }
+
+    /**
+     * Waits until the editor has loaded the note and shows [text]. A substring
+     * match: in Edit the whole note is one text field.
+     */
+    private fun awaitNoteText(text: String) {
+        composeRule.waitUntil(timeoutMillis = 5_000) {
+            composeRule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.waitForIdle()
     }
 
     private fun createNote(content: String): String {

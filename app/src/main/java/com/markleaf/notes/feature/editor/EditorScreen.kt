@@ -602,6 +602,41 @@ private fun EditorScreenContent(
         )
     }
     var isLoaded by remember(noteId) { mutableStateOf(noteId == null) }
+    // Whether leaving this note right now would discard it (#405): loaded, with
+    // nothing in it, and never given a name. A function for the same reason as
+    // nameFollowsBody above, and one function so that the leave handler below
+    // and the record for a killed process (#768) cannot come to disagree.
+    fun leavingWouldDiscard(): Boolean {
+        val pendingName = nameDraft?.let(NoteNames::clean)?.takeIf { it.isNotEmpty() }
+        // A note given a name is kept even with nothing in it: under File
+        // name an empty file with a name is a note (D088). Named on this
+        // visit, or on an earlier one — then the stored name is no longer
+        // following the body, and is not the "Untitled" an empty body gives.
+        val namedBefore = appSettings.noteTitleSource.isNamedByHand && !nameFollowsBody() &&
+            storedName.isNotBlank() &&
+            storedName != TitleExtractor.extractTitle("", appSettings.noteTitleSource)
+        val named = namedThisVisit || pendingName != null || namedBefore
+        return noteId != null && isLoaded && !named && isEmptyNoteText(editorState.text, seededThisVisit)
+    }
+    // #768: the discard below runs when this screen closes, and a process killed
+    // with it open — force-stopped from the recent apps — never closes it. A
+    // note typed into and cleared again then came back as a blank "Untitled"
+    // row on the next start. So while this screen holds a note it would
+    // discard, the note is on record, and the next start of the app looks at it
+    // again (NoteLeftEmpty). Off the record as soon as there is something to
+    // keep, so a note with text in it is never the one looked at.
+    LaunchedEffect(noteId) {
+        val id = noteId ?: return@LaunchedEffect
+        snapshotFlow { leavingWouldDiscard() }
+            .distinctUntilChanged()
+            .collect { heldEmpty ->
+                if (heldEmpty) {
+                    settingsRepository.setNoteHeldEmpty(id)
+                } else {
+                    settingsRepository.clearNoteHeldEmpty(id)
+                }
+            }
+    }
     // #405: a note that is left with nothing in it -- never typed into, or
     // typed into and then cleared back out -- has nothing worth keeping, so
     // it is removed instead of sitting in the list as a blank row. Gated on
@@ -637,14 +672,6 @@ private fun EditorScreenContent(
                     }
                 }
             }
-            // A note given a name is kept even with nothing in it: under File
-            // name an empty file with a name is a note (D088). Named on this
-            // visit, or on an earlier one — then the stored name is no longer
-            // following the body, and is not the "Untitled" an empty body gives.
-            val namedBefore = appSettings.noteTitleSource.isNamedByHand && !nameFollowsBody() &&
-                storedName.isNotBlank() &&
-                storedName != TitleExtractor.extractTitle("", appSettings.noteTitleSource)
-            val named = namedThisVisit || pendingName != null || namedBefore
             // Text typed inside the autosave's debounce is saved on the way
             // out: leaving cancels the debounced save that would have stored
             // it (#655). On hostScope, after the rename launched above, and
@@ -660,7 +687,7 @@ private fun EditorScreenContent(
                 val current = repo.getNote(leftId) ?: return
                 if (!current.trashed) autosave(text)
             }
-            val discarding = id != null && isLoaded && !named && isEmptyNoteText(editorState.text, seededThisVisit)
+            val discarding = leavingWouldDiscard()
             // A note this visit keeps is listed now, even if what it holds
             // looks like an untouched "+" note — a name typed as "Untitled".
             if (id != null && isLoaded && !discarding) UntouchedNewNotes.release(id)
@@ -735,6 +762,11 @@ private fun EditorScreenContent(
                                 saveOnLeave(id, unsavedText)
                             }
                         }
+                        // Deleted or kept, the note has been dealt with, so it
+                        // comes off the record for a killed process (#768).
+                        // Only here: a discard that never ran, or failed part
+                        // way, leaves the note for the next start to look at.
+                        settingsRepository.clearNoteHeldEmpty(id)
                     } catch (cancellation: CancellationException) {
                         throw cancellation
                     } catch (error: Exception) {

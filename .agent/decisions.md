@@ -2317,3 +2317,34 @@ Why:
   something they asked for, not the default.
 - Rewriting a line above the caret while someone types would be a surprise, and a half-typed list
   has no settled structure to follow.
+
+### D099 - A Note Left Empty By A Killed Editor Is Removed On The Next Start, From A Record Of One Id
+
+Date: 2026-12-19. Request: #768.
+
+Decision:
+- While the editor holds a note it would discard on the way out (#405), the note's id is kept in
+  the settings store (`note_held_empty_id`). One id, device-only, left out of backups (D090), and
+  not part of `AppSettings`.
+- The first activity a process creates, when it starts with nothing restored, looks at that note
+  once before the launch request is dispatched (`NoteLeftEmpty`). It is deleted only if its row is
+  still blank under the default name, is not pinned, archived, locked or trashed, and its emptiness
+  was not confirmed by the sync folder. Anything else keeps the note and drops the record.
+- With a sync folder linked nothing is deleted on start. The blank row stays, as before.
+- The editor's own discard on leaving is unchanged; it only takes the note off the record when it
+  has run.
+- The row that shows for a moment when leaving a note cleared in the editor (the report's 3.2) is
+  not changed here. A note emptied later stays listed on purpose (#633).
+
+Why:
+- The discard runs when the editor closes. A force stop never closes it, so nothing in the process
+  can do the work; it has to be picked up later, and the only thing that survives is what was
+  written down first.
+- A blank row alone does not say it was abandoned: an old empty note, or one emptied on another
+  device, looks the same. The record is what tells them apart, and the row is read again because
+  the record can be stale.
+- An editor may be open on the recorded note in the same process: a second activity started by a
+  share, or one recreated over its restored editor. Only the first activity of a process, started
+  fresh, has no editor behind it.
+- Deleting a row whose file is still in the sync folder lets the next reconcile bring it back as a
+  new note (see the trash purge, #566), and this runs beside the reconcile that starts on resume.

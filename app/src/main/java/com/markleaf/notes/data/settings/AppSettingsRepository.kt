@@ -645,6 +645,31 @@ class AppSettingsRepository internal constructor(
         }
     }
 
+    /**
+     * The note an open editor is holding with nothing in it — the one it would
+     * discard on the way out (#405) — or null (#768).
+     *
+     * That discard runs when the editor closes, and a process killed with the
+     * editor still open never gets there: the blank note was listed on the next
+     * start. This is the note left for that next start to look at again; see
+     * [com.markleaf.notes.util.NoteLeftEmpty]. One id, not a set: one editor is
+     * open at a time, and a second one writing over the first costs a blank
+     * row, which is what there was before. Not part of [AppSettings], so
+     * nothing that collects the settings redraws when the editor writes it.
+     */
+    suspend fun noteHeldEmpty(): String? = dataStore.data.first()[NOTE_HELD_EMPTY_ID]
+
+    suspend fun setNoteHeldEmpty(noteId: String) {
+        persist { preferences -> preferences[NOTE_HELD_EMPTY_ID] = noteId }
+    }
+
+    /** Forgets [noteId], and only that one: a newer editor's note stays recorded. */
+    suspend fun clearNoteHeldEmpty(noteId: String) {
+        persist { preferences ->
+            if (preferences[NOTE_HELD_EMPTY_ID] == noteId) preferences.remove(NOTE_HELD_EMPTY_ID)
+        }
+    }
+
     suspend fun setOpenNotesInPreview(enabled: Boolean) {
         persist { preferences ->
             preferences[OPEN_NOTES_IN_PREVIEW] = enabled
@@ -735,8 +760,9 @@ class AppSettingsRepository internal constructor(
     /**
      * The settings that go into a backup (#623, D090): every stored preference
      * but those that belong to this device — the synced folder and its state,
-     * the lock's attempt counter, biometrics, onboarding, the last opened note
-     * and a custom font, whose file isn't in the backup. The passcode goes
+     * the lock's attempt counter, biometrics, onboarding, the last opened note,
+     * the note an editor is holding empty and a custom font, whose file isn't in
+     * the backup. The passcode goes
      * along only when [includePasscode], which the backup sets when it is
      * encrypted and carries locked notes: without it they couldn't be opened.
      *
@@ -908,6 +934,7 @@ class AppSettingsRepository internal constructor(
         val RETITLE_PENDING = booleanPreferencesKey("retitle_pending")
         val SEARCH_TITLES_ONLY = booleanPreferencesKey("search_titles_only")
         val LAST_OPENED_NOTE_ID = stringPreferencesKey("last_opened_note_id")
+        val NOTE_HELD_EMPTY_ID = stringPreferencesKey("note_held_empty_id")
         val OPEN_LIST_ON_TAG = stringPreferencesKey("open_list_on_tag")
         val OPEN_NOTES_IN_PREVIEW = booleanPreferencesKey("open_notes_in_preview")
         val OPEN_NOTES_AT = stringPreferencesKey("open_notes_at")
@@ -921,7 +948,7 @@ class AppSettingsRepository internal constructor(
         internal val DEVICE_ONLY_KEYS = setOf(
             SYNC_FOLDER_URI, SYNC_LAST_SYNCED_AT, SYNC_DEVICE_ID, SYNC_METADATA_MODE, SIDECAR_MIGRATION_PENDING,
             LOCK_FAILED_ATTEMPTS, LOCK_RETRY_AT, BIOMETRIC_LOCK_ENABLED, ONBOARDING_COMPLETED, RETITLE_PENDING,
-            LAST_OPENED_NOTE_ID, CUSTOM_FONT_FILE, CUSTOM_FONT_NAME
+            LAST_OPENED_NOTE_ID, NOTE_HELD_EMPTY_ID, CUSTOM_FONT_FILE, CUSTOM_FONT_NAME
         ).map { it.name }.toSet()
 
         internal val PASSCODE_KEYS = setOf(LOCK_PASSCODE_HASH.name, LOCK_PASSCODE_SALT.name, LOCK_PASSCODE_KIND.name)

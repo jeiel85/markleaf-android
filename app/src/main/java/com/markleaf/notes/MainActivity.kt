@@ -40,6 +40,7 @@ import com.markleaf.notes.ui.theme.MarkleafTheme
 import com.markleaf.notes.ui.theme.rememberBodyFontFamily
 import com.markleaf.notes.ui.viewmodel.MarkleafViewModelFactory
 import com.markleaf.notes.util.ExternalFile
+import com.markleaf.notes.util.NoteLeftEmpty
 import com.markleaf.notes.util.TrashPurge
 import com.markleaf.notes.widget.QuickNoteWidget
 import com.markleaf.notes.widget.WidgetPaletteStore
@@ -248,6 +249,12 @@ class MainActivity : FragmentActivity() {
         // nothing yet — marking the intent consumed now would lose the request.
         val entryIntent = intent.unlessConsumedBy(savedInstanceState)
         val launchAlreadyDispatched = entryIntent == null
+        // #768: a note the editor was holding empty when the process was killed
+        // is looked at again by the host, once, before it opens anything. Only
+        // on a start with nothing restored and no activity before it in this
+        // process — see NoteLeftEmpty.claimFirstActivity for why both. The
+        // claim is taken on every creation, so it comes first.
+        val discardNoteLeftEmpty = NoteLeftEmpty.claimFirstActivity() && savedInstanceState == null
         entryIntentConsumed = launchAlreadyDispatched
         val shouldCreateNote = entryIntent?.requestsNewNote() == true
         val openSearch = entryIntent?.action == LauncherShortcuts.ACTION_SEARCH
@@ -294,6 +301,7 @@ class MainActivity : FragmentActivity() {
                         openNoteId = openNoteId,
                         viewFileUri = viewFileUri,
                         dispatchLaunchRequest = !launchAlreadyDispatched,
+                        discardNoteLeftEmpty = discardNoteLeftEmpty,
                         onEntryDispatched = { entryIntentConsumed = true }
                     )
                     if (!appSettings.onboardingCompleted) {

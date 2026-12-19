@@ -111,6 +111,7 @@ import com.markleaf.notes.ui.viewmodel.SearchViewModel
 import com.markleaf.notes.ui.viewmodel.TrashViewModel
 import com.markleaf.notes.ui.viewmodel.startupTag
 import com.markleaf.notes.ui.viewmodel.SyncCenterViewModel
+import com.markleaf.notes.util.NoteLeftEmpty
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -149,6 +150,13 @@ fun MarkleafNavHost(
      * file viewer). Defaults to true, a fresh launch.
      */
     dispatchLaunchRequest: Boolean = true,
+    /**
+     * True on the one start where a note the editor was holding empty when the
+     * process was killed may be removed (#768): the first activity of the
+     * process, with nothing restored. Defaults to false, so a host that is not
+     * told so never deletes anything.
+     */
+    discardNoteLeftEmpty: Boolean = false,
     onEntryDispatched: () -> Unit = {}
 ) {
     val isExpanded = windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded
@@ -183,6 +191,16 @@ fun MarkleafNavHost(
     // the next instance is told not to dispatch at all (dispatchLaunchRequest).
     val intentEntryViewModel = viewModel<NotesViewModel>(factory = viewModelFactory)
     LaunchedEffect(Unit) {
+        // Before the dispatch, and in the same coroutine, so that it is over
+        // before anything below can open an editor: the record it reads is the
+        // one an editor writes, and the plain-launch fallback may be about to
+        // reopen this very note — which then finds it gone and stays on the
+        // list (#768).
+        if (discardNoteLeftEmpty) {
+            NoteLeftEmpty.discard(
+                context.applicationContext, noteRepository, settingsRepository, opening = openNoteId
+            )
+        }
         if (!dispatchLaunchRequest) return@LaunchedEffect
         when {
             shouldCreateNote -> {

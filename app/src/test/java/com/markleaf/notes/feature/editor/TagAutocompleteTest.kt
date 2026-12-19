@@ -76,9 +76,16 @@ class TagAutocompleteTest {
         assertNull(detectTagQuery(field("note #work done")))
     }
 
+    /** A tag may start with a digit (#761), as TagParser now reads `#2hello`. */
     @Test
-    fun `tag cannot start with a digit`() {
-        assertNull(detectTagQuery(field("note #1tag")))
+    fun `tag starting with a digit is detected`() {
+        assertEquals("1tag", detectTagQuery(field("note #1tag")))
+    }
+
+    @Test
+    fun `tag cannot start with a hyphen or slash`() {
+        assertNull(detectTagQuery(field("note #-tag")))
+        assertNull(detectTagQuery(field("note #/tag")))
     }
 
     @Test

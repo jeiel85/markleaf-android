@@ -253,4 +253,34 @@ class TagParserTest {
         val content = "A lone ` backtick #tag"
         assertEquals(listOf("tag"), TagParser.parseTags(content))
     }
+
+    // ---- tags starting with a digit (#761) ----
+
+    @Test
+    fun `parseTags reads a tag that starts with a digit`() {
+        assertEquals(listOf("2hello"), TagParser.parseTags("Note #2hello"))
+    }
+
+    @Test
+    fun `parseTags reads digit-led tags with hyphens and hierarchy`() {
+        val content = "#2024-plan #3d/models #project/2024"
+        assertEquals(listOf("2024-plan", "3d/models", "project/2024"), TagParser.parseTags(content))
+    }
+
+    @Test
+    fun `parseTags leaves bare numbers as text`() {
+        // Rankings, issue numbers, years and ranges are not tags.
+        val content = "#1 priority, see #42 from #2024 and steps #1-2 or #3/4"
+        assertEquals(emptyList<String>(), TagParser.parseTags(content))
+    }
+
+    @Test
+    fun `parseTags still needs a letter or underscore somewhere`() {
+        assertEquals(listOf("_1", "1_"), TagParser.parseTags("#_1 #1_ #12"))
+    }
+
+    @Test
+    fun `parseTags does not read a digit-led tag mid-word or as a heading`() {
+        assertEquals(emptyList<String>(), TagParser.parseTags("a#2b\n# 2hello"))
+    }
 }

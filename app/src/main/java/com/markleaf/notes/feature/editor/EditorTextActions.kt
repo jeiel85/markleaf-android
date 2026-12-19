@@ -212,13 +212,14 @@ internal fun completeWikilink(value: TextFieldValue, title: String): TextFieldVa
 }
 
 // A tag body may contain letters/digits (any script), `_`, `/` (hierarchy), and
-// `-`; a tag must *start* with a letter or `_`. These mirror TagParser's regex so
-// the autocomplete trigger and the persisted tag index agree on what a tag is.
+// `-`; a tag must *start* with a letter, a digit, or `_` (#761). These mirror
+// TagParser's regex so the autocomplete trigger and the persisted tag index
+// agree on what a tag is.
 private fun isTagBodyChar(c: Char): Boolean =
     c.isLetterOrDigit() || c == '_' || c == '/' || c == '-'
 
 private fun isTagStartChar(c: Char): Boolean =
-    c.isLetter() || c == '_'
+    c.isLetterOrDigit() || c == '_'
 
 /**
  * If the cursor sits inside an *in-progress* `#tag` (a `#` that starts the
@@ -237,7 +238,7 @@ internal fun detectTagQuery(value: TextFieldValue): String? {
     // Whitespace or punctuation between the `#` and the cursor means the tag
     // already closed — there is nothing to complete.
     if (query.any { !isTagBodyChar(it) }) return null
-    // A tag cannot start with a digit, `/`, or `-`.
+    // A tag cannot start with `/` or `-`.
     if (query.isNotEmpty() && !isTagStartChar(query[0])) return null
     return query
 }

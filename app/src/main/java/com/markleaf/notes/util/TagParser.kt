@@ -11,8 +11,9 @@ object TagParser {
     // means trailing punctuation (`#work,` `#shopping.`) and list separators are
     // left out instead of poisoning the whole tag. `\p{L}`/`\p{N}` are Unicode
     // categories, so tags in any script (Korean, Japanese, Chinese, German
-    // umlauts, …) are recognised, not just Latin + Hangul.
-    private val TAG_PATTERN = Pattern.compile("""(^|\s)#(\p{L}[\p{L}\p{N}_/-]*|_[\p{L}\p{N}_/-]*)""")
+    // umlauts, …) are recognised, not just Latin + Hangul. A tag may start with
+    // a digit (`#2hello`, #761); [isValidTagName] then keeps bare numbers out.
+    private val TAG_PATTERN = Pattern.compile("""(^|\s)#([\p{L}\p{N}_][\p{L}\p{N}_/-]*)""")
 
     fun parseTags(content: String): List<String> {
         val tags = LinkedHashSet<String>()
@@ -95,17 +96,21 @@ object TagParser {
         return code
     }
 
-    private val SEGMENT_REGEX = Regex("""[\p{L}_][\p{L}\p{N}_-]*""")
+    private val SEGMENT_REGEX = Regex("""[\p{L}\p{N}_][\p{L}\p{N}_-]*""")
 
     private fun isValidTagName(tag: String): Boolean {
         if (tag.isEmpty()) return false
         // A hierarchical tag is one or more `/`-separated segments. Each segment
-        // must start with a letter (any script) or underscore and may contain
-        // letters, digits, underscores, or hyphens. Empty segments are rejected
-        // so things like `#parent/` or `#a//b` do not slip through.
+        // may contain letters (any script), digits, underscores, or hyphens, and
+        // must not start with a hyphen. Empty segments are rejected so things
+        // like `#parent/` or `#a//b` do not slip through.
         val segments = tag.split('/')
         if (segments.isEmpty()) return false
-        return segments.all { it.matches(SEGMENT_REGEX) }
+        if (!segments.all { it.matches(SEGMENT_REGEX) }) return false
+        // A tag needs at least one letter or underscore, so a bare number —
+        // `#1` in a ranking, `#42` for an issue, `#2024`, `#1-2` — stays text
+        // while `#2hello` and `#2024-plan` are tags (#761).
+        return tag.any { it.isLetter() || it == '_' }
     }
 
     fun normalizeTagName(tag: String): String {

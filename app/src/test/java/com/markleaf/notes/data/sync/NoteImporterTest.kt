@@ -4,6 +4,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.markleaf.notes.data.local.AppDatabase
 import com.markleaf.notes.data.repository.LocalNoteLinkRepository
+import com.markleaf.notes.data.repository.LocalNoteRepository
 import com.markleaf.notes.data.repository.LocalTagRepository
 import com.markleaf.notes.domain.model.Note
 import kotlinx.coroutines.flow.first
@@ -67,6 +68,24 @@ class NoteImporterTest {
             .first()
             .map { it.id }
         assertEquals(listOf("source"), backlinks)
+    }
+
+    @Test
+    fun `index picks up the tags and links of a note that is already saved`() = runTest {
+        // #755: a note shared in from another app is inserted by the list's
+        // view model, not by the importer, and nothing saves it again.
+        val shared = note("shared", "# Title\n\nbody #sharetag and [[Target Note]]")
+        LocalNoteRepository(db).createNote(shared)
+
+        importer.index(shared)
+
+        val tags = LocalTagRepository(db).observeTagsForNote("shared").first().map { it.name }
+        assertEquals(listOf("sharetag"), tags)
+        val backlinks = LocalNoteLinkRepository(db)
+            .observeBacklinks("Target Note", excludeNoteId = "other")
+            .first()
+            .map { it.id }
+        assertEquals(listOf("shared"), backlinks)
     }
 
     @Test

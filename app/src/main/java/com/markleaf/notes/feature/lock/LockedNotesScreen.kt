@@ -80,6 +80,7 @@ import com.markleaf.notes.data.sync.syncFolderUriOrNull
 import com.markleaf.notes.data.sync.mirrorMetadata
 import com.markleaf.notes.domain.model.Note
 import com.markleaf.notes.ui.component.EmptyState
+import com.markleaf.notes.ui.component.GridTileText
 import com.markleaf.notes.ui.viewmodel.LockedNotesViewModel
 import com.markleaf.notes.feature.notes.NotesGridCells
 import androidx.compose.runtime.collectAsState
@@ -520,34 +521,43 @@ private fun LockedNoteRow(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = note.title.ifEmpty { stringResource(R.string.untitled) },
-                    style = if (tile) {
-                        MaterialTheme.typography.titleSmall
-                    } else {
-                        MaterialTheme.typography.titleMedium
-                    },
-                    color = MaterialTheme.colorScheme.primary,
+                val title = note.title.ifEmpty { stringResource(R.string.untitled) }
+                if (tile) {
                     // Every tile the same height, as in the notes grid (#674):
-                    // two title lines and four excerpt lines, blank or not.
-                    // Lines rather than a dp keep them even at any font size.
-                    minLines = if (tile) 2 else 1,
-                    maxLines = if (tile) 2 else 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                    // two title lines and four excerpt lines, blank or not,
+                    // and in any script (#756). Lines rather than a dp keep
+                    // them even at any font size.
+                    GridTileText(
+                        text = title,
+                        style = MaterialTheme.typography.titleSmall,
+                        lines = 2,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                } else {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
-            if (tile || note.excerpt.isNotEmpty()) {
+            if (tile) {
+                Spacer(Modifier.height(4.dp))
+                GridTileText(
+                    text = note.excerpt,
+                    style = MaterialTheme.typography.bodySmall,
+                    lines = 4,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else if (note.excerpt.isNotEmpty()) {
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = note.excerpt,
-                    style = if (tile) {
-                        MaterialTheme.typography.bodySmall
-                    } else {
-                        MaterialTheme.typography.bodyMedium
-                    },
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    minLines = if (tile) 4 else 1,
-                    maxLines = if (tile) 4 else 2,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }

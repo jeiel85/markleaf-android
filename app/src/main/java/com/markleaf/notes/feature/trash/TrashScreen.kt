@@ -72,6 +72,7 @@ import com.markleaf.notes.core.markdown.SimpleMarkdownPreview
 import com.markleaf.notes.core.markdown.preview.LocalPreviewStrikeCheckedTasks
 import com.markleaf.notes.core.markdown.preview.MarkdownPreviewList
 import com.markleaf.notes.ui.component.EmptyState
+import com.markleaf.notes.ui.component.GridTileText
 import com.markleaf.notes.ui.component.SelectionMark
 import com.markleaf.notes.ui.component.SelectionTopAppBar
 import com.markleaf.notes.ui.component.rememberNoteSelection
@@ -511,22 +512,18 @@ private fun TrashNoteTile(
     ) {
         Row(verticalAlignment = Alignment.Top) {
             if (checked != null) SelectionMark(checked, size = 18.dp)
-            Text(
+            GridTileText(
                 text = if (note.title.isBlank()) stringResource(R.string.untitled_parenthesized) else note.title,
                 style = MaterialTheme.typography.titleSmall,
-                minLines = 2,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                lines = 2
             )
         }
         Spacer(modifier = Modifier.height(6.dp))
-        Text(
+        GridTileText(
             text = note.excerpt,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            minLines = 4,
-            maxLines = 4,
-            overflow = TextOverflow.Ellipsis
+            lines = 4,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

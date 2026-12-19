@@ -128,6 +128,7 @@ import com.markleaf.notes.navigation.NoteSource
 import com.markleaf.notes.navigation.fabSharedBounds
 import com.markleaf.notes.navigation.noteSharedBounds
 import com.markleaf.notes.ui.component.NotesSortMenuButton
+import com.markleaf.notes.ui.component.GridTileText
 import com.markleaf.notes.ui.component.SelectionMark
 import com.markleaf.notes.ui.component.SelectionTopAppBar
 import com.markleaf.notes.ui.component.rememberNoteSelection
@@ -1307,17 +1308,17 @@ private fun NoteCard(
                                 .height(14.dp)
                         )
                     }
-                    Text(
+                    // Two title lines and four excerpt lines of room, whatever
+                    // script they are in (#756).
+                    GridTileText(
                         text = note.title.ifEmpty { stringResource(R.string.untitled) },
                         style = MaterialTheme.typography.titleSmall,
+                        lines = 2,
                         color = if (selected) {
                             MaterialTheme.colorScheme.onPrimaryContainer
                         } else {
                             MaterialTheme.colorScheme.primary
-                        },
-                        minLines = 2,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+                        }
                     )
                 }
                 if (showPreview) {
@@ -1348,13 +1349,11 @@ private fun NoteCard(
                             )
                         }
                     } else {
-                        Text(
+                        GridTileText(
                             text = note.excerpt,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = secondaryTextAlpha(noteColor, 0.8f)),
-                            minLines = 4,
-                            maxLines = 4,
-                            overflow = TextOverflow.Ellipsis
+                            lines = 4,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = secondaryTextAlpha(noteColor, 0.8f))
                         )
                     }
                     Spacer(modifier = Modifier.height(6.dp))

@@ -86,7 +86,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -114,6 +116,7 @@ import com.markleaf.notes.data.settings.NotesLayout
 import com.markleaf.notes.data.settings.NotesSortMode
 import com.markleaf.notes.update.UpdateSurface
 import com.markleaf.notes.core.text.NoteNames
+import com.markleaf.notes.core.text.NoteTileImage
 import com.markleaf.notes.data.repository.LocalNoteRepository
 import com.markleaf.notes.data.local.AppDatabase
 import com.markleaf.notes.data.sync.NoteFolderMirror
@@ -139,6 +142,8 @@ import kotlinx.coroutines.withContext
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalContext
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import android.widget.Toast
 import java.time.LocalDate
 import java.time.ZoneId
@@ -1315,14 +1320,41 @@ private fun NoteCard(
                 }
                 if (showPreview) {
                     Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = note.excerpt,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = secondaryTextAlpha(noteColor, 0.8f)),
-                        minLines = 4,
-                        maxLines = 4,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    val tileImage = rememberTileImage(note.contentMarkdown)
+                    if (tileImage != null) {
+                        // A note that opens with a photo shows the photo where its
+                        // excerpt would be (#754) — the excerpt was only the photo's
+                        // raw path. The blank four lines underneath keep the tile
+                        // exactly as tall as its neighbours (#674). The box takes
+                        // the tile's width: the blank text has none, and the photo
+                        // only fills what its parent measured (Codex on #758).
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            Text(
+                                text = "",
+                                style = MaterialTheme.typography.bodySmall,
+                                minLines = 4,
+                                maxLines = 4,
+                                modifier = Modifier.alpha(0f)
+                            )
+                            AsyncImage(
+                                model = ImageRequest.Builder(LocalContext.current).data(tileImage).build(),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .matchParentSize()
+                                    .clip(MaterialTheme.shapes.small)
+                            )
+                        }
+                    } else {
+                        Text(
+                            text = note.excerpt,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = secondaryTextAlpha(noteColor, 0.8f)),
+                            minLines = 4,
+                            maxLines = 4,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = date,
@@ -1346,6 +1378,19 @@ private fun NoteCard(
             onMoveUp = onMoveUp,
             onMoveDown = onMoveDown
         )
+    }
+}
+
+/**
+ * The file of the photo [content] opens with (#754), or null when it opens with
+ * none or the file is not there. Only a grid tile asks: a row has a line of
+ * excerpt, too little room for a picture to tell notes apart.
+ */
+@Composable
+private fun rememberTileImage(content: String): java.io.File? {
+    val context = LocalContext.current
+    return remember(content) {
+        NoteTileImage.leadingImage(content)?.let { AttachmentManager.resolveFile(context, it) }
     }
 }
 

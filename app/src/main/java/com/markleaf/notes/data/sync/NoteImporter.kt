@@ -49,6 +49,13 @@ class NoteImporter(
         reindex(note)
     }
 
+    /**
+     * Index the tags + links of a note that is already saved. For a note the
+     * app created with text in it, such as one shared in from another app
+     * (#755): nothing saves it again until it is edited.
+     */
+    suspend fun index(note: Note) = reindex(note)
+
     private suspend fun reindex(note: Note) {
         tags.reindexTagsForNote(note.id, note.contentMarkdown)
         links.reindexLinksForNote(note.id, note.contentMarkdown)

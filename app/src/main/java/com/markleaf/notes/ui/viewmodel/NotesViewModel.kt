@@ -23,7 +23,15 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.UUID
 
 class NotesViewModel(
-    private val noteRepository: NoteRepository
+    private val noteRepository: NoteRepository,
+    /**
+     * Indexes what a note's body holds, its `#tags` and `[[wikilinks]]`, for a
+     * note created with text already in it (#755). The editor does this on
+     * each save, but a note shared in from another app is not saved again
+     * until it is edited, so without this its tags never reached the tag pane.
+     * The default does nothing, for callers with no index to keep.
+     */
+    private val indexNote: suspend (Note) -> Unit = {}
 ) : ViewModel() {
 
     private val _notes = MutableStateFlow<List<Note>>(emptyList())
@@ -132,6 +140,9 @@ class NotesViewModel(
         // Before the insert, so the list never draws the blank row (#633).
         if (draft && initialContent.isBlank()) UntouchedNewNotes.add(newNote.id)
         noteRepository.createNote(newNote)
+        // A blank note has nothing to index, and the editor indexes it at its
+        // first save. A seeded one may never be saved again (#755).
+        if (initialContent.isNotBlank()) indexNote(newNote)
         return newNote
     }
 

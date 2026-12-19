@@ -264,7 +264,9 @@ class MainActivity : FragmentActivity() {
         setContent {
             val windowSizeClass = calculateWindowSizeClass(this)
             val viewModelFactory = remember {
-                MarkleafViewModelFactory(LocalNoteRepository(database))
+                // The importer indexes the tags and links of a note that is
+                // created with text in it, as a shared one is (#755).
+                MarkleafViewModelFactory(LocalNoteRepository(database), NoteImporter(database)::index)
             }
             val appSettings by settingsRepository.settings.collectAsState(initial = AppSettings())
             val systemDark = isSystemInDarkTheme()

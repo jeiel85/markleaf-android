@@ -98,6 +98,14 @@ object TagParser {
 
     private val SEGMENT_REGEX = Regex("""[\p{L}\p{N}_][\p{L}\p{N}_-]*""")
 
+    // A regex rather than `Char.isLetter()`: the regex reads whole code points,
+    // as TAG_PATTERN and SEGMENT_REGEX do, while a `Char` is one UTF-16 unit. A
+    // letter outside the Basic Multilingual Plane (a rare Chinese character
+    // such as U+2000B, or a script such as Adlam) is two surrogate `Char`s, and
+    // neither is a letter by itself, so a tag written only in such letters
+    // would stop being one (#761 review).
+    private val LETTER_OR_UNDERSCORE = Regex("""[\p{L}_]""")
+
     private fun isValidTagName(tag: String): Boolean {
         if (tag.isEmpty()) return false
         // A hierarchical tag is one or more `/`-separated segments. Each segment
@@ -110,7 +118,7 @@ object TagParser {
         // A tag needs at least one letter or underscore, so a bare number —
         // `#1` in a ranking, `#42` for an issue, `#2024`, `#1-2` — stays text
         // while `#2hello` and `#2024-plan` are tags (#761).
-        return tag.any { it.isLetter() || it == '_' }
+        return LETTER_OR_UNDERSCORE.containsMatchIn(tag)
     }
 
     fun normalizeTagName(tag: String): String {

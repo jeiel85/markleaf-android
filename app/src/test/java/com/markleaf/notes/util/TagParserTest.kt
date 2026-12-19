@@ -283,4 +283,15 @@ class TagParserTest {
     fun `parseTags does not read a digit-led tag mid-word or as a heading`() {
         assertEquals(emptyList<String>(), TagParser.parseTags("a#2b\n# 2hello"))
     }
+
+    /**
+     * U+2000B is a Chinese character outside the Basic Multilingual Plane, so
+     * it is two `Char`s in a Kotlin string. Such a tag was read before #761,
+     * and the "needs a letter" rule must count it as a letter too.
+     */
+    @Test
+    fun `parseTags counts a letter outside the BMP as a letter`() {
+        val rare = "\uD840\uDC0B"
+        assertEquals(listOf(rare, "2$rare"), TagParser.parseTags("#$rare #2$rare"))
+    }
 }

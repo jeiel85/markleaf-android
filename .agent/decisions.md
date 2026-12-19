@@ -2024,6 +2024,9 @@ Decision:
   editor's top bar (edit, preview, focus and outline alike) and the row above the keyboard keep the
   app theme's colours too, the row on an app-coloured strip to the screen edges. The page itself,
   the `Aa` panel, and the sheets and dialogs opened from the editor keep the note's colours.
+- Amended 2026-12-17 (#749, proposed by the issue bot in a Draft PR, pending the maintainer's
+  decision): the strip under the system navigation bar at the bottom of the editor keeps the app
+  theme's background. The page is drawn edge to edge, so the note's colour showed through the bar.
 
 Why:
 - `markleaf_`-prefixed rather than `color`: a bare `color` is a key people and other tools already

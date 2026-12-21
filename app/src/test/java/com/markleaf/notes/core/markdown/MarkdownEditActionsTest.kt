@@ -637,6 +637,110 @@ class MarkdownEditActionsTest {
         assertEquals("- [ ] task\n- [ ] ", result.value.text)
     }
 
+    /** Enter typed at [at] in [text], run through the auto-continuation. */
+    private fun enterAt(text: String, at: Int): TextFieldValue {
+        val before = TextFieldValue(text, selection = TextRange(at))
+        val typed = TextFieldValue(text.substring(0, at) + "\n" + text.substring(at), selection = TextRange(at + 1))
+        return MarkdownEditActions.applyAutoContinuation(before, typed, pendingGuard = null).value
+    }
+
+    @Test
+    fun autoContinuation_addsTableRowWithSameCellCount() {
+        val table = "| A | B | C |\n| --- | --- | --- |\n| 1 | 2 | 3 |"
+
+        val result = enterAt(table, table.length)
+
+        assertEquals("$table\n|  |  |  |", result.text)
+        // In the new row's first cell, as in the /table skeleton.
+        assertEquals(TextRange(table.length + 3), result.selection)
+    }
+
+    @Test
+    fun autoContinuation_addsTableRowAfterDelimiterRow() {
+        val text = "| A | B |\n| :-- | --: |"
+
+        assertEquals("$text\n|  |  |", enterAt(text, text.length).text)
+    }
+
+    @Test
+    fun autoContinuation_addsTableRowBetweenRows() {
+        val text = "| A | B |\n| --- | --- |\n| 1 | 2 |\n| 3 | 4 |"
+        val endOfFirstRow = text.indexOf("| 1 | 2 |") + "| 1 | 2 |".length
+
+        assertEquals(
+            "| A | B |\n| --- | --- |\n| 1 | 2 |\n|  |  |\n| 3 | 4 |",
+            enterAt(text, endOfFirstRow).text
+        )
+    }
+
+    @Test
+    fun autoContinuation_countsEscapedPipeAsCellText() {
+        val text = "| A | B |\n| --- | --- |\n| a \\| b | c |"
+
+        assertEquals("$text\n|  |  |", enterAt(text, text.length).text)
+    }
+
+    @Test
+    fun autoContinuation_keepsTableRowIndent() {
+        val text = "  | A |\n  | --- |\n  | 1 |"
+
+        val result = enterAt(text, text.length)
+
+        assertEquals("$text\n  |  |", result.text)
+        assertEquals(TextRange(text.length + 5), result.selection)
+    }
+
+    @Test
+    fun autoContinuation_emptyLastTableRowEndsTable() {
+        val text = "| A | B |\n| --- | --- |\n| 1 | 2 |\n|  |  |"
+
+        assertEquals("| A | B |\n| --- | --- |\n| 1 | 2 |\n\n", enterAt(text, text.length).text)
+    }
+
+    @Test
+    fun autoContinuation_leavesEmptyMiddleTableRowAlone() {
+        val text = "| A |\n| --- |\n|  |\n| 2 |"
+        val endOfEmptyRow = text.indexOf("|  |") + "|  |".length
+
+        assertEquals("| A |\n| --- |\n|  |\n\n| 2 |", enterAt(text, endOfEmptyRow).text)
+    }
+
+    @Test
+    fun autoContinuation_leavesTableHeaderRowAlone() {
+        val text = "| A | B |\n| --- | --- |"
+
+        assertEquals("| A | B |\n\n| --- | --- |", enterAt(text, "| A | B |".length).text)
+    }
+
+    @Test
+    fun autoContinuation_leavesEnterInsideTableRowAlone() {
+        val text = "| A | B |\n| --- | --- |\n| 1 | 2 |"
+        val insideRow = text.length - 3
+
+        assertEquals(
+            text.substring(0, insideRow) + "\n" + text.substring(insideRow),
+            enterAt(text, insideRow).text
+        )
+    }
+
+    @Test
+    fun autoContinuation_leavesPipeLinesWithoutDelimiterAlone() {
+        val text = "| not | a table |"
+
+        assertEquals("$text\n", enterAt(text, text.length).text)
+    }
+
+    @Test
+    fun autoContinuation_leavesTableInFencedCodeAlone() {
+        val text = "```\n| A |\n| --- |\n| 1 |\n```"
+        val endOfRow = text.indexOf("| 1 |") + "| 1 |".length
+
+        assertEquals(
+            text.substring(0, endOfRow) + "\n" + text.substring(endOfRow),
+            enterAt(text, endOfRow).text
+        )
+    }
+
     @Test
     fun autoContinuation_continuesBlockquote() {
         val before = TextFieldValue("> quote", selection = TextRange(7))

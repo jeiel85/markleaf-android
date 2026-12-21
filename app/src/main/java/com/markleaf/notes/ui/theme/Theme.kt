@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import com.markleaf.notes.core.font.CustomFontStore
+import com.markleaf.notes.core.font.SystemFaces
 import com.markleaf.notes.data.settings.AppSettings
 import com.markleaf.notes.data.settings.CustomTheme
 import com.markleaf.notes.data.settings.EditorFont
@@ -208,8 +209,8 @@ internal fun androidx.compose.material3.Typography.withFontFamily(
  */
 fun EditorFont.bodyFontFamily(customFont: File? = null): FontFamily? = when (this) {
     EditorFont.SANS -> null
-    EditorFont.SERIF -> FontFamily.Serif
-    EditorFont.MONOSPACE -> FontFamily.Monospace
+    EditorFont.SERIF -> SystemFaces.serif
+    EditorFont.MONOSPACE -> SystemFaces.monospace
     EditorFont.CUSTOM -> customFont?.let { FontFamily(Font(it)) }
 }
 

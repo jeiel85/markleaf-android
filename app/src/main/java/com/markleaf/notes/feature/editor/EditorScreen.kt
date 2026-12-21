@@ -93,7 +93,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
@@ -102,6 +101,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.markleaf.notes.R
+import com.markleaf.notes.core.font.SystemFaces
 import com.markleaf.notes.core.markdown.CheckedItemOrder
 import com.markleaf.notes.core.markdown.FormattingHints
 import com.markleaf.notes.core.markdown.HintVisualTransformation
@@ -2470,7 +2470,7 @@ private fun EditorScreenContent(
                     // re-run the syntax filter over the whole document each time.
                     // Re-key only when the colours, body face, visibility, or text
                     // scale actually change.
-                    val monospaceBody = MaterialTheme.typography.bodyLarge.fontFamily == FontFamily.Monospace
+                    val monospaceBody = MaterialTheme.typography.bodyLarge.fontFamily == SystemFaces.monospace
                     val faintMarkers = appSettings.faintMarkdownMarkers
                     val syntaxVisualTransformation =
                         remember(colorScheme, monospaceBody, faintMarkers, markdownSyntaxVisible, editorFontScale) {

@@ -31,11 +31,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.markleaf.notes.R
+import com.markleaf.notes.core.font.SystemFaces
 import com.markleaf.notes.data.settings.SnippetButton
 import com.markleaf.notes.data.settings.SnippetProblem
 
@@ -154,7 +154,7 @@ private fun SnippetListRow(
             text = button.preview,
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodySmall,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = SystemFaces.monospace,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -205,7 +205,7 @@ private fun SnippetEditDialog(
                     onValueChange = { text = it.take(SnippetButton.MAX_TEXT_LENGTH) },
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.snippet_buttons_text)) },
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = SystemFaces.monospace),
                     minLines = 2,
                     maxLines = 6,
                     isError = problem == SnippetProblem.SEVERAL_MARKERS,

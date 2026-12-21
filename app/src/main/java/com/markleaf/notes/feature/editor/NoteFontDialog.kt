@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.markleaf.notes.R
+import com.markleaf.notes.core.font.SystemFaces
 import com.markleaf.notes.core.text.NoteFonts
 import com.markleaf.notes.ui.theme.withFontFamily
 
@@ -32,8 +33,8 @@ import com.markleaf.notes.ui.theme.withFontFamily
  */
 internal fun noteFontFamily(font: String?): FontFamily? = when (NoteFonts.normalize(font)) {
     NoteFonts.SANS -> FontFamily.Default
-    NoteFonts.SERIF -> FontFamily.Serif
-    NoteFonts.MONOSPACE -> FontFamily.Monospace
+    NoteFonts.SERIF -> SystemFaces.serif
+    NoteFonts.MONOSPACE -> SystemFaces.monospace
     else -> null
 }
 

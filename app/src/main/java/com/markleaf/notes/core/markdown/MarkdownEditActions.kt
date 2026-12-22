@@ -550,6 +550,8 @@ object MarkdownEditActions {
         val prevLineStart = new.text.lastIndexOf('\n', cursor - 2).let { if (it == -1) 0 else it + 1 }
         val prevLine = new.text.substring(prevLineStart, cursor - 1)
 
+        tableRowEnter(new, prevLineStart, cursor)?.let { return AutoContinuationResult(it, new) }
+
         val continuation = continuationFor(prevLine)
             // Gated before the call: it scans the note for fences, which a user
             // with the setting off should not pay for on every Enter (#556 review).
@@ -571,6 +573,120 @@ object MarkdownEditActions {
     }
 
     private data class Continuation(val nextPrefix: String, val bodyEmpty: Boolean)
+
+    private val tableRowStart = Regex("""^ {0,3}\|""")
+    private val tableRowLine = Regex("""^( {0,3})\|.*\|\s*$""")
+    private val tableRowClose = Regex("""^\s*\|?\s*$""")
+    private val tableDelimiterCell = Regex("""^\s*:?-+:?\s*$""")
+
+    /**
+     * What [new] becomes when its last typed character is an Enter at the end
+     * of a table body row (or of the delimiter row): an empty row with as many
+     * cells, the way Enter carries a list on (#770). `null` when no table rule
+     * applies. The caret lands in the new row's first cell, as it does in the
+     * skeleton `/table` inserts.
+     *
+     * The end of a row starts inside its last cell, after the cell's text:
+     * that is where the caret is when the cell has just been typed, with the
+     * closing `|` still ahead of it. Asking for the caret to be moved past the
+     * `|` first would leave the rule out of reach while filling in a table.
+     *
+     * An empty row counts as a whole, wherever in it the caret is. This rule
+     * itself puts the caret in the first cell, so a second Enter comes from
+     * there, and splitting the row at that point takes the table apart. As the
+     * last row it ends the table, like an empty list item ends the list. With
+     * rows below, another empty row is added instead, since taking the row out
+     * would split the table in two.
+     *
+     * Left alone: Enter further inside a row with text, which splits that
+     * text; the header row, where a new row would sit between the header and
+     * the delimiter; and a table inside a fenced code block.
+     */
+    private fun tableRowEnter(new: TextFieldValue, rowStart: Int, cursor: Int): TextFieldValue? {
+        val beforeCaret = new.text.substring(rowStart, cursor - 1)
+        // Checked first: what follows copies the note and scans it for fences,
+        // which Enter on an ordinary line should not pay for.
+        if (!tableRowStart.containsMatchIn(beforeCaret)) return null
+
+        // The note as it was before the Enter, so the row is read in one piece.
+        val text = new.text.removeRange(cursor - 1, cursor)
+        val rowEnd = text.indexOf('\n', rowStart).let { if (it < 0) text.length else it }
+        val row = text.substring(rowStart, rowEnd)
+        val indent = tableRowLine.matchEntire(row)?.groupValues?.get(1) ?: return null
+        if (row.trimEnd().endsWith("\\|")) return null
+
+        val cells = tableCells(row)
+        val empty = cells.all { it.isBlank() }
+        if (!empty && !tableRowClose.matches(text.substring(cursor - 1, rowEnd))) return null
+        if (!isBelowDelimiterRow(text, rowStart)) return null
+        if (FencedCodeBlocks.ranges(text).any { rowStart in it }) return null
+
+        if (empty && !hasTableRowAt(text, rowEnd + 1)) {
+            return new.copy(
+                text = text.substring(0, rowStart) + "\n" + text.substring(rowEnd),
+                selection = TextRange(rowStart + 1)
+            )
+        }
+        val newRow = indent + "|" + "  |".repeat(cells.size)
+        return new.copy(
+            text = text.substring(0, rowEnd) + "\n" + newRow + text.substring(rowEnd),
+            selection = TextRange(rowEnd + 1 + indent.length + TABLE_CARET_OFFSET)
+        )
+    }
+
+    /**
+     * Whether the table goes on in the line starting at [start]. Any `|` counts,
+     * not only [tableRowLine]: a body row may leave out its outer pipes, and
+     * taking such a line for the end of the table cuts it off from the rest.
+     */
+    private fun hasTableRowAt(text: String, start: Int): Boolean {
+        if (start > text.length) return false
+        val end = text.indexOf('\n', start).let { if (it < 0) text.length else it }
+        return '|' in text.substring(start, end)
+    }
+
+    /**
+     * Whether the table row starting at [lineStart] is the delimiter row or
+     * one below it: walking up through the unbroken run of `|` lines meets a
+     * delimiter row before it runs out.
+     */
+    private fun isBelowDelimiterRow(text: String, lineStart: Int): Boolean {
+        var start = lineStart
+        while (true) {
+            val end = text.indexOf('\n', start).let { if (it < 0) text.length else it }
+            val row = text.substring(start, end)
+            if (!tableRowLine.matches(row)) return false
+            val cells = tableCells(row)
+            if (cells.isNotEmpty() && cells.all { tableDelimiterCell.matches(it) }) return true
+            if (start == 0) return false
+            start = text.lastIndexOf('\n', start - 2).let { if (it < 0) 0 else it + 1 }
+        }
+    }
+
+    /** The cells of a `| a | b |` row, split on the pipes a `\` does not escape. */
+    private fun tableCells(row: String): List<String> {
+        val inner = row.trim().removePrefix("|").removeSuffix("|")
+        val cells = mutableListOf<String>()
+        val cell = StringBuilder()
+        var i = 0
+        while (i < inner.length) {
+            val c = inner[i]
+            if (c == '\\' && i + 1 < inner.length) {
+                cell.append(c).append(inner[i + 1])
+                i += 2
+                continue
+            }
+            if (c == '|') {
+                cells += cell.toString()
+                cell.clear()
+            } else {
+                cell.append(c)
+            }
+            i++
+        }
+        cells += cell.toString()
+        return cells
+    }
 
     /** Two ideographic spaces (U+3000), the first-line indent of Chinese prose (#543). */
     const val PARAGRAPH_INDENT = "\u3000\u3000"

@@ -758,6 +758,20 @@ class MarkdownEditActionsTest {
     }
 
     @Test
+    fun autoContinuation_emptyTableRowSeesRowsWithoutOuterPipes() {
+        val head = "| A | B |\n| --- | --- |\n|  |  |"
+
+        for (below in listOf("| 1 | 2", "1 | 2 |", "1 | 2")) {
+            assertEquals(below, "$head\n|  |  |\n$below", enterAt("$head\n$below", head.length).text)
+        }
+        // Plain text below is not a row, so the empty row is the last one.
+        assertEquals(
+            "| A | B |\n| --- | --- |\n\n\n\ntext",
+            enterAt("$head\n\ntext", head.length).text
+        )
+    }
+
+    @Test
     fun autoContinuation_swallowsStaleEchoAfterTableRow() {
         val table = "| A | B |\n| --- | --- |\n| 1 | 2 |"
         val caret = table.length - 2

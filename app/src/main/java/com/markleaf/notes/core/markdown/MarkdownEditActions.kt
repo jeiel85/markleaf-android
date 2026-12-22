@@ -621,7 +621,7 @@ object MarkdownEditActions {
         if (!isBelowDelimiterRow(text, rowStart)) return null
         if (FencedCodeBlocks.ranges(text).any { rowStart in it }) return null
 
-        if (empty && !isTableRowAt(text, rowEnd + 1)) {
+        if (empty && !hasTableRowAt(text, rowEnd + 1)) {
             return new.copy(
                 text = text.substring(0, rowStart) + "\n" + text.substring(rowEnd),
                 selection = TextRange(rowStart + 1)
@@ -634,10 +634,15 @@ object MarkdownEditActions {
         )
     }
 
-    private fun isTableRowAt(text: String, start: Int): Boolean {
+    /**
+     * Whether the table goes on in the line starting at [start]. Any `|` counts,
+     * not only [tableRowLine]: a body row may leave out its outer pipes, and
+     * taking such a line for the end of the table cuts it off from the rest.
+     */
+    private fun hasTableRowAt(text: String, start: Int): Boolean {
         if (start > text.length) return false
         val end = text.indexOf('\n', start).let { if (it < 0) text.length else it }
-        return tableRowLine.matches(text.substring(start, end))
+        return '|' in text.substring(start, end)
     }
 
     /**

@@ -52,6 +52,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.markleaf.notes.core.font.SystemFaces
 import com.markleaf.notes.util.AttachmentManager
 import com.markleaf.notes.util.WikilinkExtractor
 import androidx.compose.ui.text.AnnotatedString
@@ -107,7 +108,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withLink
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.BaselineShift
@@ -1388,7 +1388,7 @@ private fun inlineAnnotatedString(
                 }
                 PreviewInlineType.INLINE_CODE -> withStyle(
                     SpanStyle(
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = SystemFaces.monospace,
                         color = previewAccent(MaterialTheme.colorScheme.tertiary),
                         background = inlineCodeBackground(MaterialTheme.typography, MaterialTheme.colorScheme)
                     )
@@ -1647,7 +1647,7 @@ private val LocalPreviewSelectionReset = compositionLocalOf<() -> Unit> { {} }
  * as the editor's ([com.markleaf.notes.core.markdown.markdownSyntaxColors]).
  */
 internal fun inlineCodeBackground(typography: Typography, scheme: ColorScheme): Color =
-    if (typography.bodyLarge.fontFamily == FontFamily.Monospace) {
+    if (typography.bodyLarge.fontFamily == SystemFaces.monospace) {
         scheme.onSurfaceVariant.copy(alpha = 0.1f)
     } else {
         Color.Unspecified
@@ -2264,7 +2264,7 @@ private fun FrontmatterBlock(text: String) {
     ) {
         FindableText(
             text = text,
-            style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+            style = MaterialTheme.typography.bodySmall.copy(fontFamily = SystemFaces.monospace),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
         )
@@ -2303,7 +2303,7 @@ private fun AttachmentImage(
     } else {
         FindableText(
             text = unresolvedImageText(line.text, destination),
-            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = SystemFaces.monospace),
             color = previewAccent(MaterialTheme.colorScheme.onSurfaceVariant),
             modifier = Modifier.padding(vertical = 4.dp)
         )
@@ -2406,7 +2406,7 @@ private fun MarkdownCodeBlock(text: String, language: String?) {
         val layout = remember { TextLayoutHolder() }
         Text(
             text = annotated.withFindHighlights(highlight),
-            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = SystemFaces.monospace),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             onTextLayout = { layout.value = it },
             modifier = Modifier.revealCurrentFindMatch(text, highlight, layout)

@@ -5,13 +5,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.markleaf.notes.core.font.SystemFaces
 
 /**
  * The colours the live editor paints markdown with.
@@ -283,7 +283,7 @@ object MarkdownSyntaxHighlighter {
                 SpanStyle(
                     color = colors.code,
                     background = colors.codeBlock.copy(alpha = 0.1f),
-                    fontFamily = FontFamily.Monospace
+                    fontFamily = SystemFaces.monospace
                 ),
                 range.first,
                 range.last + 1
@@ -329,7 +329,7 @@ object MarkdownSyntaxHighlighter {
                 SpanStyle(
                     color = colors.code,
                     background = colors.inlineCodeBackground,
-                    fontFamily = FontFamily.Monospace
+                    fontFamily = SystemFaces.monospace
                 ),
                 match.range.first,
                 match.range.last + 1

@@ -44,10 +44,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.markleaf.notes.R
+import com.markleaf.notes.core.font.SystemFaces
 
 internal data class QuickInsertDisplayItem(
     val command: QuickInsertCommand,
@@ -198,7 +198,7 @@ private fun QuickInsertRow(
         Box(contentAlignment = Alignment.CenterEnd) {
             Text(
                 text = item.syntax,
-                style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
+                style = MaterialTheme.typography.labelMedium.copy(fontFamily = SystemFaces.monospace),
                 color = contentColor
             )
         }

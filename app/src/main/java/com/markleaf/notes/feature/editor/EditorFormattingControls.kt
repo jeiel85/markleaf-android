@@ -92,7 +92,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -100,6 +99,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.markleaf.notes.R
+import com.markleaf.notes.core.font.SystemFaces
 import com.markleaf.notes.data.settings.SnippetButton
 
 /**
@@ -766,7 +766,7 @@ private fun FormattingActionRow(
         // take the whole row and leave its label no width (Codex on #686).
         Text(
             text = styledFormattingSyntax(item.syntax, formattingSampleStyle(item.action)),
-            style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
+            style = MaterialTheme.typography.labelMedium.copy(fontFamily = SystemFaces.monospace),
             color = contentColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

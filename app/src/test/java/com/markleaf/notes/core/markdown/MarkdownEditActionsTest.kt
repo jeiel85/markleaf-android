@@ -698,11 +698,76 @@ class MarkdownEditActionsTest {
     }
 
     @Test
-    fun autoContinuation_leavesEmptyMiddleTableRowAlone() {
-        val text = "| A |\n| --- |\n|  |\n| 2 |"
-        val endOfEmptyRow = text.indexOf("|  |") + "|  |".length
+    fun autoContinuation_secondEnterEndsTable() {
+        val table = "| A | B |\n| --- | --- |\n| 1 | 2 |"
 
-        assertEquals("| A |\n| --- |\n|  |\n\n| 2 |", enterAt(text, endOfEmptyRow).text)
+        // The second Enter comes from where the first one left the caret.
+        val added = enterAt(table, table.length)
+        val ended = enterAt(added.text, added.selection.start)
+
+        assertEquals("$table\n\n", ended.text)
+        assertEquals(TextRange(ended.text.length), ended.selection)
+    }
+
+    @Test
+    fun autoContinuation_emptyLastTableRowEndsTableFromAnyCell() {
+        val table = "| A | B |\n| --- | --- |\n| 1 | 2 |\n"
+        val row = "|  |  |"
+
+        for (column in 1..row.length) {
+            assertEquals("caret at $column", "$table\n", enterAt(table + row, table.length + column).text)
+        }
+        // In front of the row, Enter still moves the row down.
+        assertEquals("$table\n$row", enterAt(table + row, table.length).text)
+    }
+
+    @Test
+    fun autoContinuation_addsTableRowFromInsideLastCell() {
+        val text = "| A | B |\n| --- | --- |\n| 1 | 2 |\n| 3 | 4 |"
+        val afterTwo = text.indexOf("2 |") + 1
+
+        val result = enterAt(text, afterTwo)
+
+        assertEquals("| A | B |\n| --- | --- |\n| 1 | 2 |\n|  |  |\n| 3 | 4 |", result.text)
+        assertEquals(TextRange(result.text.indexOf("|  |  |") + 2), result.selection)
+    }
+
+    @Test
+    fun autoContinuation_leavesEnterBeforeEscapedPipeAlone() {
+        val text = "| A |\n| --- |\n| a \\|"
+        val beforePipe = text.length - 1
+
+        assertEquals(
+            text.substring(0, beforePipe) + "\n" + text.substring(beforePipe),
+            enterAt(text, beforePipe).text
+        )
+    }
+
+    @Test
+    fun autoContinuation_emptyMiddleTableRowKeepsTableWhole() {
+        val text = "| A |\n| --- |\n|  |\n| 2 |"
+        val emptyRow = text.indexOf("|  |")
+
+        for (column in 1..4) {
+            assertEquals(
+                "caret at $column",
+                "| A |\n| --- |\n|  |\n|  |\n| 2 |",
+                enterAt(text, emptyRow + column).text
+            )
+        }
+    }
+
+    @Test
+    fun autoContinuation_swallowsStaleEchoAfterTableRow() {
+        val table = "| A | B |\n| --- | --- |\n| 1 | 2 |"
+        val caret = table.length - 2
+        val before = TextFieldValue(table, selection = TextRange(caret))
+        val typed = TextFieldValue(table.substring(0, caret) + "\n" + table.substring(caret), selection = TextRange(caret + 1))
+        val first = MarkdownEditActions.applyAutoContinuation(before, typed, pendingGuard = null)
+
+        val echoed = MarkdownEditActions.applyAutoContinuation(first.value, typed, pendingGuard = first)
+
+        assertEquals("$table\n|  |  |", echoed.value.text)
     }
 
     @Test

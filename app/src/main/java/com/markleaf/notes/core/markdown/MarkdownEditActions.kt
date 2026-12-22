@@ -550,8 +550,9 @@ object MarkdownEditActions {
         val prevLineStart = new.text.lastIndexOf('\n', cursor - 2).let { if (it == -1) 0 else it + 1 }
         val prevLine = new.text.substring(prevLineStart, cursor - 1)
 
+        tableRowEnter(new, prevLineStart, cursor)?.let { return AutoContinuationResult(it, new) }
+
         val continuation = continuationFor(prevLine)
-            ?: tableRowContinuation(new.text, prevLineStart, prevLine, cursor)
             // Gated before the call: it scans the note for fences, which a user
             // with the setting off should not pay for on every Enter (#556 review).
             ?: (if (indentParagraphs) paragraphContinuation(new.text, prevLineStart, prevLine) else null)
@@ -566,62 +567,77 @@ object MarkdownEditActions {
         } else {
             val insertion = continuation.nextPrefix
             val updated = new.text.substring(0, cursor) + insertion + new.text.substring(cursor)
-            new.copy(text = updated, selection = TextRange(cursor + (continuation.caretOffset ?: insertion.length)))
+            new.copy(text = updated, selection = TextRange(cursor + insertion.length))
         }
         return AutoContinuationResult(result, new)
     }
 
-    /**
-     * [caretOffset] is where the caret lands inside [nextPrefix]; `null` puts it
-     * after the prefix, which is what every rule but the table row wants.
-     */
-    private data class Continuation(
-        val nextPrefix: String,
-        val bodyEmpty: Boolean,
-        val caretOffset: Int? = null
-    )
+    private data class Continuation(val nextPrefix: String, val bodyEmpty: Boolean)
 
+    private val tableRowStart = Regex("""^ {0,3}\|""")
     private val tableRowLine = Regex("""^( {0,3})\|.*\|\s*$""")
+    private val tableRowClose = Regex("""^\s*\|?\s*$""")
     private val tableDelimiterCell = Regex("""^\s*:?-+:?\s*$""")
 
     /**
-     * Enter at the end of a table body row (or of the delimiter row) adds an
-     * empty row with as many cells as [line] has, the way Enter carries a list
-     * on (#770). The caret lands in the new row's first cell, as it does in the
+     * What [new] becomes when its last typed character is an Enter at the end
+     * of a table body row (or of the delimiter row): an empty row with as many
+     * cells, the way Enter carries a list on (#770). `null` when no table rule
+     * applies. The caret lands in the new row's first cell, as it does in the
      * skeleton `/table` inserts.
      *
-     * Only at the end of a row: Enter in the middle of one splits the row's
-     * text and is left alone. Not on the header row — a new row there would sit
-     * between the header and the delimiter and take the table apart — and not
-     * inside a fenced code block. An empty row that is the table's last row ends
-     * the table like an empty list item ends the list; an empty row in the
-     * middle is left alone, since taking it out would split the table in two.
+     * The end of a row starts inside its last cell, after the cell's text:
+     * that is where the caret is when the cell has just been typed, with the
+     * closing `|` still ahead of it. Asking for the caret to be moved past the
+     * `|` first would leave the rule out of reach while filling in a table.
+     *
+     * An empty row counts as a whole, wherever in it the caret is. This rule
+     * itself puts the caret in the first cell, so a second Enter comes from
+     * there, and splitting the row at that point takes the table apart. As the
+     * last row it ends the table, like an empty list item ends the list. With
+     * rows below, another empty row is added instead, since taking the row out
+     * would split the table in two.
+     *
+     * Left alone: Enter further inside a row with text, which splits that
+     * text; the header row, where a new row would sit between the header and
+     * the delimiter; and a table inside a fenced code block.
      */
-    private fun tableRowContinuation(text: String, lineStart: Int, line: String, cursor: Int): Continuation? {
-        val match = tableRowLine.matchEntire(line) ?: return null
-        if (line.trimEnd().endsWith("\\|")) return null
-        val lineEnd = text.indexOf('\n', cursor).let { if (it < 0) text.length else it }
-        if (text.substring(cursor, lineEnd).isNotBlank()) return null
-        if (!isBelowDelimiterRow(text, lineStart)) return null
-        if (FencedCodeBlocks.ranges(text).any { lineStart in it }) return null
+    private fun tableRowEnter(new: TextFieldValue, rowStart: Int, cursor: Int): TextFieldValue? {
+        val beforeCaret = new.text.substring(rowStart, cursor - 1)
+        // Checked first: what follows copies the note and scans it for fences,
+        // which Enter on an ordinary line should not pay for.
+        if (!tableRowStart.containsMatchIn(beforeCaret)) return null
 
-        val cells = tableCells(line)
-        if (cells.isEmpty()) return null
-        val isDelimiter = cells.all { tableDelimiterCell.matches(it) }
-        val empty = !isDelimiter && cells.all { it.isBlank() }
-        if (empty) {
-            val nextLineStart = lineEnd + 1
-            if (nextLineStart <= text.length) {
-                val nextLineEnd = text.indexOf('\n', nextLineStart).let { if (it < 0) text.length else it }
-                if (tableRowLine.matches(text.substring(nextLineStart, nextLineEnd))) return null
-            }
+        // The note as it was before the Enter, so the row is read in one piece.
+        val text = new.text.removeRange(cursor - 1, cursor)
+        val rowEnd = text.indexOf('\n', rowStart).let { if (it < 0) text.length else it }
+        val row = text.substring(rowStart, rowEnd)
+        val indent = tableRowLine.matchEntire(row)?.groupValues?.get(1) ?: return null
+        if (row.trimEnd().endsWith("\\|")) return null
+
+        val cells = tableCells(row)
+        val empty = cells.all { it.isBlank() }
+        if (!empty && !tableRowClose.matches(text.substring(cursor - 1, rowEnd))) return null
+        if (!isBelowDelimiterRow(text, rowStart)) return null
+        if (FencedCodeBlocks.ranges(text).any { rowStart in it }) return null
+
+        if (empty && !isTableRowAt(text, rowEnd + 1)) {
+            return new.copy(
+                text = text.substring(0, rowStart) + "\n" + text.substring(rowEnd),
+                selection = TextRange(rowStart + 1)
+            )
         }
-        val indent = match.groupValues[1]
-        return Continuation(
-            nextPrefix = indent + "|" + "  |".repeat(cells.size),
-            bodyEmpty = empty,
-            caretOffset = indent.length + 2
+        val newRow = indent + "|" + "  |".repeat(cells.size)
+        return new.copy(
+            text = text.substring(0, rowEnd) + "\n" + newRow + text.substring(rowEnd),
+            selection = TextRange(rowEnd + 1 + indent.length + TABLE_CARET_OFFSET)
         )
+    }
+
+    private fun isTableRowAt(text: String, start: Int): Boolean {
+        if (start > text.length) return false
+        val end = text.indexOf('\n', start).let { if (it < 0) text.length else it }
+        return tableRowLine.matches(text.substring(start, end))
     }
 
     /**

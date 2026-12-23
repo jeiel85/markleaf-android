@@ -216,7 +216,26 @@ fun TrashScreen(
                     }
                 )
             } else TopAppBar(
-                title = { Text(stringResource(R.string.trash)) },
+                title = {
+                    Column {
+                        Text(stringResource(R.string.trash))
+                        // How many notes are here, as soon as the screen
+                        // opens; the count used to show only in selection
+                        // and the Empty trash dialog (#774).
+                        if (trashedNotes.isNotEmpty()) {
+                            Text(
+                                text = pluralStringResource(
+                                    R.plurals.tag_note_count_format,
+                                    trashedNotes.size,
+                                    trashedNotes.size
+                                ),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(

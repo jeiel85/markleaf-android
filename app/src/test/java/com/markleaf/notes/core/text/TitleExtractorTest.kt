@@ -180,4 +180,35 @@ class TitleExtractorTest {
             TitleExtractor.generateExcerpt(content, NoteTitleSource.FIRST_HEADING)
         )
     }
+
+    // ---- titleLineIndex ------------------------------------------------------
+
+    @Test
+    fun `titleLineIndex returns minus one for blank content`() {
+        assertEquals(-1, TitleExtractor.titleLineIndex("", NoteTitleSource.FIRST_HEADING))
+        assertEquals(-1, TitleExtractor.titleLineIndex("  \n\n", NoteTitleSource.FIRST_LINE))
+    }
+
+    @Test
+    fun `titleLineIndex returns minus one for FILE_NAME source`() {
+        val content = "# Heading\n- [ ] Task"
+        assertEquals(-1, TitleExtractor.titleLineIndex(content, NoteTitleSource.FILE_NAME))
+    }
+
+    @Test
+    fun `titleLineIndex locates first heading or falls back to first non-empty line`() {
+        val withHeading = "Intro\n## Heading\nBody"
+        assertEquals(1, TitleExtractor.titleLineIndex(withHeading, NoteTitleSource.FIRST_HEADING))
+        assertEquals(0, TitleExtractor.titleLineIndex(withHeading, NoteTitleSource.FIRST_LINE))
+
+        val noHeading = "\n\nFirst line\nSecond line"
+        assertEquals(2, TitleExtractor.titleLineIndex(noHeading, NoteTitleSource.FIRST_HEADING))
+        assertEquals(2, TitleExtractor.titleLineIndex(noHeading, NoteTitleSource.FIRST_LINE))
+    }
+
+    @Test
+    fun `titleLineIndex skips hash comments inside fenced code blocks`() {
+        val content = "```bash\n# comment\n```\n# Real Heading"
+        assertEquals(3, TitleExtractor.titleLineIndex(content, NoteTitleSource.FIRST_HEADING))
+    }
 }

@@ -4,6 +4,28 @@ All notable changes to Markleaf are documented in this file. This English editio
 
 > 💬 **Questions or feedback?** Start a thread in [GitHub Discussions](https://github.com/jeiel85/markleaf-android/discussions). Bug reports still belong in [Issues](https://github.com/jeiel85/markleaf-android/issues).
 
+## v2.79.0 - Photo tiles, table rows on Enter and tags that start with a digit - 2026-12-24
+
+This week: a note that opens with a photo shows it on its grid tile, Enter at the end of a table row adds the next row, tags such as `#2024-plan` work, and the Trash shows how many notes it holds. Fixed: Serif and Monospace did nothing on phones with a changed system font style, an empty "Untitled" note could stay behind after the app was closed from the recent apps, tags in a note shared from another app did not show up, and three smaller display problems. No new permissions, and notes are stored as before.
+
+### Added
+- **A note's opening photo on its grid tile.** In the notes grid with previews on, a note whose first or second non-blank line is an attached image shows that photo in place of the text excerpt. Tiles keep their size. Only images stored in the app are shown, never web addresses. List rows, the Archive, the Trash, Locked notes and search are unchanged, and a photo on the very first line still leaves its path as the tile's title. Thanks to @uszymyszy for the idea. (#754)
+- **Enter adds a table row.** Enter at the end of a table row adds an empty row with the same number of cells and puts the cursor in its first cell. Enter on an empty last row ends the table, as it does for lists. Enter on the header row or in the middle of a row's text is a plain line break, as before. Setting a table's size when inserting it is not part of this. Thanks to @AndhikaWB for the idea. (#770)
+- **The number of notes in the Trash.** It shows under the title as soon as the Trash opens. Thanks to @nichousha123 for the idea. (#774)
+
+### Changed
+- **Tags can start with a digit.** `#2hello`, `#2024-plan` and `#3d/models` are tags now. A tag still needs at least one letter or `_`, so `#1`, `#42` and `#2024` stay plain text. Words like `#1st`, and a colour code such as `#00ff00` outside code, become tags too. In notes you already have, such a tag appears in the tag pane once the note is next edited. Thanks to @nichousha123 for the report. (#761)
+
+### Fixed
+- **Serif and Monospace work on phones with a changed system font style.** With a font style other than Default picked in a Samsung phone's settings, the phone answered every font name with that font, so the setting changed nothing. Markleaf now notices this and uses the phone's own serif and monospace font files. Restart Markleaf after changing the phone's font style. This has not been confirmed on a Samsung phone yet, so please report if it still happens. Thanks to @gaelanlloyd for the report. (#772)
+- **A note left empty is removed after the app is closed from the recent apps.** Clearing a new note and then closing the app left an empty "Untitled" note in the list; it is now removed at the next start. With a sync folder linked, nothing is deleted at start and the empty note stays. Thanks to @nichousha123 for the report. (#768)
+- **Tags and links in a note made from shared text show up at once.** A note created from another app's share sheet, or with **Save as note**, was missing from the tag pane and from backlinks until it was edited. Notes shared in before this update still need one edit. (#755)
+- **Grid tiles keep the same height when a title wraps in Korean or Chinese.** This applies to the notes grid, Locked notes and the Trash. (#756)
+- **The selection count stays in view with a large font.** When "5 selected" does not fit beside the buttons, the bar shows the number alone. Thanks to @nichousha123 for the report. (#750)
+- **The strip behind the navigation bar keeps the app's colour on a coloured note.** Thanks to @nichousha123 for the report. (#749)
+
+**Correction to the v2.78.0 notes:** they said the tablet's list pane beside an open note keeps one grid column. It shows two when it is wide enough, and that is intended. (#757)
+
 ## v2.78.0 - Note fonts, parent tasks and search inside words - 2026-12-17
 
 This week: a note can have its own font, a parent task can check itself once all its sub-tasks are done, and search finds text in the middle of a word and inside Chinese text. The phone's tag drawer shows how many notes you have and opens Locked notes and Trash, a second button above "+" opens it, and the trash follows the list's grid layout. Markdown symbols in the editor can be made faint, and the formatting panel shows what each inline mark does. Fixed: Settings crashed on opening on Android 9, and five smaller problems in exports, the grid, the widget and search. No new permissions; a note without a font of its own is stored exactly as before.

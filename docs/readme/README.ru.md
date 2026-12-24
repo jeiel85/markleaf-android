@@ -46,6 +46,14 @@
 </p>
 
 <p align="center">
+  <a href="https://youtu.be/cyzwcgg3v4k"><img src="../assets/markleaf-film-en-1280.webp" width="760" alt="Смотреть ролик о Markleaf на YouTube" /></a>
+</p>
+
+<p align="center">
+  <sub><a href="https://youtu.be/cyzwcgg3v4k">▶ Смотреть минутный ролик на YouTube (английские субтитры)</a></sub>
+</p>
+
+<p align="center">
   <img src="../assets/markleaf-demo.gif" width="300" alt="Ввод / в редакторе Markleaf открывает палитру быстрой вставки; выбор чек-листа вставляет обычный Markdown, а предпросмотр его отображает" />
 </p>
 

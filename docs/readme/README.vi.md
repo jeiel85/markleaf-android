@@ -46,6 +46,14 @@
 </p>
 
 <p align="center">
+  <a href="https://youtu.be/cyzwcgg3v4k"><img src="../assets/markleaf-film-en-1280.webp" width="760" alt="Xem video giới thiệu Markleaf trên YouTube" /></a>
+</p>
+
+<p align="center">
+  <sub><a href="https://youtu.be/cyzwcgg3v4k">▶ Xem video một phút trên YouTube (phụ đề tiếng Anh)</a></sub>
+</p>
+
+<p align="center">
   <img src="../assets/markleaf-demo.gif" width="300" alt="Gõ / trong trình soạn thảo Markleaf sẽ mở bảng chèn nhanh; chọn Danh sách việc cần làm sẽ chèn Markdown thuần, và bản xem trước hiển thị nó" />
 </p>
 

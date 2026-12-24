@@ -46,6 +46,14 @@
 </p>
 
 <p align="center">
+  <a href="https://youtu.be/cyzwcgg3v4k"><img src="../assets/markleaf-film-en-1280.webp" width="760" alt="Pozrieť si film o Markleafe na YouTube" /></a>
+</p>
+
+<p align="center">
+  <sub><a href="https://youtu.be/cyzwcgg3v4k">▶ Pozrieť si minútový film na YouTube (anglické titulky)</a></sub>
+</p>
+
+<p align="center">
   <img src="../assets/markleaf-demo.gif" width="300" alt="Napísanie / v editore Markleaf otvorí paletu rýchleho vloženia; výber zoznamu úloh vloží obyčajný Markdown a náhľad ho vykreslí" />
 </p>
 

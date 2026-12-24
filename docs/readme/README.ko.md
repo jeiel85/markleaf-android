@@ -46,6 +46,14 @@
 </p>
 
 <p align="center">
+  <a href="https://youtu.be/pW_TPaJ2VDo"><img src="../assets/markleaf-film-ko-1280.webp" width="760" alt="YouTube에서 Markleaf 소개 영상 보기" /></a>
+</p>
+
+<p align="center">
+  <sub><a href="https://youtu.be/pW_TPaJ2VDo">▶ YouTube에서 1분 소개 영상 보기</a></sub>
+</p>
+
+<p align="center">
   <img src="../assets/markleaf-demo.gif" width="300" alt="Markleaf 편집기에서 /를 입력하면 빠른 삽입 팔레트가 열리고, 체크리스트를 고르면 표준 Markdown이 삽입되어 미리보기에 렌더링됩니다" />
 </p>
 

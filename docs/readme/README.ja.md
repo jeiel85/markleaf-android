@@ -46,6 +46,14 @@
 </p>
 
 <p align="center">
+  <a href="https://youtu.be/cyzwcgg3v4k"><img src="../assets/markleaf-film-en-1280.webp" width="760" alt="YouTube で Markleaf の紹介動画を見る" /></a>
+</p>
+
+<p align="center">
+  <sub><a href="https://youtu.be/cyzwcgg3v4k">▶ YouTube で1分の紹介動画を見る（英語字幕）</a></sub>
+</p>
+
+<p align="center">
   <img src="../assets/markleaf-demo.gif" width="300" alt="Markleaf のエディタで / を入力するとクイック挿入パレットが開き、チェックリストを選ぶと標準 Markdown が挿入され、プレビューに描画されます" />
 </p>
 

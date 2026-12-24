@@ -39,6 +39,16 @@ out **four times larger than the GIF**, not a third of it (3,730 KB at q55,
 suits a screencast of flat colour better than a lossy photographic codec does.
 h264 at crf 28 is 115 KB, vp9 at crf 36 is 110 KB.
 
+### The film
+
+`markleaf-film-<ko|en>-{720,1280}.webp` are the posters for the one-minute
+film, with the play button drawn in. The landing pages and READMEs link them to
+YouTube: the Korean pages to the Korean cut (`pW_TPaJ2VDo`), every other
+language to the English one (`cyzwcgg3v4k`). The player is not embedded — a
+YouTube iframe would have every visitor's browser contact a third party, on the
+page that says Markleaf does not phone home. The app footage was recorded on a
+real tablet in December 2026.
+
 ### Making a new language's clip
 
 Don't re-shoot. Every clip is the same English recording with a translated

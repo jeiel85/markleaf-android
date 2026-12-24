@@ -77,6 +77,8 @@ Listed by first report.
 | [@torostools](https://github.com/torostools) | [#721](https://github.com/jeiel85/markleaf-android/issues/721) |
 | [@wegonnbeokay](https://github.com/wegonnbeokay) | [#725](https://github.com/jeiel85/markleaf-android/discussions/725) |
 | [@sobjey9](https://github.com/sobjey9) | [#731](https://github.com/jeiel85/markleaf-android/issues/731) |
+| [@AndhikaWB](https://github.com/AndhikaWB) | [#770](https://github.com/jeiel85/markleaf-android/issues/770) |
+| [@gaelanlloyd](https://github.com/gaelanlloyd) | [#772](https://github.com/jeiel85/markleaf-android/issues/772) |
 
 Not every request here was accepted — a couple were declined, and saying no to a
 thoughtful suggestion is its own kind of debt. Being told what you want from the

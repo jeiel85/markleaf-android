@@ -46,6 +46,14 @@
 </p>
 
 <p align="center">
+  <a href="https://youtu.be/cyzwcgg3v4k"><img src="docs/assets/markleaf-film-en-1280.webp" width="760" alt="Watch the Markleaf film on YouTube" /></a>
+</p>
+
+<p align="center">
+  <sub><a href="https://youtu.be/cyzwcgg3v4k">▶ Watch the one-minute film on YouTube</a></sub>
+</p>
+
+<p align="center">
   <img src="docs/assets/markleaf-demo.gif" width="300" alt="Typing / in the Markleaf editor opens the quick-insert palette; choosing Checklist inserts plain Markdown, and the preview renders it" />
 </p>
 

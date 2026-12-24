@@ -46,6 +46,14 @@
 </p>
 
 <p align="center">
+  <a href="https://youtu.be/cyzwcgg3v4k"><img src="../assets/markleaf-film-en-1280.webp" width="760" alt="在 YouTube 觀看 Markleaf 介紹影片" /></a>
+</p>
+
+<p align="center">
+  <sub><a href="https://youtu.be/cyzwcgg3v4k">▶ 在 YouTube 觀看一分鐘介紹影片（英文字幕）</a></sub>
+</p>
+
+<p align="center">
   <img src="../assets/markleaf-demo.gif" width="300" alt="在 Markleaf 編輯器中輸入 / 會開啟快速插入面板；選擇任務列表後插入的是純 Markdown，預覽會直接呈現出來" />
 </p>
 

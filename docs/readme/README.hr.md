@@ -46,6 +46,14 @@
 </p>
 
 <p align="center">
+  <a href="https://youtu.be/cyzwcgg3v4k"><img src="../assets/markleaf-film-en-1280.webp" width="760" alt="Pogledajte film o Markleafu na YouTubeu" /></a>
+</p>
+
+<p align="center">
+  <sub><a href="https://youtu.be/cyzwcgg3v4k">▶ Pogledajte jednominutni film na YouTubeu (engleski titlovi)</a></sub>
+</p>
+
+<p align="center">
   <img src="../assets/markleaf-demo.gif" width="300" alt="Upisivanje / u Markleaf uređivaču otvara paletu za brzo umetanje; odabir popisa zadataka umeće obični Markdown, a pretpregled ga prikazuje" />
 </p>
 

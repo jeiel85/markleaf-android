@@ -46,6 +46,14 @@
 </p>
 
 <p align="center">
+  <a href="https://youtu.be/cyzwcgg3v4k"><img src="../assets/markleaf-film-en-1280.webp" width="760" alt="Ver el vídeo de Markleaf en YouTube" /></a>
+</p>
+
+<p align="center">
+  <sub><a href="https://youtu.be/cyzwcgg3v4k">▶ Ver el vídeo de un minuto en YouTube (subtítulos en inglés)</a></sub>
+</p>
+
+<p align="center">
   <img src="../assets/markleaf-demo.gif" width="300" alt="Al escribir / en el editor de Markleaf se abre la paleta de inserción rápida; al elegir Lista de tareas se inserta Markdown estándar que la vista previa renderiza" />
 </p>
 

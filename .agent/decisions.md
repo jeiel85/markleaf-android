@@ -2348,3 +2348,31 @@ Why:
   fresh, has no editor behind it.
 - Deleting a row whose file is still in the sync folder lets the next reconcile bring it back as a
   new note (see the trash purge, #566), and this runs beside the reconcile that starts on resume.
+
+### D100 - Play Uploads Resume On The Alpha Track Only, From The Tag Run's AAB
+
+Date: 2026-11-26, recorded 2026-12-25. First drafted as D087 in the withdrawn PR #607.
+
+Decision:
+- Every release is uploaded to Google Play's Alpha (closed testing) track. Production is not
+  uploaded, so the public listing keeps serving the old build.
+- The bundle is the one the tag run builds. `MARKLEAF_PLAY_AAB` is `true`, and the signed AAB is
+  kept as the `markleaf-release-aab` workflow artifact for 14 days. It carries the same certificate
+  as the GitHub Release APK, which is also the Play upload key.
+- The upload goes through the Play Developer API once the tag run is green, with the ko-KR and
+  en-US fastlane changelogs as release notes. The weekly release job does it; whoever cuts a
+  release checks the Alpha track before announcing and uploads by hand if it is behind
+  (`AGENTS.md`, release flow step 4).
+- The local `D:\Build` export (`exportReleaseToBuildDrive`, `verify-release-export.ps1`) stays out
+  of the release path, as D072 left it.
+- This replaces "Play is on hold" in D072 and in the notes that repeat it.
+
+Why:
+- Closed testers only get a release once it is on the Alpha track. Production stays blocked for
+  the reason the README gives, so Alpha is the only Play channel that can move.
+- D072 dropped the local export because a step someone has to remember gets skipped. The tag run
+  already builds the same bundle with the same key, so nothing local is needed to resume.
+- The decision was not written down here when it was made: #607 was closed when the upload
+  automation moved out of this repository, and the docs kept saying "on hold". On 2026-12-24 a
+  release reached GitHub but not Play, and Alpha stayed at versionCode 195 until the bundle was
+  uploaded by hand the next day.

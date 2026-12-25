@@ -467,16 +467,17 @@ jobs:
           ORG_GRADLE_PROJECT_markleaf.requireReleaseSigning: "true"
         run: ./gradlew :app:assembleRelease
 
-      # The AAB exists for exactly one consumer, Play Console, and Play updates
-      # are on hold (README, all eight languages). Building it anyway costs a
-      # couple of minutes per tag and produces a file nobody can take: an .aab
-      # cannot be sideloaded, and D062 already keeps it off the Release for that
-      # reason.
+      # The AAB exists for exactly one consumer, Play Console: an .aab cannot be
+      # sideloaded, and D062 keeps it off the Release for that reason. It costs a
+      # couple of minutes per tag, so its three steps sit behind the repository
+      # variable MARKLEAF_PLAY_AAB.
       #
-      # Gated rather than deleted, on the #211/#212 precedent D067 cites: a
-      # deleted mechanism cannot be turned back on by someone who does not know
-      # it existed, and Play is paused rather than abandoned. Set the repository
-      # variable MARKLEAF_PLAY_AAB to 'true' and the three AAB steps come back.
+      # The variable has been 'true' since 2026-11-26 (D100): every release goes
+      # to Play's Alpha (closed testing) track, uploaded from the
+      # markleaf-release-aab artifact below. Production is not uploaded, so the
+      # public listing still serves an old build. Unset the variable and the
+      # three steps are skipped again; they were gated rather than deleted on
+      # the #211/#212 precedent D067 cites.
       - name: Build Play Console AAB
         if: vars.MARKLEAF_PLAY_AAB == 'true'
         env:

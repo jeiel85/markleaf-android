@@ -1,3 +1,13 @@
+## 2026-12-25 — The docs say what Play does now: Alpha on every release
+
+- **Why.** The repository still described Play uploads as on hold: release flow step 4 in `AGENTS.md`, `docs/RELEASE.md`, and the workflow comment on the AAB steps. They resumed on 2026-11-26 on the Alpha (closed testing) track only, and the change that documented it (#607) was closed when the upload automation moved out of the repository. On 2026-12-24 a release reached GitHub but not Play: Alpha stayed at versionCode 195 until the bundle was uploaded by hand on 2026-12-25. Nothing in the repository said the step existed.
+- **What.**
+  - `AGENTS.md`: release flow step 4 is now the Alpha upload (the tag run's `markleaf-release-aab` artifact, the Play Developer API, then a check of the track), never production. Step 5 lists the announcement line for closed testers. Four other places that said "when Play resumes" are corrected.
+  - `docs/RELEASE.md` and the workflow comment: `MARKLEAF_PLAY_AAB` is `true` and the AAB is built on every tag. The workflow change is the comment only.
+  - D100 records the decision.
+- **Checks.** `verify-locales.ps1` and `verify-release-assets.ps1` (the release-assets marker and the language counts are untouched).
+- **Not done.** The upload is not automated in this repository. The README and landing pages are unchanged: what they say about Google Play describes the public listing, which still serves the old build.
+
 ## 2026-12-07 — Traditional Chinese as the twelfth language (#690, #691)
 
 - **Why.** @AcideFluorhydrique opened #690 and contributed `values-zh-rTW/strings.xml`, `raw-zh-rTW/starter_notes.md` and the `zh-TW` store listing in #691, asking the maintainer to add the rest, as #453 → #454 did for Slovak. Merged as-is, #691 would have turned CI red: `verify-locales.ps1` rejects language files that `config/locales.tsv` does not declare.

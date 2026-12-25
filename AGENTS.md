@@ -87,7 +87,8 @@ CI 또는 릴리즈 검증 시에는 APK 산출물 확인을 반드시 포함한
 - **태그 전 로컬 검증은 없다(D072).** `verify-release-export.ps1`은 `D:\Build`를 보는
   스크립트인데 그 export가 릴리스 경로에서 빠졌다. 릴리스 자산은 태그 런이 만들어
   GitHub Release에 붙이므로, 확인할 곳은 Release 페이지다 — APK와 mapping 두 개.
-  Play가 재개되면 `MARKLEAF_PLAY_AAB`와 함께 이 검증도 되살린다.
+  Play Alpha에 올리는 서명 AAB도 태그 런이 만든다(`markleaf-release-aab` 아티팩트,
+  [GitHub 이슈 대응](#github-이슈-대응) 4단계) — 그래서 이 검증은 여전히 쓰지 않는다.
 - **GitLab 쪽 검증은 해당 없음이다 — GitLab은 아무것도 발행·미러하지 않는다(D067·D068).**
   `GITLAB_RELEASE_MIRROR`와 `GITLAB_REF_MIRROR` 둘 다 미설정이라 릴리스 발행 스텝 2개와
   `mirror-push`·`mirror-check`가 전부 skip 된다. GitLab `main`은 v2.32.4 시점에 얼어
@@ -144,10 +145,11 @@ Android 프로젝트가 아직 초기화되지 않았다면 먼저 표준 Kotlin
 
 ## Release Artifact Export
 
-> **이 절차는 Play 업로드가 보류된 동안 릴리스 경로에서 빠져 있다(D072).** 태그 런이
-> APK와 mapping을 만들어 GitHub Release에 붙이므로 태그 전에 할 로컬 작업은 없다.
-> 아래 내용은 Play 업로드가 재개될 때 되살리기 위해 그대로 둔다 — 그때는
-> `MARKLEAF_PLAY_AAB` 저장소 변수를 `true`로 두면 CI가 서명 AAB도 다시 만든다.
+> **이 절차는 릴리스 경로에서 빠져 있다(D072).** 태그 런이 APK와 mapping을 만들어
+> GitHub Release에 붙이고, Play Alpha에 올릴 서명 AAB도 태그 런이 만든다
+> (`MARKLEAF_PLAY_AAB` 저장소 변수가 `true`, [GitHub 이슈 대응](#github-이슈-대응) 4단계).
+> 그래서 태그 전에 할 로컬 작업은 없다. 아래 내용은 CI 아티팩트 없이 손으로 AAB를
+> 만들어야 할 때(예: 아티팩트 보관 기간이 지난 뒤)를 위해 그대로 둔다.
 
 사용자가 "새 버전 만들기"를 요청하면 버전 bump, changelog, fastlane changelog, 검증, commit/tag 작업과 함께 실제 산출물 디렉터리인 `D:\Build`에 Play Console 제출용 파일을 내보낸다. 바탕화면의 `Build`는 이 디렉터리를 가리키는 바로가기일 뿐이며, 릴리스 task는 바로가기를 경유하지 않는다. 이 dump는 전용 Gradle task로 자동화되어 있다:
 
@@ -222,8 +224,9 @@ GitLab CI용 산출물은 `-Pmarkleaf.releaseExportDir=<dir>`와 함께
    릴리즈 노트 원본) + `docs/changelog/CHANGELOG.ko.md`(한국어판) + fastlane changelog 작성 후 main에
    푸시한다. **태그를 밀기 전에 할 로컬 작업은 없다(D072).** 릴리스 산출물은 태그 런이
    전부 만들고 Release에 붙인다 — APK와 mapping 둘 다. `:app:exportReleaseToBuildDrive`와
-   `verify-release-export.ps1`은 지우지 않고 남겨 두었지만 릴리스 절차에서 빠졌다:
-   Play 업로드가 재개되면 그때 되살린다. 사람이 기억해야만 도는 단계였기에 v2.27.2부터
+   `verify-release-export.ps1`은 지우지 않고 남겨 두었지만 릴리스 절차에서 빠졌고, Play
+   Alpha에 올리는 AAB도 태그 런이 만들므로(4단계) 되살릴 일이 없다. 로컬 export는 사람이
+   기억해야만 도는 단계였기에 v2.27.2부터
    v2.29.0까지 여섯 릴리스가 AAB·mapping 없이 지나갔고(#247), 그 실패 양식을 없애는 것이
    이 변경의 목적이다. `vX.Y.Z` 태그는 **GitHub에만**
    푸시한다 — GitLab 태그 푸시는 D068에서 뺐다(GitLab은 v2.32.4에 얼어붙은 스냅샷이라,
@@ -244,7 +247,8 @@ GitLab CI용 산출물은 `-Pmarkleaf.releaseExportDir=<dir>`와 함께
    않는다 — `GITLAB_TOKEN`이 `api` 스코프가 아니라 v2.28.0~v2.32.2 열한 릴리스가 이미
    403으로 실패했고(#247, #252), 미러 자체를 끈 마당에 토큰을 재발급할 이유가 없다.
    released mapping의 영구 사본은 이제 GitHub Release 자산이다(D072) — `D:\Build`가
-   유일한 사본이던 시절의 서술은 여기서 끝난다. AAB는 Play 보류 동안 아예 만들지 않는다.
+   유일한 사본이던 시절의 서술은 여기서 끝난다. AAB는 Release 자산이 아니라(D062) 태그 런의
+   워크플로 아티팩트 `markleaf-release-aab`(14일 보관)로만 남고, 4단계에서 Play Alpha에 올린다.
    GitHub 태그는 F-Droid 자동 픽업도 발동하므로 별도 F-Droid 제출 단계는 없다.
    릴리스 커밋은 `git add -A`로 만들지 않는다 — 변경 파일을 명시적으로 stage하거나 커밋 전
    working tree가 릴리스 대상만 담고 있는지 확인한다(무관한 작업이 태그에 섞여 나가는 것을
@@ -253,10 +257,35 @@ GitLab CI용 산출물은 `-Pmarkleaf.releaseExportDir=<dir>`와 함께
    `build` 워크플로가 `scripts/verify-release-notes.ps1`과 `scripts/verify-landing-versions.ps1`로
    검사한다. 기준은 `app/build.gradle.kts`의 versionName/versionCode이므로, bump만 하고 나머지를
    빠뜨리면 태그를 밀기 전에 PR 단계에서 실패한다(#167).
-4. **Play Store — 현재 해당 없음(D072).** Play 업데이트가 보류 중이라 서명 AAB를 만들지
-   않으므로 핸드오프할 산출물이 없다. 재개하면 `MARKLEAF_PLAY_AAB` 저장소 변수를 `true`로
-   두고 [Release Artifact Export](#release-artifact-export)의 절차를 되살린다 — 업로드는
-   그때도 메인테이너가 수동으로 한다.
+4. **Play Store — Alpha(비공개 테스트) 트랙에만 올린다(D100).** 2026-11-26부터 매 릴리스를
+   Play의 Alpha 트랙에 올린다. `MARKLEAF_PLAY_AAB` 저장소 변수가 `true`라 태그 런이 서명
+   AAB를 만들어 `markleaf-release-aab` 아티팩트(14일 보관)로 남긴다. 서명 인증서는 GitHub
+   Release APK와 같고 Play 업로드 키이기도 하다. 그 AAB를 받아 Play Developer API(서비스
+   계정)로 올리며 Play Console 화면은 쓰지 않는다. 출시 노트는 ko-KR·en-US fastlane
+   changelog를 그대로 쓴다.
+
+   ```bash
+   PUBLISH=~/.claude/skills/play-publish/play-publish.ps1
+   pwsh $PUBLISH -PackageName com.markleaf.notes -ShowTracks   # 올리기 전후로 Alpha의 versionCode 확인
+   gh run download <태그 런 ID> -n markleaf-release-aab -D <dir>
+   pwsh $PUBLISH -PackageName com.markleaf.notes -Track alpha \
+     -AabPath <dir>/app-release.aab -VersionName <x.y.z> -ExpectedVersionCode <versionCode> \
+     -NotesKoFile fastlane/metadata/android/ko-KR/changelogs/<versionCode>.txt \
+     -NotesEnFile fastlane/metadata/android/en-US/changelogs/<versionCode>.txt -DryRun
+   ```
+
+   DryRun이 통과하면 `-DryRun`을 빼고 올린 뒤 `-ShowTracks`로 Alpha에 새 versionCode가
+   들어갔는지 확인한다. Alpha에 이미 그 versionCode가 있으면 다시 올리지 않는다.
+
+   - **production 트랙에는 올리지 않는다.** 공개 Play 목록은 옛 버전 그대로다.
+   - **목요일 주간 릴리스는 메인테이너 서버의 릴리스 잡이 이 단계까지 한다**(그 잡은 이
+     저장소 밖에 있다). 누가 릴리스를 냈든 공지 전에 `-ShowTracks`로 Alpha가 새
+     versionCode인지 확인하고, 아니면 이 단계를 직접 한다 — 2026-12-24 릴리스(versionCode
+     196)는 GitHub에만 나가 Alpha가 195에 머물렀고, 다음 날 손으로 올렸다.
+   - 아티팩트가 없으면(변수가 꺼졌거나 14일이 지남) 이 단계를 건너뛰고 보고에 적는다 —
+     로컬에서 AAB를 만들어 올릴지는 메인테이너가 정한다(방법은
+     [Release Artifact Export](#release-artifact-export)). Play 업로드가 실패해도 GitHub
+     릴리스와 공지는 진행한다.
 5. **Discussions 공지.** 태그 런의 `release` 잡이 녹색이고 Release 자산(APK·mapping)을
    눈으로 확인한 뒤, Discussions → **Announcements**에 릴리스 공지를 올린다. 그 카테고리는
    환영글 #206이 스스로 "releases and important notices (maintainer posts)"로 정의해 둔 자리다.
@@ -265,7 +294,9 @@ GitLab CI용 산출물은 `-Pmarkleaf.releaseExportDir=<dir>`와 함께
    담을 것: Release 페이지 링크와 versionCode, CHANGELOG 제목 한 줄, 사용자가 실제로
    겪을 변화와 **그 변화의 한계**(예: OS 버전 요구, 새로 고치지 못한 경계 조건),
    외부 보고자 크레딧(`@handle` + 이슈 링크), F-Droid는 자체 일정이라 며칠 걸릴 수 있다는
-   안내, 버그는 Issues·아이디어는 Discussions라는 분기. CHANGELOG를 그대로 붙여넣지
+   안내, 4단계에서 Play Alpha에 올렸다면 "Closed testers get it on Google Play; the public
+   Play listing still shows an older version." 한 문장(올리지 못했으면 뒤 절만),
+   버그는 Issues·아이디어는 Discussions라는 분기. CHANGELOG를 그대로 붙여넣지
    않는다 — 릴리스 노트는 Release 페이지에 이미 있고, 공지는 그것을 읽혀야 할 이유다.
 
    ```bash
@@ -304,7 +335,7 @@ GitLab CI용 산출물은 `-Pmarkleaf.releaseExportDir=<dir>`와 함께
    `scripts/verify-landing-versions.ps1`로 검증한다. 마지막으로 무엇이 나갔는지,
    이슈 상태, 릴리스 링크를 보고한다.
 
-코드 수정이 실제로 들어가 릴리스가 나간 경우에만 3·4·5단계(태그·Play 핸드오프·공지)를
+코드 수정이 실제로 들어가 릴리스가 나간 경우에만 3·4·5단계(태그·Play Alpha·공지)를
 진행한다. 댓글로 끝나는 이슈는 1·6단계만 적용한다.
 
 이 플로에서는 **새 하드닝 후보 이슈를 만들지 않는다.** 남은 이슈를 소진하려는 작업이 매번 새

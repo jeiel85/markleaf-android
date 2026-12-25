@@ -335,11 +335,12 @@ A failure that survives a cold boot is real. One that does not is the emulator.
 
 ## Release Export — Local Gate, Not CI
 
-> **Out of the release path since D072.** Play uploads are on hold, so the AAB
-> is not built and the mapping ships as a GitHub Release asset instead. There is
-> nothing to run before pushing a tag, and nothing below is a gate today. It is
-> kept for the day Play resumes: set the repository variable `MARKLEAF_PLAY_AAB`
-> to `true` and this section applies again as written.
+> **Out of the release path since D072.** The mapping ships as a GitHub Release
+> asset, and the signed AAB that goes to Play's Alpha track is built by the tag
+> run (`MARKLEAF_PLAY_AAB` is `true`, D100; the upload is step 4 of the release
+> flow in `AGENTS.md`). There is nothing to run before pushing a tag, and nothing
+> below is a gate today. It is kept for building an AAB by hand when the tag
+> run's artifact is not available.
 
 **CI cannot check this.** `D:\Build` is a local path on the maintainer's
 machine, so no pipeline can confirm the export ran. Run it, then verify it,
@@ -390,11 +391,11 @@ native rather than heap, and it is not always enough — v2.32.6 crashed at both
 `2048m` and `1536m` with roughly 1.7 GB free. Close what you can and retry
 first; the rest of this section is for when that does not work.
 
-> Also out of the release path since D072, and doubly so: with
-> `MARKLEAF_PLAY_AAB` unset there is no `markleaf-release-aab` artifact to
-> download, and the mapping no longer needs recovering from a workflow artifact
-> because it is attached to the Release itself. What remains below applies only
-> once the AAB build is switched back on.
+> Also out of the release path since D072: the mapping no longer needs
+> recovering from a workflow artifact because it is attached to the Release
+> itself, and the Alpha upload takes the `markleaf-release-aab` artifact straight
+> from the tag run (D100) without going through `D:\Build`. What remains below
+> applies only when a local `D:\Build` archive is wanted.
 
 **The tag job has already built the same two artifacts.** `release` runs
 `:app:exportReleaseArtifacts` on the tagged commit with the CI signing secrets,
@@ -654,12 +655,13 @@ copies already exist") stopped being true, and the decision was reversed rather
 than left to rot. `markleaf-release-mapping` is still uploaded as a 30-day
 workflow artifact, now for convenience rather than as the only GitHub-side copy.
 
-The signed AAB is **not built at all** while Play updates are on hold. Its three
-steps — build, verify, artifact upload — are gated behind the repository
-variable `MARKLEAF_PLAY_AAB`, which is unset. Setting it to `true` brings them
-back; nothing was deleted, on the same precedent D067 cites for the GitLab
-mirror. An `.aab` cannot be sideloaded, so it was never a Release asset anyway
-(D062).
+The signed AAB is built on every tag again. Its three steps — build, verify,
+artifact upload — are gated behind the repository variable `MARKLEAF_PLAY_AAB`,
+which has been `true` since 2026-11-26 (D100): Play uploads resumed on the Alpha
+(closed testing) track only. The AAB is kept as the `markleaf-release-aab`
+workflow artifact for 14 days and uploaded from there; unsetting the variable
+switches the three steps off again. An `.aab` cannot be sideloaded, so it was
+never a Release asset (D062).
 
 The release job fails before publishing if the keystore secret is missing, if
 either APK's certificate SHA-256 digest differs from the fixed production

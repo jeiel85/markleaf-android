@@ -532,7 +532,7 @@
     <string name="application_id_format">應用 ID %1$s</string>
     <string name="settings_device">裝置</string>
     <string name="device_model_format">裝置 %1$s</string>
-    <string name="device_android_format">Android %1$s（API %2$d）</string>
+    <string name="device_android_format">Android %1$s (API %2$d)</string>
     <string name="device_screen_format">解析度 %1$d × %2$d px</string>
     <string name="device_screen_size_format">螢幕 %1$d × %2$d dp，%3$d dpi</string>
     <string name="copy_device_info">複製裝置資訊</string>

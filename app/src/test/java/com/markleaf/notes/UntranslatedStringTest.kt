@@ -142,6 +142,9 @@ class UntranslatedStringTest {
          */
         val STRUCTURALLY_IDENTICAL = setOf(
             "app_name",
+            // "Android 15 (API 35)" on the About page's Device group (#781):
+            // the OS name and its API level, the same in every language.
+            "device_android_format",
             "export_pdf_job_name",
             "oss_fdroid_label",
             "oss_fdroid_url",

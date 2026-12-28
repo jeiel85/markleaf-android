@@ -630,6 +630,9 @@ private fun EditorScreenContent(
         snapshotFlow { leavingWouldDiscard() }
             .distinctUntilChanged()
             .collect { heldEmpty ->
+                // The list's half of it (#782), before the settings write: Back
+                // may come right after the last character is cleared.
+                if (heldEmpty) UntouchedNewNotes.heldEmpty(id) else UntouchedNewNotes.notHeldEmpty(id)
                 if (heldEmpty) {
                     settingsRepository.setNoteHeldEmpty(id)
                 } else {
@@ -770,6 +773,8 @@ private fun EditorScreenContent(
                     } catch (cancellation: CancellationException) {
                         throw cancellation
                     } catch (error: Exception) {
+                        // Still there after all: not hidden until a restart.
+                        UntouchedNewNotes.release(id)
                         if (BuildConfig.DEBUG) {
                             Log.d("EditorScreen", "empty-note discard failed for $id", error)
                         }

@@ -2376,3 +2376,21 @@ Why:
   automation moved out of this repository, and the docs kept saying "on hold". On 2026-12-24 a
   release reached GitHub but not Play, and Alpha stayed at versionCode 195 until the bundle was
   uploaded by hand the next day.
+
+### D101 - A New Note Cleared Again Leaves The List While The Editor Holds It Empty
+
+Date: 2026-12-28. Request: #782, and the reporter's follow-up on #768.
+
+Decision:
+- While the editor holds a new note it would discard on leaving, the notes list leaves the note out.
+  The signal is the one D099 records from (`leavingWouldDiscard()`), so the two cannot disagree.
+- Only for a note made by "+" or the new-note shortcut, and only until its first visit ends. An
+  older note being cleared stays in the list, as #633 decided; it can still show for a moment before
+  the discard deletes it.
+- Typing again, naming the note, or the editor keeping it (pinned, locked, a failed delete) lists it.
+
+Why:
+- The discard runs when the editor closes, which is after the way back has been drawn, so the row
+  was on screen until the delete landed. The list has to know before Back, not after.
+- Not for every note: on a tablet the list is open beside the editor, and a note that vanishes while
+  its text is being replaced looks deleted.

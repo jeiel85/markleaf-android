@@ -260,6 +260,12 @@ internal fun noteMatchesTag(note: Note, tag: String): Boolean {
  * hand — and from then on stays listed whatever it holds, so a note emptied
  * later is not hidden.
  *
+ * One exception, until its first visit ends: a new note typed into and cleared
+ * again is one the editor deletes on leaving, so the editor says while it holds
+ * the note that way ([heldEmpty], [notHeldEmpty]) and the list leaves it out
+ * (#782). Without that its blank "Untitled" row showed for a moment on the way
+ * back, until the delete landed.
+ *
  * Process-wide rather than per view model: the widget's and the shortcut's
  * new note come from another [NotesViewModel] than the list's. The set only
  * grows by one id per untouched note, and a process restart clears it, which
@@ -267,13 +273,37 @@ internal fun noteMatchesTag(note: Note, tag: String): Boolean {
  */
 internal object UntouchedNewNotes {
     private val ids: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    // New notes whose first visit has not ended. Apart from [ids], which drops
+    // a note as soon as its row holds anything.
+    private val firstVisit: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    // Those of [firstVisit] the editor would delete if it were left right now.
+    // Hidden whatever the row says: inside the autosave's debounce it still
+    // holds the text that was just cleared.
+    private val heldEmpty: MutableSet<String> = ConcurrentHashMap.newKeySet()
     private val released = MutableStateFlow(0)
 
-    /** Ticks each time [release] lists a note, so a list re-filters without a new row. */
+    /** Ticks when a note is hidden or listed here, so a list re-filters without a new row. */
     val releases: StateFlow<Int> = released
 
     fun add(id: String) {
         ids += id
+        firstVisit += id
+    }
+
+    /**
+     * The editor holds [id] with nothing in it and would delete it on leaving.
+     * Only a new note on its first visit is hidden for that; any other note
+     * stays in the list, which on a tablet is open beside the editor.
+     */
+    fun heldEmpty(id: String) {
+        if (id in firstVisit && heldEmpty.add(id)) released.update { it + 1 }
+    }
+
+    /** The editor would keep [id] again: something was typed, or it was named. */
+    fun notHeldEmpty(id: String) {
+        if (heldEmpty.remove(id)) released.update { it + 1 }
     }
 
     /**
@@ -283,12 +313,15 @@ internal object UntouchedNewNotes {
      * as exactly the default stayed out of the list until a restart (#262).
      */
     fun release(id: String) {
-        if (ids.remove(id)) released.update { it + 1 }
+        firstVisit -= id
+        val wasHeldEmpty = heldEmpty.remove(id)
+        if (ids.remove(id) || wasHeldEmpty) released.update { it + 1 }
     }
 
     fun withoutUntouched(notes: List<Note>): List<Note> {
-        if (ids.isEmpty()) return notes
+        if (ids.isEmpty() && heldEmpty.isEmpty()) return notes
         return notes.filter { note ->
+            if (note.id in heldEmpty) return@filter false
             if (note.id !in ids) return@filter true
             if (!isUntouched(note)) {
                 ids -= note.id
@@ -312,5 +345,9 @@ internal object UntouchedNewNotes {
 
     // [released] is a tick, not a count anyone reads, so it is not reset: a
     // view model a previous test left collecting would wake on it.
-    internal fun clearForTest() = ids.clear()
+    internal fun clearForTest() {
+        ids.clear()
+        firstVisit.clear()
+        heldEmpty.clear()
+    }
 }

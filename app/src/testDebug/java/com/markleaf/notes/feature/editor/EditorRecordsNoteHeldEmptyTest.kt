@@ -21,10 +21,14 @@ import com.markleaf.notes.data.repository.LocalNoteRepository
 import com.markleaf.notes.data.settings.AppSettingsRepository
 import com.markleaf.notes.data.settings.InMemoryPreferencesDataStore
 import com.markleaf.notes.domain.model.Note
+import com.markleaf.notes.ui.viewmodel.UntouchedNewNotes
 import java.time.Instant
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,21 +54,24 @@ class EditorRecordsNoteHeldEmptyTest {
     private val context: Context get() = ApplicationProvider.getApplicationContext()
     private val repo by lazy { LocalNoteRepository(AppDatabase.getInstance(context)) }
 
+    @After
+    fun tearDown() = UntouchedNewNotes.clearForTest()
+
     @Test
     fun aNoteClearedInTheEditorIsOnRecordUntilItHoldsSomethingOrIsDiscarded() {
         val noteId = UUID.randomUUID().toString()
-        runBlocking {
-            repo.createNote(
-                Note(
-                    id = noteId,
-                    title = "typed and cut",
-                    contentMarkdown = "typed and cut",
-                    excerpt = "typed and cut",
-                    createdAt = Instant.now(),
-                    updatedAt = Instant.now()
-                )
-            )
-        }
+        val note = Note(
+            id = noteId,
+            title = "typed and cut",
+            contentMarkdown = "typed and cut",
+            excerpt = "typed and cut",
+            createdAt = Instant.now(),
+            updatedAt = Instant.now()
+        )
+        runBlocking { repo.createNote(note) }
+        // As "+" marks it, so the list's half of the same signal shows (#782).
+        UntouchedNewNotes.add(noteId)
+        fun listed() = UntouchedNewNotes.withoutUntouched(listOf(note)).isNotEmpty()
         var showEditor by mutableStateOf(true)
         val settings = AppSettingsRepository(InMemoryPreferencesDataStore())
         fun recorded(): String? = runBlocking { settings.noteHeldEmpty() }
@@ -94,13 +101,16 @@ class EditorRecordsNoteHeldEmptyTest {
         }
         composeRule.waitForIdle()
         assertNull("a note with text in it is not on record", recorded())
+        assertTrue("a note with text in it is listed", listed())
 
         // Select all and cut: the step in the report.
         type("")
         composeRule.waitUntil(timeoutMillis = 5_000) { recorded() == noteId }
+        assertFalse("the list leaves out a new note that Back would delete", listed())
 
         type("kept after all")
         composeRule.waitUntil(timeoutMillis = 5_000) { recorded() == null }
+        assertTrue("listed again once it holds something", listed())
 
         type("")
         composeRule.waitUntil(timeoutMillis = 5_000) { recorded() == noteId }

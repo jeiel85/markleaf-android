@@ -67,6 +67,64 @@ class UntouchedNewNotesTest {
         assertEquals("emptied by hand later, it is the reader's to see", listOf(created.id), viewModel.ids())
     }
 
+    /** #782: typed into, cleared, Back. The blank row flashed until the delete landed. */
+    @Test
+    fun `a new note cleared again is not listed while the editor would delete it`() = runTest {
+        repository.put(note("old", "# Old"))
+        val viewModel = NotesViewModel(repository)
+        val created = viewModel.createNote(draft = true)
+        repository.put(created.copy(contentMarkdown = "Milk", title = "Milk"))
+        assertEquals(listOf("old", created.id), viewModel.ids())
+
+        // Cleared inside the autosave's debounce: the row still says "Milk".
+        UntouchedNewNotes.heldEmpty(created.id)
+        assertEquals(listOf("old"), viewModel.ids())
+        repository.put(created.copy(contentMarkdown = "", title = "Untitled"))
+        assertEquals(listOf("old"), viewModel.ids())
+
+        repository.remove(created.id)
+        assertEquals(listOf("old"), viewModel.ids())
+    }
+
+    @Test
+    fun `a new note cleared and typed into again is listed`() = runTest {
+        val viewModel = NotesViewModel(repository)
+        val created = viewModel.createNote(draft = true)
+        repository.put(created.copy(contentMarkdown = "Milk", title = "Milk"))
+        UntouchedNewNotes.heldEmpty(created.id)
+
+        UntouchedNewNotes.notHeldEmpty(created.id)
+
+        assertEquals(listOf(created.id), viewModel.ids())
+    }
+
+    @Test
+    fun `a cleared new note the editor keeps is listed`() = runTest {
+        // Pinned or locked while open, or the delete failed.
+        val viewModel = NotesViewModel(repository)
+        val created = viewModel.createNote(draft = true)
+        repository.put(created.copy(contentMarkdown = "Milk", title = "Milk"))
+        UntouchedNewNotes.heldEmpty(created.id)
+
+        UntouchedNewNotes.release(created.id)
+
+        assertEquals(listOf(created.id), viewModel.ids())
+    }
+
+    @Test
+    fun `an older note being cleared stays in the list`() = runTest {
+        val viewModel = NotesViewModel(repository)
+        repository.put(note("old", "# Old"))
+        val created = viewModel.createNote(draft = true)
+        repository.put(created.copy(contentMarkdown = "Milk", title = "Milk"))
+        UntouchedNewNotes.release(created.id) // its first visit ended
+
+        UntouchedNewNotes.heldEmpty("old")
+        UntouchedNewNotes.heldEmpty(created.id)
+
+        assertEquals(listOf("old", created.id), viewModel.ids())
+    }
+
     @Test
     fun `a note the editor keeps is listed even when it looks untouched`() = runTest {
         // Named "Untitled" by hand with nothing in it: the row says the same

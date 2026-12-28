@@ -42,6 +42,8 @@
     <string name="font_size_medium">Vừa</string>
     <string name="font_size_large">Lớn</string>
     <string name="font_size_extra_large">Rất lớn</string>
+    <string name="widget_text_size_huge">Cực lớn</string>
+    <string name="widget_text_size_giant">Lớn nhất</string>
     <string name="font_size_description">Thay đổi cỡ chữ trong trình soạn thảo và bản xem trước. Ô đánh dấu và vùng chạm của liên kết cũng lớn theo.</string>
     <string name="line_spacing_label">Giãn dòng</string>
     <string name="line_spacing_compact">Hẹp</string>

@@ -41,6 +41,8 @@
     <string name="font_size_medium">Mediano</string>
     <string name="font_size_large">Grande</string>
     <string name="font_size_extra_large">Extra grande</string>
+    <string name="widget_text_size_huge">Muy grande</string>
+    <string name="widget_text_size_giant">Máxima</string>
     <string name="font_size_description">Escala el texto del editor y la vista previa. Las casillas y las zonas táctiles de los enlaces crecen con él.</string>
     <string name="line_spacing_label">Interlineado</string>
     <string name="line_spacing_compact">Compacto</string>

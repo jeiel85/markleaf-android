@@ -1,7 +1,6 @@
 package com.markleaf.notes.widget
 
 import android.content.Context
-import com.markleaf.notes.data.settings.EditorFontSize
 
 /**
  * Which note each placed [SingleNoteWidget] shows, and at what text size (#351).
@@ -22,19 +21,19 @@ object SingleNoteWidgetStore {
     private const val KEY_NOTE_PREFIX = "note_"
     private const val KEY_TEXT_SIZE_PREFIX = "text_size_"
 
-    /** Text size of the widget's body, in sp, before [EditorFontSize] scaling. */
+    /** Text size of the widget's body, in sp, before [WidgetTextSize] scaling. */
     const val BASE_TEXT_SIZE_SP = 14f
 
     fun noteId(context: Context, appWidgetId: Int): String? =
         prefs(context).getString(KEY_NOTE_PREFIX + appWidgetId, null)
 
-    fun textSize(context: Context, appWidgetId: Int): EditorFontSize {
+    fun textSize(context: Context, appWidgetId: Int): WidgetTextSize {
         val stored = prefs(context).getString(KEY_TEXT_SIZE_PREFIX + appWidgetId, null)
-            ?: return EditorFontSize.MEDIUM
-        return EditorFontSize.entries.firstOrNull { it.name == stored } ?: EditorFontSize.MEDIUM
+            ?: return WidgetTextSize.MEDIUM
+        return WidgetTextSize.entries.firstOrNull { it.name == stored } ?: WidgetTextSize.MEDIUM
     }
 
-    fun save(context: Context, appWidgetId: Int, noteId: String, textSize: EditorFontSize) {
+    fun save(context: Context, appWidgetId: Int, noteId: String, textSize: WidgetTextSize) {
         prefs(context).edit()
             .putString(KEY_NOTE_PREFIX + appWidgetId, noteId)
             .putString(KEY_TEXT_SIZE_PREFIX + appWidgetId, textSize.name)
@@ -52,7 +51,7 @@ object SingleNoteWidgetStore {
     }
 
     /** Body text size in sp for a widget configured at [textSize]. */
-    fun bodySizeSp(textSize: EditorFontSize): Float = BASE_TEXT_SIZE_SP * textSize.scale
+    fun bodySizeSp(textSize: WidgetTextSize): Float = BASE_TEXT_SIZE_SP * textSize.scale
 
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)

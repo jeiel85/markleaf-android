@@ -41,6 +41,8 @@
     <string name="font_size_medium">Moyenne</string>
     <string name="font_size_large">Grande</string>
     <string name="font_size_extra_large">Très grande</string>
+    <string name="widget_text_size_huge">Énorme</string>
+    <string name="widget_text_size_giant">Maximale</string>
     <string name="font_size_description">Met à l\'échelle le texte de l\'éditeur et de l\'aperçu. Les cases à cocher et les zones tactiles des liens grandissent avec.</string>
     <string name="line_spacing_label">Interligne</string>
     <string name="line_spacing_compact">Serré</string>

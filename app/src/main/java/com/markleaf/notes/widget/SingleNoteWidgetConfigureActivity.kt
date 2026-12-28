@@ -46,7 +46,6 @@ import com.markleaf.notes.data.repository.LocalNoteRepository
 import com.markleaf.notes.data.settings.AppSettings
 import com.markleaf.notes.data.settings.AppSettingsRepository
 import com.markleaf.notes.data.settings.ColorPalette
-import com.markleaf.notes.data.settings.EditorFontSize
 import com.markleaf.notes.data.settings.ThemeMode
 import com.markleaf.notes.domain.model.Note
 import com.markleaf.notes.feature.lock.BiometricLockGate
@@ -167,7 +166,7 @@ class SingleNoteWidgetConfigureActivity : FragmentActivity() {
     }
 
     /** Stores the choice, paints the widget with it, and hands the id back. */
-    private fun complete(appWidgetId: Int, noteId: String, textSize: EditorFontSize) {
+    private fun complete(appWidgetId: Int, noteId: String, textSize: WidgetTextSize) {
         SingleNoteWidgetStore.save(applicationContext, appWidgetId, noteId, textSize)
         SingleNoteWidget.updateAppWidget(
             applicationContext,
@@ -185,15 +184,15 @@ class SingleNoteWidgetConfigureActivity : FragmentActivity() {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TextSizeRow(
-    selected: EditorFontSize,
-    onSelect: (EditorFontSize) -> Unit
+    selected: WidgetTextSize,
+    onSelect: (WidgetTextSize) -> Unit
 ) {
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
         Text(
             text = stringResource(R.string.font_size_label),
             style = MaterialTheme.typography.titleSmall
         )
-        // FlowRow rather than Row: four chips carrying labels like "Extra
+        // FlowRow rather than Row: six chips carrying labels like "Extra
         // grande" or "Vrlo velika" run past the right edge of a narrow phone,
         // and a chip that is off-screen in a fixed Row cannot be tapped at all.
         FlowRow(
@@ -201,11 +200,11 @@ private fun TextSizeRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            EditorFontSize.entries.forEach { size ->
+            WidgetTextSize.entries.forEach { size ->
                 FilterChip(
                     selected = size == selected,
                     onClick = { onSelect(size) },
-                    label = { Text(size.localizedLabel()) }
+                    label = { Text(stringResource(size.label)) }
                 )
             }
         }
@@ -243,10 +242,3 @@ private fun NoteList(
     }
 }
 
-@Composable
-private fun EditorFontSize.localizedLabel(): String = when (this) {
-    EditorFontSize.SMALL -> stringResource(R.string.font_size_small)
-    EditorFontSize.MEDIUM -> stringResource(R.string.font_size_medium)
-    EditorFontSize.LARGE -> stringResource(R.string.font_size_large)
-    EditorFontSize.EXTRA_LARGE -> stringResource(R.string.font_size_extra_large)
-}

@@ -77,12 +77,28 @@ class SingleNoteWidgetTest {
     fun `text size scales the widget body around the medium default`() {
         assertEquals(
             SingleNoteWidgetStore.BASE_TEXT_SIZE_SP,
-            SingleNoteWidgetStore.bodySizeSp(EditorFontSize.MEDIUM),
+            SingleNoteWidgetStore.bodySizeSp(WidgetTextSize.MEDIUM),
             0.001f
         )
-        assertEquals(12.25f, SingleNoteWidgetStore.bodySizeSp(EditorFontSize.SMALL), 0.001f)
-        assertEquals(15.75f, SingleNoteWidgetStore.bodySizeSp(EditorFontSize.LARGE), 0.001f)
-        assertEquals(17.5f, SingleNoteWidgetStore.bodySizeSp(EditorFontSize.EXTRA_LARGE), 0.001f)
+        assertEquals(12.25f, SingleNoteWidgetStore.bodySizeSp(WidgetTextSize.SMALL), 0.001f)
+        assertEquals(15.75f, SingleNoteWidgetStore.bodySizeSp(WidgetTextSize.LARGE), 0.001f)
+        assertEquals(17.5f, SingleNoteWidgetStore.bodySizeSp(WidgetTextSize.EXTRA_LARGE), 0.001f)
+    }
+
+    @Test
+    fun `the widget goes past the editor's largest size (#783)`() {
+        assertEquals(21f, SingleNoteWidgetStore.bodySizeSp(WidgetTextSize.HUGE), 0.001f)
+        assertEquals(24.5f, SingleNoteWidgetStore.bodySizeSp(WidgetTextSize.GIANT), 0.001f)
+    }
+
+    @Test
+    fun `the four sizes shared with the editor keep its names and scales`() {
+        // A widget placed before #783 stored the editor's enum name; it has to
+        // read back as the same size.
+        EditorFontSize.entries.forEach { editor ->
+            val widget = WidgetTextSize.valueOf(editor.name)
+            assertEquals(editor.scale, widget.scale, 0.0001f)
+        }
     }
 
     // --- rows (#371) -------------------------------------------------------

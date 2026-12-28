@@ -562,6 +562,13 @@
     <string name="settings_app">Aplikacija</string>
     <string name="version_format">Verzija %1$s</string>
     <string name="application_id_format">ID aplikacije %1$s</string>
+    <string name="settings_device">Uređaj</string>
+    <string name="device_model_format">Uređaj %1$s</string>
+    <string name="device_android_format">Android %1$s (API %2$d)</string>
+    <string name="device_screen_format">Razlučivost %1$d × %2$d px</string>
+    <string name="device_screen_size_format">Zaslon %1$d × %2$d dp, %3$d dpi</string>
+    <string name="copy_device_info">Kopiraj podatke o uređaju</string>
+    <string name="device_info_copied">Podaci o uređaju kopirani</string>
     <string name="update_check_title">Provjeri ažuriranja</string>
     <string name="update_check_description">Jednom dnevno provjeri postoji li nova verzija i prikaži obavijest kada je ima. Preuzimanja dolaze s GitHub Releasesa i zaobilaze F-Droidove provjere.</string>
     <string name="update_banner_text">Dostupna je verzija %1$s</string>

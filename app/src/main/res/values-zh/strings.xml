@@ -530,6 +530,13 @@
     <string name="settings_app">应用</string>
     <string name="version_format">版本 %1$s</string>
     <string name="application_id_format">应用 ID %1$s</string>
+    <string name="settings_device">设备</string>
+    <string name="device_model_format">设备 %1$s</string>
+    <string name="device_android_format">Android %1$s（API %2$d）</string>
+    <string name="device_screen_format">分辨率 %1$d × %2$d px</string>
+    <string name="device_screen_size_format">屏幕 %1$d × %2$d dp，%3$d dpi</string>
+    <string name="copy_device_info">复制设备信息</string>
+    <string name="device_info_copied">已复制设备信息</string>
     <string name="update_check_title">检查更新</string>
     <string name="update_check_description">每天检查一次是否有新版本，有则显示横幅提示。下载来自 GitHub Releases，不经过 F-Droid 的校验。</string>
     <string name="update_banner_text">新版本 %1$s 可用</string>

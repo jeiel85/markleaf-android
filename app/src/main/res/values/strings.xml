@@ -550,6 +550,13 @@
     <string name="settings_app">App</string>
     <string name="version_format">Version %1$s</string>
     <string name="application_id_format">Application ID %1$s</string>
+    <string name="settings_device">Device</string>
+    <string name="device_model_format">Device %1$s</string>
+    <string name="device_android_format">Android %1$s (API %2$d)</string>
+    <string name="device_screen_format">Resolution %1$d × %2$d px</string>
+    <string name="device_screen_size_format">Screen %1$d × %2$d dp, %3$d dpi</string>
+    <string name="copy_device_info">Copy device info</string>
+    <string name="device_info_copied">Device info copied</string>
     <string name="update_check_title">Check for updates</string>
     <string name="update_check_description">Look for a new version once a day and show a banner when one is available. Downloads come from GitHub Releases and skip F-Droid\'s checks.</string>
     <string name="update_banner_text">Version %1$s is available</string>

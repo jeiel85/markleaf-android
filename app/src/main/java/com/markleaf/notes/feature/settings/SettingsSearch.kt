@@ -145,6 +145,7 @@ internal enum class SettingsItem(
     // Only on the page in sideload builds (D074); store builds leave it out of
     // the catalogue through `include`.
     UPDATE_CHECK(SettingsCategory.ABOUT, R.string.update_check_title, R.string.update_check_description),
+    COPY_DEVICE_INFO(SettingsCategory.ABOUT, R.string.copy_device_info, options = listOf(R.string.settings_device)),
     VIEW_SOURCE(SettingsCategory.ABOUT, R.string.oss_view_source),
     VIEW_FDROID(SettingsCategory.ABOUT, R.string.oss_view_fdroid),
     VIEW_LICENSE(SettingsCategory.ABOUT, R.string.oss_view_license)

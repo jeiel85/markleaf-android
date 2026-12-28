@@ -524,6 +524,13 @@
     <string name="settings_app">アプリ</string>
     <string name="version_format">バージョン %1$s</string>
     <string name="application_id_format">アプリケーション ID %1$s</string>
+    <string name="settings_device">デバイス</string>
+    <string name="device_model_format">デバイス %1$s</string>
+    <string name="device_android_format">Android %1$s (API %2$d)</string>
+    <string name="device_screen_format">解像度 %1$d × %2$d px</string>
+    <string name="device_screen_size_format">画面 %1$d × %2$d dp、%3$d dpi</string>
+    <string name="copy_device_info">デバイス情報をコピー</string>
+    <string name="device_info_copied">デバイス情報をコピーしました</string>
     <string name="update_check_title">アップデートを確認</string>
     <string name="update_check_description">1 日 1 回、新しいバージョンがあるか確認し、見つかったらバナーでお知らせします。ダウンロードは GitHub Releases から行われ、F-Droid の検証は通りません。</string>
     <string name="update_banner_text">新しいバージョン %1$s が利用できます</string>

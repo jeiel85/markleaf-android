@@ -91,6 +91,15 @@ class SingleNoteWidgetTest {
         assertEquals(24.5f, SingleNoteWidgetStore.bodySizeSp(WidgetTextSize.GIANT), 0.001f)
     }
 
+    /** The message sits in a TextView that cannot scroll, so it must not outgrow a small widget. */
+    @Test
+    fun `the nothing-to-show message stops growing at extra large (#783)`() {
+        assertEquals(12.25f, SingleNoteWidgetStore.messageSizeSp(WidgetTextSize.SMALL), 0.001f)
+        assertEquals(17.5f, SingleNoteWidgetStore.messageSizeSp(WidgetTextSize.EXTRA_LARGE), 0.001f)
+        assertEquals(17.5f, SingleNoteWidgetStore.messageSizeSp(WidgetTextSize.HUGE), 0.001f)
+        assertEquals(17.5f, SingleNoteWidgetStore.messageSizeSp(WidgetTextSize.GIANT), 0.001f)
+    }
+
     @Test
     fun `the four sizes shared with the editor keep its names and scales`() {
         // A widget placed before #783 stored the editor's enum name; it has to

@@ -53,6 +53,15 @@ object SingleNoteWidgetStore {
     /** Body text size in sp for a widget configured at [textSize]. */
     fun bodySizeSp(textSize: WidgetTextSize): Float = BASE_TEXT_SIZE_SP * textSize.scale
 
+    /**
+     * Size in sp of the "nothing to show" message at [textSize].
+     *
+     * Stops at Extra large: unlike the body rows, this message cannot scroll, so
+     * at the larger sizes a small widget would cut it off (#783).
+     */
+    fun messageSizeSp(textSize: WidgetTextSize): Float =
+        minOf(bodySizeSp(textSize), bodySizeSp(WidgetTextSize.EXTRA_LARGE))
+
     private fun prefs(context: Context) =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 }

@@ -179,7 +179,8 @@ class NoteTransitionTest {
             NoteSource.LIST.keyFor("a"),
             NoteSource.TILE.keyFor("a"),
             NoteSource.SEARCH.keyFor("a"),
-            NoteSource.ARCHIVE.keyFor("a")
+            NoteSource.ARCHIVE.keyFor("a"),
+            NoteSource.ARCHIVE_TILE.keyFor("a")
         )
         assertEquals(keys.size, keys.toSet().size)
     }

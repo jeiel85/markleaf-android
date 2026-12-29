@@ -8,6 +8,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,6 +19,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.SelectAll
@@ -61,8 +65,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import com.markleaf.notes.R
+import com.markleaf.notes.data.settings.NotesLayout
 import com.markleaf.notes.data.settings.NotesSortMode
+import com.markleaf.notes.feature.notes.NotesGridCells
+import com.markleaf.notes.ui.component.GridTileText
 import com.markleaf.notes.feature.notes.sortArchivedNotes
 import com.markleaf.notes.ui.component.NotesSortMenuButton
 import com.markleaf.notes.ui.component.SelectionMark
@@ -85,7 +93,10 @@ fun ArchiveScreen(
     // The archive's own sort, kept in settings apart from the notes list's
     // (#592). Passed in rather than read here so the host owns the setting.
     sortMode: NotesSortMode = NotesSortMode.UPDATED_DESC,
-    onSortModeChange: (NotesSortMode) -> Unit = {}
+    onSortModeChange: (NotesSortMode) -> Unit = {},
+    // The notes list's layout setting, so the archive looks like the list its
+    // notes came from (#787), as the trash and Locked notes do (#713, #644).
+    layout: NotesLayout = NotesLayout.LIST
 ) {
     val notesState = remember { mutableStateOf<List<Note>>(emptyList()) }
     LaunchedEffect(Unit) {
@@ -96,6 +107,7 @@ fun ArchiveScreen(
     }
     val haptics = LocalHapticFeedback.current
     val listState = rememberLazyListState()
+    val gridState = rememberLazyGridState()
     // A new order starts at the top. Rows are keyed by note id, so left alone
     // the list would keep whichever note was at the top and follow it to its
     // new place — sorting A to Z from the top would land at the bottom. Saved,
@@ -104,7 +116,11 @@ fun ArchiveScreen(
     LaunchedEffect(sortMode) {
         if (sortMode == scrolledForSort) return@LaunchedEffect
         scrolledForSort = sortMode
-        listState.scrollToItem(0)
+        // Apart, because a layout that is not on screen waits for its first
+        // layout before it scrolls: in sequence, the unshown list would hold
+        // the grid's reset back (as in the notes list, #555 review).
+        launch { listState.scrollToItem(0) }
+        launch { gridState.scrollToItem(0) }
     }
 
     // Several archived notes at once (#596), as in the notes list.
@@ -210,23 +226,38 @@ fun ArchiveScreen(
                     hint = stringResource(R.string.archive_empty_hint)
                 )
             } else {
-                LazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
-                    items(notes, key = { it.id }) { note ->
-                        ArchiveRow(
-                            note = note,
-                            checked = if (selection.active) note.id in selection.ids else null,
-                            onToggle = { selection.toggle(note.id) },
-                            onSelect = { selection.start(note.id) },
-                            onClick = { onNoteClick(note.id) },
-                            onUnarchive = {
-                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                viewModel.unarchive(note.id)
-                            },
-                            onMoveToTrash = { trashNotes(listOf(note.id)) },
-                            onLongPress = {
-                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                            }
-                        )
+                val noteItem: @Composable (Note, Boolean) -> Unit = { note, tile ->
+                    ArchiveRow(
+                        note = note,
+                        tile = tile,
+                        checked = if (selection.active) note.id in selection.ids else null,
+                        onToggle = { selection.toggle(note.id) },
+                        onSelect = { selection.start(note.id) },
+                        onClick = { onNoteClick(note.id) },
+                        onUnarchive = {
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            viewModel.unarchive(note.id)
+                        },
+                        onMoveToTrash = { trashNotes(listOf(note.id)) },
+                        onLongPress = {
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        }
+                    )
+                }
+                when (layout) {
+                    NotesLayout.LIST -> LazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
+                        items(notes, key = { it.id }) { note -> noteItem(note, false) }
+                    }
+                    // The same adaptive columns and spacing as the Notes list grid.
+                    NotesLayout.GRID -> LazyVerticalGrid(
+                        state = gridState,
+                        columns = NotesGridCells,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        gridItems(notes, key = { it.id }) { note -> noteItem(note, true) }
                     }
                 }
             }
@@ -238,6 +269,9 @@ fun ArchiveScreen(
 @Composable
 private fun ArchiveRow(
     note: Note,
+    // A grid tile (#787) rather than a full-width row: a filled card like the
+    // Notes list's grid, with room for a second title line and more excerpt.
+    tile: Boolean,
     // Null outside a selection; otherwise whether this note is picked (#596).
     checked: Boolean?,
     onToggle: () -> Unit,
@@ -249,15 +283,25 @@ private fun ArchiveRow(
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
-    Box(Modifier.noteSharedBounds(note.id, NoteSource.ARCHIVE)) {
+    // A tile has a fill of its own that the opening note has to start as.
+    val source = if (tile) NoteSource.ARCHIVE_TILE else NoteSource.ARCHIVE
+    Box(Modifier.noteSharedBounds(note.id, source)) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .pressScale(interactionSource)
-                .padding(horizontal = 12.dp, vertical = 4.dp)
+                .then(
+                    // The grid pads and spaces its tiles itself; their height
+                    // comes from the fixed line counts below.
+                    if (tile) Modifier else Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                )
                 .clip(MaterialTheme.shapes.medium)
                 .background(
-                    if (checked == true) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
+                    when {
+                        checked == true -> MaterialTheme.colorScheme.secondaryContainer
+                        tile -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+                        else -> Color.Transparent
+                    }
                 )
                 .combinedClickable(
                     interactionSource = interactionSource,
@@ -268,25 +312,45 @@ private fun ArchiveRow(
                         if (checked != null) onToggle() else menuExpanded = true
                     }
                 )
-                .padding(horizontal = 12.dp, vertical = 12.dp)
+                .padding(12.dp)
                 .semantics(mergeDescendants = true) {
                     if (checked != null) selected = checked
                 }
         ) {
-            Row(
+            val title = note.title.ifEmpty { stringResource(R.string.untitled) }
+            if (tile) {
+                // Two title lines and four excerpt lines of room, kept even
+                // when shorter, so tiles line up as in the Notes grid (#756).
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                    if (checked != null) SelectionMark(checked, size = 18.dp)
+                    GridTileText(
+                        text = title,
+                        style = MaterialTheme.typography.titleSmall,
+                        lines = 2,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+                GridTileText(
+                    text = note.excerpt,
+                    style = MaterialTheme.typography.bodySmall,
+                    lines = 4,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (checked != null) SelectionMark(checked)
                 Text(
-                    text = note.title.ifEmpty { stringResource(R.string.untitled) },
+                    text = title,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            if (note.excerpt.isNotEmpty()) {
+            if (!tile && note.excerpt.isNotEmpty()) {
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = note.excerpt,

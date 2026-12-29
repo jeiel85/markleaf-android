@@ -32,11 +32,13 @@ internal fun NotesSortMenuButton(
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { expanded = true }) {
-            Icon(
-                Icons.AutoMirrored.Filled.Sort,
-                contentDescription = stringResource(R.string.sort_notes)
-            )
+        IconTooltip(stringResource(R.string.sort_notes)) {
+            IconButton(onClick = { expanded = true }) {
+                Icon(
+                    Icons.AutoMirrored.Filled.Sort,
+                    contentDescription = stringResource(R.string.sort_notes)
+                )
+            }
         }
         DropdownMenu(
             expanded = expanded,

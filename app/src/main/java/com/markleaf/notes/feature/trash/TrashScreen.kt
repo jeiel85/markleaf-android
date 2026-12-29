@@ -71,6 +71,7 @@ import com.markleaf.notes.R
 import com.markleaf.notes.core.markdown.SimpleMarkdownPreview
 import com.markleaf.notes.core.markdown.preview.LocalPreviewStrikeCheckedTasks
 import com.markleaf.notes.core.markdown.preview.MarkdownPreviewList
+import com.markleaf.notes.ui.component.IconTooltip
 import com.markleaf.notes.ui.component.EmptyState
 import com.markleaf.notes.ui.component.GridTileText
 import com.markleaf.notes.ui.component.SelectionMark
@@ -192,26 +193,32 @@ fun TrashScreen(
                     count = picked.size,
                     onClose = { selection.clear() },
                     actions = {
-                        IconButton(
-                            enabled = picked.size < trashedNotes.size,
-                            onClick = { selection.selectAll(trashedNotes.map { it.id }) }
-                        ) {
-                            Icon(Icons.Default.SelectAll, contentDescription = stringResource(R.string.select_all))
-                        }
-                        IconButton(
-                            enabled = picked.isNotEmpty(),
-                            onClick = {
-                                viewModel.restoreFromTrash(picked.map { it.id })
-                                selection.clear()
+                        IconTooltip(stringResource(R.string.select_all)) {
+                            IconButton(
+                                enabled = picked.size < trashedNotes.size,
+                                onClick = { selection.selectAll(trashedNotes.map { it.id }) }
+                            ) {
+                                Icon(Icons.Default.SelectAll, contentDescription = stringResource(R.string.select_all))
                             }
-                        ) {
-                            Icon(Icons.Default.RestoreFromTrash, contentDescription = stringResource(R.string.restore))
                         }
-                        IconButton(
-                            enabled = picked.isNotEmpty(),
-                            onClick = { pickedToDelete = picked }
-                        ) {
-                            Icon(Icons.Default.DeleteForever, contentDescription = stringResource(R.string.delete_forever))
+                        IconTooltip(stringResource(R.string.restore)) {
+                            IconButton(
+                                enabled = picked.isNotEmpty(),
+                                onClick = {
+                                    viewModel.restoreFromTrash(picked.map { it.id })
+                                    selection.clear()
+                                }
+                            ) {
+                                Icon(Icons.Default.RestoreFromTrash, contentDescription = stringResource(R.string.restore))
+                            }
+                        }
+                        IconTooltip(stringResource(R.string.delete_forever)) {
+                            IconButton(
+                                enabled = picked.isNotEmpty(),
+                                onClick = { pickedToDelete = picked }
+                            ) {
+                                Icon(Icons.Default.DeleteForever, contentDescription = stringResource(R.string.delete_forever))
+                            }
                         }
                     }
                 )
@@ -595,11 +602,15 @@ internal fun TrashNotePreview(
                     }
                 },
                 actions = {
-                    IconButton(onClick = onRestore) {
-                        Icon(Icons.Default.RestoreFromTrash, contentDescription = stringResource(R.string.restore))
+                    IconTooltip(stringResource(R.string.restore)) {
+                        IconButton(onClick = onRestore) {
+                            Icon(Icons.Default.RestoreFromTrash, contentDescription = stringResource(R.string.restore))
+                        }
                     }
-                    IconButton(onClick = onDelete) {
-                        Icon(Icons.Default.DeleteForever, contentDescription = stringResource(R.string.delete_forever))
+                    IconTooltip(stringResource(R.string.delete_forever)) {
+                        IconButton(onClick = onDelete) {
+                            Icon(Icons.Default.DeleteForever, contentDescription = stringResource(R.string.delete_forever))
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(

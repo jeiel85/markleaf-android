@@ -83,6 +83,7 @@ import com.markleaf.notes.ui.viewmodel.ArchiveViewModel
 import com.markleaf.notes.navigation.NoteSource
 import com.markleaf.notes.navigation.noteSharedBounds
 import com.markleaf.notes.ui.component.pressScale
+import com.markleaf.notes.ui.component.IconTooltip
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -163,30 +164,36 @@ fun ArchiveScreen(
                     count = picked.size,
                     onClose = { selection.clear() },
                     actions = {
-                        IconButton(
-                            enabled = picked.size < notes.size,
-                            onClick = { selection.selectAll(notes.map { it.id }) }
-                        ) {
-                            Icon(Icons.Default.SelectAll, contentDescription = stringResource(R.string.select_all))
-                        }
-                        IconButton(
-                            enabled = picked.isNotEmpty(),
-                            onClick = {
-                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                viewModel.unarchive(pickedIds)
-                                selection.clear()
+                        IconTooltip(stringResource(R.string.select_all)) {
+                            IconButton(
+                                enabled = picked.size < notes.size,
+                                onClick = { selection.selectAll(notes.map { it.id }) }
+                            ) {
+                                Icon(Icons.Default.SelectAll, contentDescription = stringResource(R.string.select_all))
                             }
-                        ) {
-                            Icon(Icons.Default.Unarchive, contentDescription = stringResource(R.string.unarchive))
                         }
-                        IconButton(
-                            enabled = picked.isNotEmpty(),
-                            onClick = {
-                                trashNotes(pickedIds)
-                                selection.clear()
+                        IconTooltip(stringResource(R.string.unarchive)) {
+                            IconButton(
+                                enabled = picked.isNotEmpty(),
+                                onClick = {
+                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    viewModel.unarchive(pickedIds)
+                                    selection.clear()
+                                }
+                            ) {
+                                Icon(Icons.Default.Unarchive, contentDescription = stringResource(R.string.unarchive))
                             }
-                        ) {
-                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.move_to_trash))
+                        }
+                        IconTooltip(stringResource(R.string.move_to_trash)) {
+                            IconButton(
+                                enabled = picked.isNotEmpty(),
+                                onClick = {
+                                    trashNotes(pickedIds)
+                                    selection.clear()
+                                }
+                            ) {
+                                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.move_to_trash))
+                            }
                         }
                     }
                 )

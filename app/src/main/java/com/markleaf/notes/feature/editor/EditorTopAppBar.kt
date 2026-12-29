@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.markleaf.notes.ui.component.IconTooltip
 import com.markleaf.notes.R
 
 /** Tint applied to the view-toggle icon while "open notes in preview" is locked
@@ -112,11 +113,13 @@ internal fun EditorTopAppBar(
         },
         actions = {
             if (isFocusMode) {
-                IconButton(onClick = onExitFocusMode) {
-                    Icon(
-                        Icons.Default.CenterFocusWeak,
-                        contentDescription = stringResource(R.string.exit_focus_mode)
-                    )
+                IconTooltip(stringResource(R.string.exit_focus_mode)) {
+                    IconButton(onClick = onExitFocusMode) {
+                        Icon(
+                            Icons.Default.CenterFocusWeak,
+                            contentDescription = stringResource(R.string.exit_focus_mode)
+                        )
+                    }
                 }
             } else {
                 // IconButton exposes no long-press hook, so the persistent lock
@@ -169,33 +172,41 @@ internal fun EditorTopAppBar(
                 if (undo != null) {
                     // Same two slots, so the bar keeps its width and the title
                     // keeps its room on a 4a-sized phone (#542).
-                    IconButton(onClick = undo.onUndo, enabled = undo.enabled && undo.canUndo) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.Undo,
-                            contentDescription = stringResource(R.string.undo)
-                        )
+                    IconTooltip(stringResource(R.string.undo)) {
+                        IconButton(onClick = undo.onUndo, enabled = undo.enabled && undo.canUndo) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.Undo,
+                                contentDescription = stringResource(R.string.undo)
+                            )
+                        }
                     }
-                    IconButton(onClick = undo.onRedo, enabled = undo.enabled && undo.canRedo) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.Redo,
-                            contentDescription = stringResource(R.string.redo)
-                        )
+                    IconTooltip(stringResource(R.string.redo)) {
+                        IconButton(onClick = undo.onRedo, enabled = undo.enabled && undo.canRedo) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.Redo,
+                                contentDescription = stringResource(R.string.redo)
+                            )
+                        }
                     }
                 } else {
                     // The outline gets a control of its own rather than living
                     // inside the information sheet: a reader looking for "jump to a
                     // section" was never going to look under "information" (#215).
-                    IconButton(onClick = onOpenOutline) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.Toc,
-                            contentDescription = stringResource(R.string.table_of_contents)
-                        )
+                    IconTooltip(stringResource(R.string.table_of_contents)) {
+                        IconButton(onClick = onOpenOutline) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.Toc,
+                                contentDescription = stringResource(R.string.table_of_contents)
+                            )
+                        }
                     }
-                    IconButton(onClick = onOpenInfo) {
-                        Icon(
-                            Icons.Default.Info,
-                            contentDescription = stringResource(R.string.note_information)
-                        )
+                    IconTooltip(stringResource(R.string.note_information)) {
+                        IconButton(onClick = onOpenInfo) {
+                            Icon(
+                                Icons.Default.Info,
+                                contentDescription = stringResource(R.string.note_information)
+                            )
+                        }
                     }
                 }
                 if (isNoteLocked) {
@@ -214,11 +225,13 @@ internal fun EditorTopAppBar(
                 }
                 if (showMore) {
                     Box {
-                        IconButton(onClick = onOpenMore) {
-                            Icon(
-                                Icons.Default.MoreVert,
-                                contentDescription = stringResource(R.string.more_options)
-                            )
+                        IconTooltip(stringResource(R.string.more_options)) {
+                            IconButton(onClick = onOpenMore) {
+                                Icon(
+                                    Icons.Default.MoreVert,
+                                    contentDescription = stringResource(R.string.more_options)
+                                )
+                            }
                         }
                         // The app's menu in the app's colours, not the
                         // note's background colour (#676).

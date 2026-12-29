@@ -632,6 +632,9 @@ internal fun SettingsScreen(
                     SettingsGroupHeading(stringResource(R.string.settings_app), first = true)
                     AppInfoSettings(anchors)
                     Spacer(Modifier.height(12.dp))
+                    SettingsGroupHeading(stringResource(R.string.settings_device), first = false)
+                    DeviceInfoSettings(anchors)
+                    Spacer(Modifier.height(12.dp))
                     SettingsGroupHeading(stringResource(R.string.settings_open_source), first = false)
                     OpenSourceSettings(anchors)
                 }

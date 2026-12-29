@@ -553,6 +553,13 @@
     <string name="settings_app">Aplikácia</string>
     <string name="version_format">Verzia %1$s</string>
     <string name="application_id_format">ID aplikácie %1$s</string>
+    <string name="settings_device">Zariadenie</string>
+    <string name="device_model_format">Zariadenie %1$s</string>
+    <string name="device_android_format">Android %1$s (API %2$d)</string>
+    <string name="device_screen_format">Rozlíšenie %1$d × %2$d px</string>
+    <string name="device_screen_size_format">Obrazovka %1$d × %2$d dp, %3$d dpi</string>
+    <string name="copy_device_info">Kopírovať údaje o zariadení</string>
+    <string name="device_info_copied">Údaje o zariadení skopírované</string>
     <string name="update_check_title">Skontrolovať, či sú k dispozícii aktualizácie</string>
     <string name="update_check_description">Raz denne vyhľadá novú verziu a ak je k dispozícii zobrazí banner. Súbory na stiahnutie pochádzajú z GitHub Releases a obchádzajú kontroly F-Droidu.</string>
     <string name="update_banner_text">K dispozícii je verzia %1$s</string>

@@ -20,7 +20,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,7 +28,22 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.markleaf.notes.R
+
+/**
+ * Whether the user has authenticated in this activity.
+ *
+ * Input: set to true by [BiometricLockGate]. Output: read by it to show content.
+ *
+ * A ViewModel because its lifetime is the one wanted: it survives a rotation or
+ * `recreate()`, and ends with the activity or the process. Saved instance state
+ * outlives the process, so it must not hold this.
+ */
+internal class AppLockSession : ViewModel() {
+    var unlocked by mutableStateOf(false)
+}
 
 /**
  * Gates the wrapped [content] behind a [BiometricPrompt] when [enabled] is true.
@@ -50,11 +64,11 @@ fun BiometricLockGate(
 
     val context = LocalContext.current
     val activity = context.findFragmentActivity()
-    var unlocked by rememberSaveable { mutableStateOf(false) }
+    val session = viewModel { AppLockSession() }
     var lastError by remember { mutableStateOf<String?>(null) }
     val canUseBiometric = remember(context) { context.canUseBiometric() }
 
-    if (unlocked) {
+    if (session.unlocked) {
         content()
         return
     }
@@ -71,14 +85,14 @@ fun BiometricLockGate(
                 title = promptTitle,
                 subtitle = promptSubtitle,
                 cancelLabel = cancelLabel,
-                onSuccess = { unlocked = true },
+                onSuccess = { session.unlocked = true },
                 onError = { msg -> lastError = msg }
             )
         } else if (!canUseBiometric) {
             // Hardware/enrollment missing — fail open rather than locking the user out
             // forever. The settings screen explains how to re-enable.
             lastError = unavailableMessage
-            unlocked = true
+            session.unlocked = true
         }
     }
 
@@ -91,7 +105,7 @@ fun BiometricLockGate(
                     title = promptTitle,
                     subtitle = promptSubtitle,
                     cancelLabel = cancelLabel,
-                    onSuccess = { unlocked = true },
+                    onSuccess = { session.unlocked = true },
                     onError = { msg -> lastError = msg }
                 )
             }

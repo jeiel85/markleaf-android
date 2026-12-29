@@ -127,6 +127,7 @@ import com.markleaf.notes.feature.editor.NoteColorTheme
 import com.markleaf.notes.navigation.NoteSource
 import com.markleaf.notes.navigation.fabSharedBounds
 import com.markleaf.notes.navigation.noteSharedBounds
+import com.markleaf.notes.ui.component.IconTooltip
 import com.markleaf.notes.ui.component.NotesSortMenuButton
 import com.markleaf.notes.ui.component.GridTileText
 import com.markleaf.notes.ui.component.SelectionMark
@@ -510,44 +511,52 @@ fun NotesListScreen(
                             navigationIconContentColor = contentColor
                         ),
                         actions = {
-                            IconButton(
-                                enabled = picked.isNotEmpty(),
-                                onClick = {
-                                    hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    viewModel.setPinned(pickedIds, pinAll)
-                                    selection.clear()
+                            IconTooltip(stringResource(if (pinAll) R.string.pin else R.string.unpin)) {
+                                IconButton(
+                                    enabled = picked.isNotEmpty(),
+                                    onClick = {
+                                        hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        viewModel.setPinned(pickedIds, pinAll)
+                                        selection.clear()
+                                    }
+                                ) {
+                                    Icon(
+                                        imageVector = if (pinAll) Icons.Filled.PushPin else Icons.Outlined.PushPin,
+                                        contentDescription = stringResource(if (pinAll) R.string.pin else R.string.unpin)
+                                    )
                                 }
-                            ) {
-                                Icon(
-                                    imageVector = if (pinAll) Icons.Filled.PushPin else Icons.Outlined.PushPin,
-                                    contentDescription = stringResource(if (pinAll) R.string.pin else R.string.unpin)
-                                )
                             }
-                            IconButton(
-                                enabled = picked.isNotEmpty(),
-                                onClick = {
-                                    hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    viewModel.setArchived(pickedIds, true)
-                                    selection.clear()
+                            IconTooltip(stringResource(R.string.archive_action)) {
+                                IconButton(
+                                    enabled = picked.isNotEmpty(),
+                                    onClick = {
+                                        hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        viewModel.setArchived(pickedIds, true)
+                                        selection.clear()
+                                    }
+                                ) {
+                                    Icon(Icons.Default.Archive, contentDescription = stringResource(R.string.archive_action))
                                 }
-                            ) {
-                                Icon(Icons.Default.Archive, contentDescription = stringResource(R.string.archive_action))
                             }
-                            IconButton(
-                                enabled = picked.isNotEmpty(),
-                                onClick = {
-                                    trashNotes(pickedIds)
-                                    selection.clear()
+                            IconTooltip(stringResource(R.string.move_to_trash)) {
+                                IconButton(
+                                    enabled = picked.isNotEmpty(),
+                                    onClick = {
+                                        trashNotes(pickedIds)
+                                        selection.clear()
+                                    }
+                                ) {
+                                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.move_to_trash))
                                 }
-                            ) {
-                                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.move_to_trash))
                             }
                             Box {
-                                IconButton(onClick = { selectionMenuExpanded = true }) {
-                                    Icon(
-                                        Icons.Default.MoreVert,
-                                        contentDescription = stringResource(R.string.more_options)
-                                    )
+                                IconTooltip(stringResource(R.string.more_options)) {
+                                    IconButton(onClick = { selectionMenuExpanded = true }) {
+                                        Icon(
+                                            Icons.Default.MoreVert,
+                                            contentDescription = stringResource(R.string.more_options)
+                                        )
+                                    }
                                 }
                                 DropdownMenu(
                                     expanded = selectionMenuExpanded,
@@ -598,8 +607,10 @@ fun NotesListScreen(
                     },
                     actions = {
                         if (onCollapseClick != null) {
-                            IconButton(onClick = onCollapseClick) {
-                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.collapse_note_list))
+                            IconTooltip(stringResource(R.string.collapse_note_list)) {
+                                IconButton(onClick = onCollapseClick) {
+                                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = stringResource(R.string.collapse_note_list))
+                                }
                             }
                         }
                         NotesSortMenuButton(
@@ -613,18 +624,24 @@ fun NotesListScreen(
                             },
                             includeManual = true
                         )
-                        IconButton(onClick = onSearchClick) {
-                            Icon(Icons.Default.Search, contentDescription = stringResource(R.string.search))
+                        IconTooltip(stringResource(R.string.search)) {
+                            IconButton(onClick = onSearchClick) {
+                                Icon(Icons.Default.Search, contentDescription = stringResource(R.string.search))
+                            }
                         }
-                        IconButton(onClick = onTagsClick) {
-                            Icon(Icons.AutoMirrored.Filled.Label, contentDescription = stringResource(R.string.tags))
+                        IconTooltip(stringResource(R.string.tags)) {
+                            IconButton(onClick = onTagsClick) {
+                                Icon(Icons.AutoMirrored.Filled.Label, contentDescription = stringResource(R.string.tags))
+                            }
                         }
                         Box {
-                            IconButton(onClick = { overflowExpanded = true }) {
-                                Icon(
-                                    Icons.Default.MoreVert,
-                                    contentDescription = stringResource(R.string.more_options)
-                                )
+                            IconTooltip(stringResource(R.string.more_options)) {
+                                IconButton(onClick = { overflowExpanded = true }) {
+                                    Icon(
+                                        Icons.Default.MoreVert,
+                                        contentDescription = stringResource(R.string.more_options)
+                                    )
+                                }
                             }
                             DropdownMenu(
                                 expanded = overflowExpanded,
@@ -774,28 +791,32 @@ fun NotesListScreen(
                 // is the only other way in, since an edge swipe is the system
                 // Back gesture and the drawer takes no swipe to open (#545).
                 if (onShowTagRail != null) {
-                    SmallFloatingActionButton(
-                        onClick = onShowTagRail,
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                    ) {
-                        Icon(
-                            Icons.Default.Menu,
-                            contentDescription = stringResource(R.string.show_tags)
-                        )
+                    IconTooltip(stringResource(R.string.show_tags)) {
+                        SmallFloatingActionButton(
+                            onClick = onShowTagRail,
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                        ) {
+                            Icon(
+                                Icons.Default.Menu,
+                                contentDescription = stringResource(R.string.show_tags)
+                            )
+                        }
                     }
                 }
-                FloatingActionButton(
-                    modifier = Modifier.fabSharedBounds(),
-                    onClick = {
-                        hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onFabClick()
+                IconTooltip(stringResource(R.string.add_note)) {
+                    FloatingActionButton(
+                        modifier = Modifier.fabSharedBounds(),
+                        onClick = {
+                            hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                            onFabClick()
+                        }
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_add),
+                            contentDescription = stringResource(R.string.add_note)
+                        )
                     }
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_add),
-                        contentDescription = stringResource(R.string.add_note)
-                    )
                 }
             }
         },

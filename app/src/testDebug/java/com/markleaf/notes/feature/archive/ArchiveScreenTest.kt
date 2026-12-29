@@ -132,6 +132,34 @@ class ArchiveScreenTest {
         composeRule.onNodeWithText("Note 40").assertDoesNotExist()
     }
 
+    /** The same reset in grid layout, where the list's state is never laid out (#787). */
+    @Test
+    fun changingTheSortStartsAtTheTopOfTheGrid() {
+        val repository = FakeNoteRepository()
+        var mode by mutableStateOf(NotesSortMode.UPDATED_DESC)
+        composeRule.setContent {
+            MarkleafTheme(dynamicColor = false) {
+                ArchiveScreen(
+                    viewModel = ArchiveViewModel(repository),
+                    sortMode = mode,
+                    onSortModeChange = { mode = it },
+                    layout = NotesLayout.GRID
+                )
+            }
+        }
+        val start = LocalDate.of(2024, 1, 1)
+        repository.archived.value = (1..60).map { day ->
+            archivedNote("n$day", "Note %02d".format(day), start.plusDays(day.toLong()))
+        }
+        waitForRow("Note 60")
+
+        mode = NotesSortMode.UPDATED_ASC
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("Note 01").assertIsDisplayed()
+        composeRule.onNodeWithText("Note 60").assertDoesNotExist()
+    }
+
     /** The archive shows no pin, so a pinned note gets no head start in it. */
     @Test
     fun aPinnedNoteIsSortedLikeAnyOther() {

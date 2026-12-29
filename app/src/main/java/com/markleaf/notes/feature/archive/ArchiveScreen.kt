@@ -65,6 +65,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import com.markleaf.notes.R
 import com.markleaf.notes.data.settings.NotesLayout
 import com.markleaf.notes.data.settings.NotesSortMode
@@ -115,8 +116,11 @@ fun ArchiveScreen(
     LaunchedEffect(sortMode) {
         if (sortMode == scrolledForSort) return@LaunchedEffect
         scrolledForSort = sortMode
-        listState.scrollToItem(0)
-        gridState.scrollToItem(0)
+        // Apart, because a layout that is not on screen waits for its first
+        // layout before it scrolls: in sequence, the unshown list would hold
+        // the grid's reset back (as in the notes list, #555 review).
+        launch { listState.scrollToItem(0) }
+        launch { gridState.scrollToItem(0) }
     }
 
     // Several archived notes at once (#596), as in the notes list.

@@ -4,6 +4,9 @@ import android.content.Context
 import android.hardware.biometrics.BiometricManager
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -34,6 +37,7 @@ class AppLockSessionTest {
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private var owner = newOwner()
+    private var lockEnabled by mutableStateOf(true)
 
     private fun newOwner() = object : ViewModelStoreOwner {
         override val viewModelStore = ViewModelStore()
@@ -51,7 +55,7 @@ class AppLockSessionTest {
         val tester = StateRestorationTester(composeRule)
         tester.setContent {
             CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
-                MarkleafTheme { BiometricLockGate(enabled = true) { Text(CONTENT) } }
+                MarkleafTheme { BiometricLockGate(enabled = lockEnabled) { Text(CONTENT) } }
             }
         }
         composeRule.onNodeWithText(CONTENT).assertIsDisplayed()
@@ -71,6 +75,18 @@ class AppLockSessionTest {
         val tester = unlockedGate()
         owner = newOwner()
         tester.emulateSavedInstanceStateRestore()
+
+        composeRule.onNodeWithText(CONTENT).assertDoesNotExist()
+        composeRule.onNodeWithText(context.getString(R.string.biometric_lock_retry))
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun turningTheLockOffAndOnAsksAgain() {
+        unlockedGate()
+        lockEnabled = false
+        composeRule.onNodeWithText(CONTENT).assertIsDisplayed()
+        lockEnabled = true
 
         composeRule.onNodeWithText(CONTENT).assertDoesNotExist()
         composeRule.onNodeWithText(context.getString(R.string.biometric_lock_retry))

@@ -17,6 +17,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,14 +58,17 @@ fun BiometricLockGate(
     enabled: Boolean,
     content: @Composable () -> Unit
 ) {
+    val session = viewModel { AppLockSession() }
     if (!enabled) {
+        // The session outlives this branch, so an earlier unlock would still count
+        // when the lock is turned back on.
+        SideEffect { session.unlocked = false }
         content()
         return
     }
 
     val context = LocalContext.current
     val activity = context.findFragmentActivity()
-    val session = viewModel { AppLockSession() }
     var lastError by remember { mutableStateOf<String?>(null) }
     val canUseBiometric = remember(context) { context.canUseBiometric() }
 

@@ -41,6 +41,8 @@
     <string name="font_size_medium">보통</string>
     <string name="font_size_large">크게</string>
     <string name="font_size_extra_large">아주 크게</string>
+    <string name="widget_text_size_huge">특대</string>
+    <string name="widget_text_size_giant">최대</string>
     <string name="font_size_description">편집기와 미리보기의 글자 크기를 조절합니다. 체크박스와 링크 터치 영역도 함께 커집니다.</string>
     <string name="line_spacing_label">줄 간격</string>
     <string name="line_spacing_compact">좁게</string>

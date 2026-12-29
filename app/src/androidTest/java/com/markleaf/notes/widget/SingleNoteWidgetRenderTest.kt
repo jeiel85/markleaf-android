@@ -17,7 +17,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.markleaf.notes.R
 import com.markleaf.notes.data.local.AppDatabase
 import com.markleaf.notes.data.local.entity.NoteEntity
-import com.markleaf.notes.data.settings.EditorFontSize
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -137,7 +136,7 @@ class SingleNoteWidgetRenderTest {
     @Test
     fun theBodyIsInflatedAsAScrollableList() {
         seedNote(locked = false)
-        SingleNoteWidgetStore.save(context, appWidgetId, noteId, EditorFontSize.MEDIUM)
+        SingleNoteWidgetStore.save(context, appWidgetId, noteId, WidgetTextSize.MEDIUM)
         place()
 
         assertNotNull("The widget inflated without a ListView", inflate().firstListView())
@@ -146,7 +145,7 @@ class SingleNoteWidgetRenderTest {
     @Test
     fun theChosenNotesLinesAreTheRowsAtTheChosenSize() {
         seedNote(locked = false)
-        SingleNoteWidgetStore.save(context, appWidgetId, noteId, EditorFontSize.EXTRA_LARGE)
+        SingleNoteWidgetStore.save(context, appWidgetId, noteId, WidgetTextSize.EXTRA_LARGE)
         place()
         val factory = readyFactory()
 
@@ -155,7 +154,7 @@ class SingleNoteWidgetRenderTest {
         assertEquals(
             TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_SP,
-                SingleNoteWidgetStore.bodySizeSp(EditorFontSize.EXTRA_LARGE),
+                SingleNoteWidgetStore.bodySizeSp(WidgetTextSize.EXTRA_LARGE),
                 context.resources.displayMetrics
             ),
             rowView(factory.getViewAt(0)).textSize,
@@ -176,7 +175,7 @@ class SingleNoteWidgetRenderTest {
     @Test
     fun theHostBindsTheServiceAndGetsRows() {
         seedNote(locked = false)
-        SingleNoteWidgetStore.save(context, appWidgetId, noteId, EditorFontSize.MEDIUM)
+        SingleNoteWidgetStore.save(context, appWidgetId, noteId, WidgetTextSize.MEDIUM)
         place()
 
         val list = requireNotNull(inflate().firstListView()) { "The widget inflated without a ListView" }
@@ -202,7 +201,7 @@ class SingleNoteWidgetRenderTest {
     @Test
     fun aNoteLockedAfterItWasChosenStopsShowingItsText() {
         seedNote(locked = false)
-        SingleNoteWidgetStore.save(context, appWidgetId, noteId, EditorFontSize.MEDIUM)
+        SingleNoteWidgetStore.save(context, appWidgetId, noteId, WidgetTextSize.MEDIUM)
         place()
         val factory = readyFactory()
         assertEquals(2, factory.getCount())
@@ -228,7 +227,7 @@ class SingleNoteWidgetRenderTest {
     @Test
     fun theWidgetSurfaceOpensTheNoteWhenNoRowAreDrawn() {
         seedNote(locked = true)
-        SingleNoteWidgetStore.save(context, appWidgetId, noteId, EditorFontSize.MEDIUM)
+        SingleNoteWidgetStore.save(context, appWidgetId, noteId, WidgetTextSize.MEDIUM)
         place()
 
         val root = inflate().findViewById<View>(R.id.single_note_root)

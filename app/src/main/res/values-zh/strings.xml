@@ -45,6 +45,8 @@
     <string name="font_size_medium">中</string>
     <string name="font_size_large">大</string>
     <string name="font_size_extra_large">特大</string>
+    <string name="widget_text_size_huge">超大</string>
+    <string name="widget_text_size_giant">最大</string>
     <string name="font_size_description">调整编辑器和预览的文字大小，复选框和链接的点击区域也会随之变大。</string>
     <string name="line_spacing_label">行间距</string>
     <string name="line_spacing_compact">紧凑</string>

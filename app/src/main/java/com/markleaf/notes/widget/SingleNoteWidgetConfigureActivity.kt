@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
@@ -46,7 +47,6 @@ import com.markleaf.notes.data.repository.LocalNoteRepository
 import com.markleaf.notes.data.settings.AppSettings
 import com.markleaf.notes.data.settings.AppSettingsRepository
 import com.markleaf.notes.data.settings.ColorPalette
-import com.markleaf.notes.data.settings.EditorFontSize
 import com.markleaf.notes.data.settings.ThemeMode
 import com.markleaf.notes.domain.model.Note
 import com.markleaf.notes.feature.lock.BiometricLockGate
@@ -140,26 +140,13 @@ class SingleNoteWidgetConfigureActivity : FragmentActivity() {
                             )
                         }
                     ) { padding ->
-                        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-                            TextSizeRow(
-                                selected = textSize,
-                                onSelect = { textSize = it }
-                            )
-                            HorizontalDivider()
-                            if (notes.isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.no_notes_yet),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.fillMaxWidth().padding(24.dp)
-                                )
-                            } else {
-                                NoteList(
-                                    notes = notes,
-                                    onPick = { note -> complete(appWidgetId, note.id, textSize) }
-                                )
-                            }
-                        }
+                        NotePicker(
+                            notes = notes,
+                            textSize = textSize,
+                            onTextSize = { textSize = it },
+                            onPick = { note -> complete(appWidgetId, note.id, textSize) },
+                            modifier = Modifier.padding(padding)
+                        )
                     }
                 }
             }
@@ -167,7 +154,7 @@ class SingleNoteWidgetConfigureActivity : FragmentActivity() {
     }
 
     /** Stores the choice, paints the widget with it, and hands the id back. */
-    private fun complete(appWidgetId: Int, noteId: String, textSize: EditorFontSize) {
+    private fun complete(appWidgetId: Int, noteId: String, textSize: WidgetTextSize) {
         SingleNoteWidgetStore.save(applicationContext, appWidgetId, noteId, textSize)
         SingleNoteWidget.updateAppWidget(
             applicationContext,
@@ -185,15 +172,15 @@ class SingleNoteWidgetConfigureActivity : FragmentActivity() {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TextSizeRow(
-    selected: EditorFontSize,
-    onSelect: (EditorFontSize) -> Unit
+    selected: WidgetTextSize,
+    onSelect: (WidgetTextSize) -> Unit
 ) {
     Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
         Text(
             text = stringResource(R.string.font_size_label),
             style = MaterialTheme.typography.titleSmall
         )
-        // FlowRow rather than Row: four chips carrying labels like "Extra
+        // FlowRow rather than Row: six chips carrying labels like "Extra
         // grande" or "Vrlo velika" run past the right edge of a narrow phone,
         // and a chip that is off-screen in a fixed Row cannot be tapped at all.
         FlowRow(
@@ -201,11 +188,11 @@ private fun TextSizeRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            EditorFontSize.entries.forEach { size ->
+            WidgetTextSize.entries.forEach { size ->
                 FilterChip(
                     selected = size == selected,
                     onClick = { onSelect(size) },
-                    label = { Text(size.localizedLabel()) }
+                    label = { Text(stringResource(size.label)) }
                 )
             }
         }
@@ -218,13 +205,37 @@ private fun TextSizeRow(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * The size chips and the notes as one scrolling list.
+ *
+ * The chips are the list's first item rather than a fixed block above it:
+ * picking a note is the only way to finish this screen, and at a large system
+ * font in a short window six wrapped chips can take the whole height, which
+ * would leave a fixed-header list with no room to show a note (#783).
+ */
 @Composable
-private fun NoteList(
+internal fun NotePicker(
     notes: List<Note>,
-    onPick: (Note) -> Unit
+    textSize: WidgetTextSize,
+    onTextSize: (WidgetTextSize) -> Unit,
+    onPick: (Note) -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
+    LazyColumn(modifier = modifier.fillMaxSize().testTag(NOTE_PICKER_TAG)) {
+        item(key = "text_size") {
+            TextSizeRow(selected = textSize, onSelect = onTextSize)
+            HorizontalDivider()
+        }
+        if (notes.isEmpty()) {
+            item(key = "no_notes") {
+                Text(
+                    text = stringResource(R.string.no_notes_yet),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().padding(24.dp)
+                )
+            }
+        }
         items(notes, key = { it.id }) { note ->
             ListItem(
                 headlineContent = {
@@ -243,10 +254,4 @@ private fun NoteList(
     }
 }
 
-@Composable
-private fun EditorFontSize.localizedLabel(): String = when (this) {
-    EditorFontSize.SMALL -> stringResource(R.string.font_size_small)
-    EditorFontSize.MEDIUM -> stringResource(R.string.font_size_medium)
-    EditorFontSize.LARGE -> stringResource(R.string.font_size_large)
-    EditorFontSize.EXTRA_LARGE -> stringResource(R.string.font_size_extra_large)
-}
+internal const val NOTE_PICKER_TAG = "single_note_widget_picker"

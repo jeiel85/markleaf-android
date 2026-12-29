@@ -60,6 +60,8 @@
     <string name="font_size_medium">Srednja</string>
     <string name="font_size_large">Velika</string>
     <string name="font_size_extra_large">Vrlo velika</string>
+    <string name="widget_text_size_huge">Ogromna</string>
+    <string name="widget_text_size_giant">Najveća</string>
     <string name="font_size_description">Skalira tekst uređivača i pregleda. Potvrdni okviri i ciljne površine poveznica rastu zajedno s tekstom.</string>
     <string name="line_spacing_label">Prored</string>
     <string name="line_spacing_compact">Zbijeno</string>

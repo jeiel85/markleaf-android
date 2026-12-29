@@ -8,7 +8,6 @@ import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import com.markleaf.notes.R
 import com.markleaf.notes.data.local.AppDatabase
-import com.markleaf.notes.data.settings.EditorFontSize
 import kotlinx.coroutines.runBlocking
 
 /**
@@ -55,7 +54,7 @@ internal class SingleNoteWidgetFactory(
     // line (a fence delimiter, or a line between one) — see WidgetInlineSpans.fenceFlags.
     private var rawRows: List<Boolean> = emptyList()
     private var noteId: String? = null
-    private var textSizeSp: Float = SingleNoteWidgetStore.bodySizeSp(EditorFontSize.MEDIUM)
+    private var textSizeSp: Float = SingleNoteWidgetStore.bodySizeSp(WidgetTextSize.MEDIUM)
 
     /**
      * The palette the rows are drawn in (#375), re-read with the placement.

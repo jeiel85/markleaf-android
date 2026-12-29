@@ -139,7 +139,7 @@ class SingleNoteWidget : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.widget_single_note)
             applyPalette(context, views)
             val noteId = SingleNoteWidgetStore.noteId(context, appWidgetId)
-            val bodySizeSp = SingleNoteWidgetStore.bodySizeSp(
+            val messageSizeSp = SingleNoteWidgetStore.messageSizeSp(
                 SingleNoteWidgetStore.textSize(context, appWidgetId)
             )
 
@@ -151,7 +151,7 @@ class SingleNoteWidget : AppWidgetProvider() {
             views.setTextViewTextSize(
                 R.id.single_note_empty,
                 TypedValue.COMPLEX_UNIT_SP,
-                bodySizeSp
+                messageSizeSp
             )
 
             // Tap-to-open, in two halves, because a ListView consumes taps that

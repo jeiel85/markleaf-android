@@ -2,7 +2,6 @@ package com.markleaf.notes.widget
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.markleaf.notes.data.settings.EditorFontSize
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -20,18 +19,18 @@ class SingleNoteWidgetStoreTest {
     @Test
     fun `an unconfigured widget has no note and the default size`() {
         assertNull(SingleNoteWidgetStore.noteId(context, 1))
-        assertEquals(EditorFontSize.MEDIUM, SingleNoteWidgetStore.textSize(context, 1))
+        assertEquals(WidgetTextSize.MEDIUM, SingleNoteWidgetStore.textSize(context, 1))
     }
 
     @Test
     fun `each widget keeps its own note and size`() {
-        SingleNoteWidgetStore.save(context, 1, "note-a", EditorFontSize.SMALL)
-        SingleNoteWidgetStore.save(context, 2, "note-b", EditorFontSize.EXTRA_LARGE)
+        SingleNoteWidgetStore.save(context, 1, "note-a", WidgetTextSize.SMALL)
+        SingleNoteWidgetStore.save(context, 2, "note-b", WidgetTextSize.EXTRA_LARGE)
 
         assertEquals("note-a", SingleNoteWidgetStore.noteId(context, 1))
-        assertEquals(EditorFontSize.SMALL, SingleNoteWidgetStore.textSize(context, 1))
+        assertEquals(WidgetTextSize.SMALL, SingleNoteWidgetStore.textSize(context, 1))
         assertEquals("note-b", SingleNoteWidgetStore.noteId(context, 2))
-        assertEquals(EditorFontSize.EXTRA_LARGE, SingleNoteWidgetStore.textSize(context, 2))
+        assertEquals(WidgetTextSize.EXTRA_LARGE, SingleNoteWidgetStore.textSize(context, 2))
     }
 
     /**
@@ -40,13 +39,13 @@ class SingleNoteWidgetStoreTest {
      */
     @Test
     fun `removing a widget forgets its note`() {
-        SingleNoteWidgetStore.save(context, 1, "note-a", EditorFontSize.LARGE)
-        SingleNoteWidgetStore.save(context, 2, "note-b", EditorFontSize.LARGE)
+        SingleNoteWidgetStore.save(context, 1, "note-a", WidgetTextSize.LARGE)
+        SingleNoteWidgetStore.save(context, 2, "note-b", WidgetTextSize.LARGE)
 
         SingleNoteWidgetStore.forget(context, intArrayOf(1))
 
         assertNull(SingleNoteWidgetStore.noteId(context, 1))
-        assertEquals(EditorFontSize.MEDIUM, SingleNoteWidgetStore.textSize(context, 1))
+        assertEquals(WidgetTextSize.MEDIUM, SingleNoteWidgetStore.textSize(context, 1))
         assertEquals("note-b", SingleNoteWidgetStore.noteId(context, 2))
     }
 
@@ -61,6 +60,6 @@ class SingleNoteWidgetStoreTest {
             .putString("text_size_7", "GIGANTIC")
             .apply()
 
-        assertEquals(EditorFontSize.MEDIUM, SingleNoteWidgetStore.textSize(context, 7))
+        assertEquals(WidgetTextSize.MEDIUM, SingleNoteWidgetStore.textSize(context, 7))
     }
 }

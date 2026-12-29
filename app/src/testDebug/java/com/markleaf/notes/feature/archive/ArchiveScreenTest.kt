@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.markleaf.notes.R
+import com.markleaf.notes.data.settings.NotesLayout
 import com.markleaf.notes.data.settings.NotesSortMode
 import com.markleaf.notes.domain.model.Note
 import com.markleaf.notes.domain.repository.NoteRepository
@@ -31,7 +32,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The archive's sort menu and row dates (#592). */
+/** The archive's sort menu and row dates (#592), and its grid layout (#787). */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [33], qualifiers = "w411dp-h891dp-mdpi")
@@ -143,6 +144,38 @@ class ArchiveScreenTest {
         waitForRow("New")
 
         assertEquals(listOf("New", "Old pinned"), rowTitlesTopToBottom())
+    }
+
+    /**
+     * With the notes list in grid layout the archive shows tiles side by side,
+     * as the trash and Locked notes do (#787), and a tile still opens its note.
+     */
+    @Test
+    fun theGridLayoutShowsTilesSideBySide() {
+        val repository = FakeNoteRepository()
+        val opened = mutableListOf<String>()
+        composeRule.setContent {
+            MarkleafTheme(dynamicColor = false) {
+                ArchiveScreen(
+                    viewModel = ArchiveViewModel(repository),
+                    onNoteClick = { opened += it },
+                    layout = NotesLayout.GRID
+                )
+            }
+        }
+        repository.archived.value = listOf(
+            archivedNote("a", "Alpha", LocalDate.of(2024, 1, 2)),
+            archivedNote("b", "Banana", LocalDate.of(2024, 1, 1))
+        )
+        waitForRow("Alpha")
+
+        val alpha = composeRule.onAllNodesWithText("Alpha").fetchSemanticsNodes().first().boundsInRoot
+        val banana = composeRule.onAllNodesWithText("Banana").fetchSemanticsNodes().first().boundsInRoot
+        assertEquals("tiles share a row", alpha.top, banana.top, 1f)
+        assertTrue("the second tile is beside the first", banana.left > alpha.right)
+
+        composeRule.onNodeWithText("Banana").performClick()
+        assertEquals(listOf("b"), opened)
     }
 
     private fun setArchiveContent(

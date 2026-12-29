@@ -58,7 +58,7 @@ import kotlin.math.min
  * twin and start a shared-bounds animation nobody asked for.
  */
 internal enum class NoteSource {
-    LIST, TILE, SEARCH, ARCHIVE, FAB;
+    LIST, TILE, SEARCH, ARCHIVE, ARCHIVE_TILE, FAB;
 
     /**
      * Input: the note being opened. Output: the shared-element key of the
@@ -71,6 +71,7 @@ internal enum class NoteSource {
         TILE -> "note-tile-$noteId"
         SEARCH -> "note-search-$noteId"
         ARCHIVE -> "note-archive-$noteId"
+        ARCHIVE_TILE -> "note-archive-tile-$noteId"
         FAB -> FAB_KEY
     }
 
@@ -79,7 +80,7 @@ internal enum class NoteSource {
         LIST, TILE, FAB -> route == NavRoutes.NOTES
         // The search destination's route carries a `?query={query}` suffix.
         SEARCH -> route?.startsWith(NavRoutes.SEARCH) == true
-        ARCHIVE -> route == NavRoutes.ARCHIVE
+        ARCHIVE, ARCHIVE_TILE -> route == NavRoutes.ARCHIVE
     }
 
     /**
@@ -95,7 +96,7 @@ internal enum class NoteSource {
      * is a no-op.
      */
     fun startSurface(scheme: ColorScheme): Color = when (this) {
-        TILE -> scheme.surfaceVariant.copy(alpha = TILE_FILL_ALPHA).compositeOver(scheme.background)
+        TILE, ARCHIVE_TILE -> scheme.surfaceVariant.copy(alpha = TILE_FILL_ALPHA).compositeOver(scheme.background)
         FAB -> scheme.primaryContainer
         LIST, SEARCH, ARCHIVE -> scheme.background
     }

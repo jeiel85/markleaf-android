@@ -757,13 +757,20 @@ fun MarkleafNavHost(
                     viewModel = viewModel,
                     onBack = { navController.popBackStack() },
                     onNoteClick = { noteId ->
-                        noteOrigin = NoteOrigin(noteId, NoteSource.ARCHIVE)
+                        // A grid tile has a fill of its own (see NoteSource.startSurface).
+                        val source = if (appSettings.notesLayout == NotesLayout.GRID) {
+                            NoteSource.ARCHIVE_TILE
+                        } else {
+                            NoteSource.ARCHIVE
+                        }
+                        noteOrigin = NoteOrigin(noteId, source)
                         navController.navigate(NavRoutes.editorRoute(noteId))
                     },
                     sortMode = appSettings.archiveSortMode,
                     onSortModeChange = { mode ->
                         hostScope.launch { settingsRepository.setArchiveSortMode(mode) }
-                    }
+                    },
+                    layout = appSettings.notesLayout
                 )
             }
         }

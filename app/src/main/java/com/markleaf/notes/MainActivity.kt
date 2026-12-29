@@ -18,16 +18,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.compose.rememberNavController
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import com.markleaf.notes.data.local.AppDatabase
 import com.markleaf.notes.data.onboarding.StarterNotesSeeder
 import com.markleaf.notes.data.repository.LocalNoteRepository
-import com.markleaf.notes.data.settings.AppSettings
 import com.markleaf.notes.data.settings.AppSettingsRepository
 import com.markleaf.notes.data.settings.ColorPalette
 import com.markleaf.notes.data.settings.ThemeMode
 import com.markleaf.notes.data.settings.WidgetOpacity
+import com.markleaf.notes.data.settings.storedSettingsOrNull
 import com.markleaf.notes.data.sync.NoteFolderMirror
 import com.markleaf.notes.data.sync.NoteImporter
 import com.markleaf.notes.data.sync.syncFolderUriOrNull
@@ -171,11 +169,10 @@ class MainActivity : FragmentActivity() {
         // trusted to say: #354's night mode reaches the process through
         // UiModeManager at a moment this does not control.
         //
-        // Collected from the repository rather than from the Compose state
-        // above: `collectAsState` starts at `AppSettings()`, whose palette is
-        // the green default, so a Material You user's widgets would repaint
-        // green and then correct themselves on every launch. This flow emits
-        // only what is stored.
+        // Collected from the repository, which emits only what is stored. State
+        // seeded with `AppSettings()` would start at the green default, so a
+        // Material You user's widgets would repaint green and then correct
+        // themselves on every launch.
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 settingsRepository.settings
@@ -275,7 +272,8 @@ class MainActivity : FragmentActivity() {
                 // created with text in it, as a shared one is (#755).
                 MarkleafViewModelFactory(LocalNoteRepository(database), NoteImporter(database)::index)
             }
-            val appSettings by settingsRepository.settings.collectAsState(initial = AppSettings())
+            // Nothing is composed until the stored settings are known.
+            val appSettings = storedSettingsOrNull(settingsRepository.settings) ?: return@setContent
             val systemDark = isSystemInDarkTheme()
             MarkleafTheme(
                 darkTheme = when (appSettings.themeMode) {

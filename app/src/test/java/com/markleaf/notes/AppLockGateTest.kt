@@ -38,6 +38,25 @@ class AppLockGateTest {
         )
     }
 
+    /**
+     * The gate's answer is only as good as the settings it is asked with, so
+     * these activities compose nothing until the stored ones have been read.
+     * Defaults in their place compile and look right in every other test.
+     */
+    @Test
+    fun gatedActivitiesWaitForTheStoredSettings() {
+        val notWaiting = GATED_ACTIVITIES.filterNot { path ->
+            val source = File("src/main/java/$path").readText()
+            source.contains("$STORED_SETTINGS(settingsRepository.settings) ?: return@setContent") &&
+                !source.contains("initial = AppSettings()")
+        }
+
+        assertTrue(
+            "These activities must read their settings through $STORED_SETTINGS: $notWaiting",
+            notWaiting.isEmpty()
+        )
+    }
+
     @Test
     fun theListItselfStillPointsAtRealFiles() {
         val missing = GATED_ACTIVITIES.filterNot { File("src/main/java/$it").isFile }
@@ -60,6 +79,7 @@ class AppLockGateTest {
 
     private companion object {
         const val GATE = "BiometricLockGate"
+        const val STORED_SETTINGS = "storedSettingsOrNull"
 
         /**
          * Kept by hand rather than discovered, because "can show note content"

@@ -43,11 +43,11 @@ import com.markleaf.notes.R
 import com.markleaf.notes.data.local.AppDatabase
 import com.markleaf.notes.data.onboarding.StarterNotesSeeder
 import com.markleaf.notes.data.repository.LocalNoteRepository
-import com.markleaf.notes.data.settings.AppSettings
 import com.markleaf.notes.data.settings.AppSettingsRepository
 import com.markleaf.notes.data.settings.ColorPalette
 import com.markleaf.notes.data.settings.EditorFontSize
 import com.markleaf.notes.data.settings.ThemeMode
+import com.markleaf.notes.data.settings.storedSettingsOrNull
 import com.markleaf.notes.domain.model.Note
 import com.markleaf.notes.feature.lock.BiometricLockGate
 import com.markleaf.notes.ui.theme.MarkleafTheme
@@ -104,7 +104,8 @@ class SingleNoteWidgetConfigureActivity : FragmentActivity() {
         }
 
         setContent {
-            val appSettings by settingsRepository.settings.collectAsState(initial = AppSettings())
+            // Nothing is composed until the stored settings are known.
+            val appSettings = storedSettingsOrNull(settingsRepository.settings) ?: return@setContent
             val systemDark = isSystemInDarkTheme()
             MarkleafTheme(
                 darkTheme = when (appSettings.themeMode) {

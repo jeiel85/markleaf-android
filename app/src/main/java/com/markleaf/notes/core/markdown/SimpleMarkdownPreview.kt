@@ -208,7 +208,18 @@ data class PreviewLine(
      * rest of [depth] indents the row's content inside them. Without it a list
      * inside a callout would indent the box itself and leave it jagged.
      */
-    val containerDepth: Int = 0
+    val containerDepth: Int = 0,
+    /**
+     * Visual-only count of top-level tasks inside a collapsible `Completed`
+     * section header, rendered as `" ($completedTaskCount)"` without altering
+     * the note's Markdown or find-in-note text. Null for all other rows.
+     */
+    val completedTaskCount: Int? = null,
+    /**
+     * True on a `Completed` section header row (collapsible or empty) so the
+     * table of contents excludes it regardless of its [PreviewLineType].
+     */
+    val isCompletedSection: Boolean = false
 )
 
 object SimpleMarkdownPreview {

@@ -127,4 +127,28 @@ class TocHeadingsTest {
         assertEquals(listOf("Title", "Later"), headings.map { it.text })
         assertEquals(listOf(0, 3), headings.map { it.sourceLine })
     }
+
+    @Test
+    fun `resolveCollapsedJump expands a collapsed section containing an anchor heading`() {
+        val md = """
+            Jump to [archived](#archived-items).
+
+            <details>
+            <summary>Old</summary>
+
+            ## Archived Items
+
+            body
+            </details>
+        """.trimIndent()
+        val lines = SimpleMarkdownPreview.parse(md)
+        val targetLine = findHeadingAnchorIndex(lines, "archived-items")
+        assertTrue(targetLine >= 0)
+        val sectionId = lines.first { it.type == PreviewLineType.COLLAPSIBLE_SUMMARY }.collapsibleId!!
+
+        val jump = resolveCollapsedJump(lines, toggledSectionIds = emptySet(), lineIndex = targetLine)
+        assertTrue(jump != null)
+        assertEquals(setOf(sectionId), jump!!.idsToToggle)
+        assertEquals(targetLine, jump.visibleIndex)
+    }
 }

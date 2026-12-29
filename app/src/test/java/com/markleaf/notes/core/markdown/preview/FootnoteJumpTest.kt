@@ -63,4 +63,28 @@ class FootnoteJumpTest {
         // either no duplicate (commonmark dedupes) or one strictly later
         assertTrue(laterDuplicate == -1 || laterDuplicate >= 0)
     }
+
+    @Test
+    fun `resolveCollapsedJump expands a collapsed section containing a footnote definition`() {
+        val markdown = """
+            See note[^inside].
+
+            <details>
+            <summary>Archived</summary>
+
+            [^inside]: Hidden definition
+
+            </details>
+        """.trimIndent()
+        val lines = SimpleMarkdownPreview.parse(markdown)
+        val defIndex = findFootnoteDefIndex(lines, "inside")
+        assertTrue(defIndex >= 0)
+        val sectionId = lines.first { it.type == PreviewLineType.COLLAPSIBLE_SUMMARY }.collapsibleId!!
+
+        val jump = resolveCollapsedJump(lines, toggledSectionIds = emptySet(), lineIndex = defIndex)
+        assertTrue(jump != null)
+        assertEquals(setOf(sectionId), jump!!.idsToToggle)
+        assertEquals(lines.size, jump.expectedTotalItems)
+        assertEquals(defIndex, jump.visibleIndex)
+    }
 }

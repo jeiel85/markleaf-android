@@ -100,6 +100,10 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.withResumed
 import com.markleaf.notes.R
 import com.markleaf.notes.core.font.SystemFaces
 import com.markleaf.notes.core.markdown.CheckedItemOrder
@@ -141,7 +145,9 @@ import com.markleaf.notes.data.sync.resolveLocalNoteLink
 import com.markleaf.notes.data.sync.syncFolderUriOrNull
 import com.markleaf.notes.data.sync.mirrorMetadata
 import com.markleaf.notes.domain.model.Note
+import com.markleaf.notes.feature.lock.ProcessSession
 import com.markleaf.notes.util.AttachmentManager
+import com.markleaf.notes.util.SecureScreen
 import com.markleaf.notes.util.ExportUtil
 import com.markleaf.notes.util.HapticFeedback
 import com.markleaf.notes.ui.viewmodel.UntouchedNewNotes
@@ -387,8 +393,10 @@ private fun EditorScreenContent(
     var isPickingTags by rememberSaveable(noteId) { mutableStateOf(false) }
     // Whether the note lives in Locked notes, for the padlock in the top bar
     // (#646) and for leaving "Move to Locked" out of the menu (#648). Follows
-    // the row, like the colour above.
-    var noteLocked by remember(noteId) { mutableStateOf(false) }
+    // the row, like the colour above. Saveable so that SecureScreen is there from
+    // the first frame after a rotation, which already shows the saved name.
+    var noteLocked by rememberSaveable(noteId) { mutableStateOf(false) }
+    if (noteLocked) SecureScreen()
     var showSetPasscodePrompt by remember { mutableStateOf(false) }
     // Whether the note was outside Locked notes when this editor first showed
     // it; null until its row has been read. Saveable, because it has to outlive
@@ -396,6 +404,7 @@ private fun EditorScreenContent(
     // waits under B, and a lock made in the second A must still close it.
     var openedUnlocked by rememberSaveable(noteId) { mutableStateOf<Boolean?>(null) }
     val closeEditor by rememberUpdatedState(onBack)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     // An editor that opened a note as an ordinary one closes when the note is
     // locked: by Move to Locked here (#648), by another editor of the same note
     // further up the back stack, or by the list pane beside it. A locked note
@@ -602,6 +611,13 @@ private fun EditorScreenContent(
         )
     }
     var isLoaded by remember(noteId) { mutableStateOf(noteId == null) }
+    // A locked note's editor is not restored after the process ends, and a name
+    // still being typed would go with it. An ordinary note's draft is restored, so
+    // it is left alone rather than naming the file halfway through.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        val pendingName = nameDraft?.let(NoteNames::clean)?.takeIf { it.isNotEmpty() }
+        if (noteLocked && isLoaded && pendingName != null) hostScope.launch { renameNote(pendingName) }
+    }
     // Whether leaving this note right now would discard it (#405): loaded, with
     // nothing in it, and never given a name. A function for the same reason as
     // nameFollowsBody above, and one function so that the leave handler below
@@ -1300,6 +1316,15 @@ private fun EditorScreenContent(
             val persistedSettings = readSettings ?: AppSettings()
             val openInPreview = persistedSettings.openNotesInPreview
             val loadedNote = repo.getNote(noteId)
+            if (loadedNote?.locked == true && !ProcessSession.passcodeAccepted) {
+                // Room may resume on its own thread, and closing pops whatever is
+                // current, so wait on the main thread until that is this editor.
+                lifecycle.withResumed { closeEditor() }
+                return@LaunchedEffect
+            }
+            // With the text, not when the observer above gets to it, so the text of a
+            // locked note is never drawn ahead of SecureScreen.
+            if (loadedNote?.locked == true) noteLocked = true
             val content = loadedNote?.contentMarkdown.orEmpty()
             openedContent = loadedNote?.contentMarkdown
             openedUpdatedAt = loadedNote?.updatedAt

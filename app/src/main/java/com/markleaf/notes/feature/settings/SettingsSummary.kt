@@ -7,7 +7,7 @@ import androidx.compose.ui.res.stringResource
 import com.markleaf.notes.R
 import com.markleaf.notes.data.settings.AppSettings
 import com.markleaf.notes.data.settings.EditorFont
-import com.markleaf.notes.feature.lock.canUseBiometric
+import com.markleaf.notes.feature.lock.canEnforceAppLock
 import com.markleaf.notes.ui.component.elapsedTimeLabel
 
 /**
@@ -42,10 +42,10 @@ internal fun settingsSummary(category: SettingsCategory, appSettings: AppSetting
         ) + listOfNotNull(appSettings.openListOnTag?.let { "#$it" })
         SettingsCategory.PRIVACY -> {
             val context = LocalContext.current
-            val biometricAvailable = remember(context) { context.canUseBiometric() }
+            val lockEnforced = remember(context) { context.canEnforceAppLock() }
             listOfNotNull(
                 stringResource(R.string.settings_summary_biometric)
-                    .takeIf { appSettings.biometricLockEnabled && biometricAvailable },
+                    .takeIf { appSettings.biometricLockEnabled && lockEnforced },
                 stringResource(R.string.locked_passcode_setting_title).takeIf { appSettings.lockPasscodeSet },
                 stringResource(R.string.settings_summary_screenshots).takeIf { appSettings.screenshotProtection }
             ).ifEmpty { listOf(stringResource(R.string.settings_summary_no_locks)) }

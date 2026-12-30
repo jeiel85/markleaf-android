@@ -1,6 +1,5 @@
 package com.markleaf.notes.feature.lock
 
-import android.view.WindowManager
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -44,7 +43,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -82,6 +80,7 @@ import com.markleaf.notes.domain.model.Note
 import com.markleaf.notes.ui.component.EmptyState
 import com.markleaf.notes.ui.component.GridTileText
 import com.markleaf.notes.ui.viewmodel.LockedNotesViewModel
+import com.markleaf.notes.util.SecureScreen
 import com.markleaf.notes.feature.notes.NotesGridCells
 import androidx.compose.runtime.collectAsState
 import java.util.Locale
@@ -96,9 +95,9 @@ import kotlinx.coroutines.withContext
  * Security posture — this is a *UI-visibility* gate, matching [BiometricLockGate].
  * The note bodies are the same Room rows as any other note; the passcode only
  * decides whether this screen reveals them. It is not encryption at rest. The
- * unlocked state is [rememberSaveable] so it survives a config change but resets
- * when the destination leaves the back stack or the app restarts — re-entry
- * always asks for the passcode again.
+ * unlocked state is saved with the [ProcessSession] it belongs to, so it survives a
+ * config change but resets when the destination leaves the back stack or the app
+ * restarts — re-entry always asks for the passcode again.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -111,22 +110,14 @@ fun LockedNotesScreen(
     val context = LocalContext.current
     val settingsRepository = remember { AppSettingsRepository(context.applicationContext) }
     val appSettings by settingsRepository.settings.collectAsState(initial = AppSettings())
-    var unlocked by rememberSaveable { mutableStateOf(false) }
+    var unlockedIn by rememberSaveable { mutableStateOf<String?>(null) }
+    val unlocked = unlockedIn == ProcessSession.id
 
     // Locked notes are private by definition, so this screen raises FLAG_SECURE
     // regardless of the global screenshot-protection setting — otherwise their
     // titles and bodies leak through screenshots and the Recents thumbnail
-    // (#156). On exit the flag returns to whatever the setting asks for.
-    val screenshotProtection = appSettings.screenshotProtection
-    DisposableEffect(screenshotProtection) {
-        val window = context.findFragmentActivity()?.window
-        window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        onDispose {
-            if (!screenshotProtection) {
-                window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-            }
-        }
-    }
+    // (#156).
+    SecureScreen()
 
     Scaffold(
         topBar = {
@@ -163,7 +154,7 @@ fun LockedNotesScreen(
                     pattern = appSettings.lockPasscodeKind == LockPasscodeKind.PATTERN,
                     attempt = { settingsRepository.attemptLockPasscode(it) },
                     retryAtMillis = { settingsRepository.lockPasscodeRetryAtMillis() },
-                    onUnlocked = { unlocked = true }
+                    onUnlocked = { unlockedIn = ProcessSession.id }
                 )
                 else -> LockedNotesList(
                     viewModel = viewModel,

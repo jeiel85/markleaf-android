@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
@@ -91,6 +92,21 @@ class AppLockSessionTest {
         composeRule.onNodeWithText(CONTENT).assertDoesNotExist()
         composeRule.onNodeWithText(context.getString(R.string.biometric_lock_retry))
             .assertIsDisplayed()
+    }
+
+    @Test
+    fun theLockHoldsUntilACheckIsImpossible() {
+        var check = AppLockCheck.BIOMETRIC_OR_DEVICE_CREDENTIAL
+        composeRule.setContent {
+            CompositionLocalProvider(LocalViewModelStoreOwner provides owner) {
+                MarkleafTheme { BiometricLockGate(enabled = true, check = { check }) { Text(CONTENT) } }
+            }
+        }
+        composeRule.onNodeWithText(CONTENT).assertDoesNotExist()
+
+        check = AppLockCheck.NOT_POSSIBLE
+        composeRule.onNodeWithText(context.getString(R.string.biometric_lock_retry)).performClick()
+        composeRule.onNodeWithText(CONTENT).assertIsDisplayed()
     }
 
     private companion object {

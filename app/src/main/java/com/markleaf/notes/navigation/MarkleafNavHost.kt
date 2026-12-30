@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.dp
 import com.markleaf.notes.R
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -80,6 +81,7 @@ import androidx.navigation.navArgument
 import com.markleaf.notes.feature.archive.ArchiveScreen
 import com.markleaf.notes.feature.editor.EditorScreen
 import com.markleaf.notes.feature.lock.LockedNotesScreen
+import com.markleaf.notes.feature.lock.RestoredEditorGate
 import com.markleaf.notes.feature.notes.NotesListScreen
 import com.markleaf.notes.feature.search.SearchScreen
 import com.markleaf.notes.feature.settings.SettingsItem
@@ -688,29 +690,41 @@ fun MarkleafNavHost(
         ) {
             val noteId = it.arguments?.getString("noteId")
             val find = it.arguments?.getString("find").orEmpty()
-            NoteEditorDestination(
+            RestoredEditorGate(
                 noteId = noteId,
-                origin = noteOrigin,
-                animatedVisibilityScope = this
+                noteRepository = noteRepository,
+                onLocked = { navController.popIfCurrent(it) }
+            ) {
+                NoteEditorDestination(
+                    noteId = noteId,
+                    origin = noteOrigin,
+                    animatedVisibilityScope = this
+                ) {
+                    EditorScreen(
+                        noteId = noteId,
+                        onBack = { navController.popBackStack() },
+                        onNavigateToNote = { id -> navController.navigate(NavRoutes.editorRoute(id)) },
+                        hostScope = hostScope,
+                        initialFindQuery = find
+                    )
+                }
+            }
+        }
+        composable(NavRoutes.EDITOR_APPEND) {
+            val noteId = it.arguments?.getString("noteId")
+            RestoredEditorGate(
+                noteId = noteId,
+                noteRepository = noteRepository,
+                onLocked = { navController.popIfCurrent(it) }
             ) {
                 EditorScreen(
                     noteId = noteId,
                     onBack = { navController.popBackStack() },
                     onNavigateToNote = { id -> navController.navigate(NavRoutes.editorRoute(id)) },
                     hostScope = hostScope,
-                    initialFindQuery = find
+                    openForAppend = true
                 )
             }
-        }
-        composable(NavRoutes.EDITOR_APPEND) {
-            val noteId = it.arguments?.getString("noteId")
-            EditorScreen(
-                noteId = noteId,
-                onBack = { navController.popBackStack() },
-                onNavigateToNote = { id -> navController.navigate(NavRoutes.editorRoute(id)) },
-                hostScope = hostScope,
-                openForAppend = true
-            )
         }
         composable(NavRoutes.TAGS) {
             TagsScreen(
@@ -988,3 +1002,8 @@ private fun CollapsedNoteListRail(
 
 /** How long the list waits for the "Open the list on" setting before showing all notes. */
 private const val STARTUP_TAG_READ_TIMEOUT_MS = 2_000L
+
+/** Leaves [entry], unless something has already been opened on top of it. */
+private fun NavHostController.popIfCurrent(entry: NavBackStackEntry) {
+    if (currentBackStackEntry?.id == entry.id) popBackStack()
+}

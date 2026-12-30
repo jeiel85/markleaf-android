@@ -142,6 +142,7 @@ import com.markleaf.notes.data.sync.syncFolderUriOrNull
 import com.markleaf.notes.data.sync.mirrorMetadata
 import com.markleaf.notes.domain.model.Note
 import com.markleaf.notes.util.AttachmentManager
+import com.markleaf.notes.util.SecureScreen
 import com.markleaf.notes.util.ExportUtil
 import com.markleaf.notes.util.HapticFeedback
 import com.markleaf.notes.ui.viewmodel.UntouchedNewNotes
@@ -389,6 +390,7 @@ private fun EditorScreenContent(
     // (#646) and for leaving "Move to Locked" out of the menu (#648). Follows
     // the row, like the colour above.
     var noteLocked by remember(noteId) { mutableStateOf(false) }
+    if (noteLocked) SecureScreen()
     var showSetPasscodePrompt by remember { mutableStateOf(false) }
     // Whether the note was outside Locked notes when this editor first showed
     // it; null until its row has been read. Saveable, because it has to outlive
@@ -1300,6 +1302,9 @@ private fun EditorScreenContent(
             val persistedSettings = readSettings ?: AppSettings()
             val openInPreview = persistedSettings.openNotesInPreview
             val loadedNote = repo.getNote(noteId)
+            // With the text, not when the observer above gets to it, so the text of a
+            // locked note is never drawn ahead of SecureScreen.
+            if (loadedNote?.locked == true) noteLocked = true
             val content = loadedNote?.contentMarkdown.orEmpty()
             openedContent = loadedNote?.contentMarkdown
             openedUpdatedAt = loadedNote?.updatedAt

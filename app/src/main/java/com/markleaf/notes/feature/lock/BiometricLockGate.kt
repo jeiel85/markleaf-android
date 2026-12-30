@@ -1,5 +1,6 @@
 package com.markleaf.notes.feature.lock
 
+import android.app.KeyguardManager
 import android.content.Context
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
@@ -56,6 +57,7 @@ internal class AppLockSession : ViewModel() {
 @Composable
 fun BiometricLockGate(
     enabled: Boolean,
+    check: (Context) -> AppLockCheck = Context::appLockCheck,
     content: @Composable () -> Unit
 ) {
     val session = viewModel { AppLockSession() }
@@ -70,7 +72,6 @@ fun BiometricLockGate(
     val context = LocalContext.current
     val activity = context.findFragmentActivity()
     var lastError by remember { mutableStateOf<String?>(null) }
-    val canUseBiometric = remember(context) { context.canUseBiometric() }
 
     if (session.unlocked) {
         content()
@@ -82,38 +83,32 @@ fun BiometricLockGate(
     val cancelLabel = stringResource(R.string.biometric_lock_cancel)
     val unavailableMessage = stringResource(R.string.biometric_lock_unavailable)
 
-    LaunchedEffect(activity, canUseBiometric) {
-        if (activity != null && canUseBiometric) {
+    // Checked on every attempt, because the sensor can come back between two.
+    fun authenticate() {
+        val required = check(context)
+        if (required == AppLockCheck.NOT_POSSIBLE) {
+            // Hardware/enrollment missing — fail open rather than locking the user out
+            // forever. The settings screen explains how to re-enable.
+            lastError = unavailableMessage
+            session.unlocked = true
+        } else if (activity != null) {
             showPrompt(
                 activity = activity,
                 title = promptTitle,
                 subtitle = promptSubtitle,
                 cancelLabel = cancelLabel,
+                allowDeviceCredential = required == AppLockCheck.BIOMETRIC_OR_DEVICE_CREDENTIAL,
                 onSuccess = { session.unlocked = true },
                 onError = { msg -> lastError = msg }
             )
-        } else if (!canUseBiometric) {
-            // Hardware/enrollment missing — fail open rather than locking the user out
-            // forever. The settings screen explains how to re-enable.
-            lastError = unavailableMessage
-            session.unlocked = true
         }
     }
 
+    LaunchedEffect(activity) { authenticate() }
+
     LockScaffold(
         message = lastError ?: stringResource(R.string.biometric_lock_locked_message),
-        onRetry = {
-            if (activity != null && canUseBiometric) {
-                showPrompt(
-                    activity = activity,
-                    title = promptTitle,
-                    subtitle = promptSubtitle,
-                    cancelLabel = cancelLabel,
-                    onSuccess = { session.unlocked = true },
-                    onError = { msg -> lastError = msg }
-                )
-            }
-        }
+        onRetry = { authenticate() }
     )
 }
 
@@ -157,6 +152,7 @@ private fun showPrompt(
     title: String,
     subtitle: String,
     cancelLabel: String,
+    allowDeviceCredential: Boolean,
     onSuccess: () -> Unit,
     onError: (String) -> Unit
 ) {
@@ -177,22 +173,54 @@ private fun showPrompt(
     val info = BiometricPrompt.PromptInfo.Builder()
         .setTitle(title)
         .setSubtitle(subtitle)
-        .setNegativeButtonText(cancelLabel)
-        .setAllowedAuthenticators(
-            BiometricManager.Authenticators.BIOMETRIC_WEAK or
-                BiometricManager.Authenticators.BIOMETRIC_STRONG
-        )
+        .apply {
+            if (allowDeviceCredential) {
+                // The system supplies its own way out here; setting ours as well throws.
+                setAllowedAuthenticators(
+                    BiometricManager.Authenticators.BIOMETRIC_WEAK or
+                        BiometricManager.Authenticators.DEVICE_CREDENTIAL
+                )
+            } else {
+                setNegativeButtonText(cancelLabel)
+                setAllowedAuthenticators(BIOMETRIC)
+            }
+        }
         .build()
     prompt.authenticate(info)
 }
 
-fun Context.canUseBiometric(): Boolean {
-    val manager = BiometricManager.from(this)
-    val result = manager.canAuthenticate(
-        BiometricManager.Authenticators.BIOMETRIC_WEAK or
-            BiometricManager.Authenticators.BIOMETRIC_STRONG
-    )
-    return result == BiometricManager.BIOMETRIC_SUCCESS
+private const val BIOMETRIC =
+    BiometricManager.Authenticators.BIOMETRIC_WEAK or
+        BiometricManager.Authenticators.BIOMETRIC_STRONG
+
+private fun Context.biometricStatus(): Int = BiometricManager.from(this).canAuthenticate(BIOMETRIC)
+
+fun Context.canUseBiometric(): Boolean = biometricStatus() == BiometricManager.BIOMETRIC_SUCCESS
+
+/** What the app lock can ask for right now. */
+enum class AppLockCheck { BIOMETRIC, BIOMETRIC_OR_DEVICE_CREDENTIAL, NOT_POSSIBLE }
+
+private fun Context.appLockCheck(): AppLockCheck = appLockCheck(
+    status = biometricStatus(),
+    deviceSecure = getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
+)
+
+/**
+ * Decides what the app lock asks for.
+ *
+ * Input: the `canAuthenticate` result and whether the device has a screen lock.
+ * Output: the check to run.
+ *
+ * Only a device with nothing to authenticate with is let through. A sensor that
+ * is enrolled but not answering may stay that way, so the lock then also accepts
+ * the device's own screen lock instead of either opening or locking for good.
+ */
+internal fun appLockCheck(status: Int, deviceSecure: Boolean): AppLockCheck = when {
+    status == BiometricManager.BIOMETRIC_SUCCESS -> AppLockCheck.BIOMETRIC
+    status == BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE ||
+        status == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED ||
+        !deviceSecure -> AppLockCheck.NOT_POSSIBLE
+    else -> AppLockCheck.BIOMETRIC_OR_DEVICE_CREDENTIAL
 }
 
 internal tailrec fun Context.findFragmentActivity(): FragmentActivity? = when (this) {

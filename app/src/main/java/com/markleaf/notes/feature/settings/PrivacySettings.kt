@@ -15,6 +15,7 @@ import com.markleaf.notes.R
 import com.markleaf.notes.data.repository.LocalNoteRepository
 import com.markleaf.notes.data.settings.AppSettings
 import com.markleaf.notes.data.settings.AppSettingsRepository
+import com.markleaf.notes.feature.lock.canEnforceAppLock
 import com.markleaf.notes.feature.lock.canUseBiometric
 import com.markleaf.notes.util.HapticFeedback
 import kotlinx.coroutines.Dispatchers
@@ -40,6 +41,7 @@ internal fun PrivacySettings(
     Spacer(Modifier.height(12.dp))
     SettingsGroupHeading(stringResource(R.string.settings_group_lock), first = false)
     val biometricAvailable = remember(context) { context.canUseBiometric() }
+    val lockEnforced = remember(context) { context.canEnforceAppLock() }
     SettingsSwitchRow(
         title = stringResource(R.string.biometric_lock_setting),
         titleModifier = anchors.item(SettingsItem.BIOMETRIC_LOCK),
@@ -48,7 +50,9 @@ internal fun PrivacySettings(
         } else {
             stringResource(R.string.biometric_lock_unavailable)
         },
-        checked = appSettings.biometricLockEnabled && biometricAvailable,
+        // Not biometricAvailable: with a sensor that stopped answering the lock still
+        // asks for the screen lock, so it has to show as on and be possible to turn off.
+        checked = appSettings.biometricLockEnabled && lockEnforced,
         onCheckedChange = { checked ->
             if (!biometricAvailable && checked) return@SettingsSwitchRow
             HapticFeedback.light(context)

@@ -2,6 +2,7 @@ package com.markleaf.notes.feature.lock
 
 import android.app.KeyguardManager
 import android.content.Context
+import android.content.pm.PackageManager
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.layout.Arrangement
@@ -200,24 +201,37 @@ fun Context.canUseBiometric(): Boolean = biometricStatus() == BiometricManager.B
 /** What the app lock can ask for right now. */
 enum class AppLockCheck { BIOMETRIC, BIOMETRIC_OR_DEVICE_CREDENTIAL, NOT_POSSIBLE }
 
+/** Whether an enabled app lock asks for anything on this device right now. */
+fun Context.canEnforceAppLock(): Boolean = appLockCheck() != AppLockCheck.NOT_POSSIBLE
+
 private fun Context.appLockCheck(): AppLockCheck = appLockCheck(
     status = biometricStatus(),
+    hasFingerprintSensor = packageManager.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT),
     deviceSecure = getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
 )
 
 /**
  * Decides what the app lock asks for.
  *
- * Input: the `canAuthenticate` result and whether the device has a screen lock.
+ * Input: the `canAuthenticate` result, whether the device was built with a
+ * fingerprint sensor, and whether it has a screen lock.
  * Output: the check to run.
  *
  * Only a device with nothing to authenticate with is let through. A sensor that
  * is enrolled but not answering may stay that way, so the lock then also accepts
  * the device's own screen lock instead of either opening or locking for good.
+ *
+ * The sensor is asked about separately because Android 8 reports one that is not
+ * answering as missing hardware. Android 9 reports "nothing enrolled" as an unknown
+ * status, so there the screen lock is asked for as well.
  */
-internal fun appLockCheck(status: Int, deviceSecure: Boolean): AppLockCheck = when {
+internal fun appLockCheck(
+    status: Int,
+    hasFingerprintSensor: Boolean,
+    deviceSecure: Boolean
+): AppLockCheck = when {
     status == BiometricManager.BIOMETRIC_SUCCESS -> AppLockCheck.BIOMETRIC
-    status == BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE ||
+    (status == BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE && !hasFingerprintSensor) ||
         status == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED ||
         !deviceSecure -> AppLockCheck.NOT_POSSIBLE
     else -> AppLockCheck.BIOMETRIC_OR_DEVICE_CREDENTIAL

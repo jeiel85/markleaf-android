@@ -154,7 +154,10 @@ fun LockedNotesScreen(
                     pattern = appSettings.lockPasscodeKind == LockPasscodeKind.PATTERN,
                     attempt = { settingsRepository.attemptLockPasscode(it) },
                     retryAtMillis = { settingsRepository.lockPasscodeRetryAtMillis() },
-                    onUnlocked = { unlockedIn = ProcessSession.id }
+                    onUnlocked = {
+                        unlockedIn = ProcessSession.id
+                        ProcessSession.passcodeAccepted = true
+                    }
                 )
                 else -> LockedNotesList(
                     viewModel = viewModel,

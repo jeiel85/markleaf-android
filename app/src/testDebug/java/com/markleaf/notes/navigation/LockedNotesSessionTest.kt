@@ -13,6 +13,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.lifecycle.Lifecycle
+import com.markleaf.notes.core.text.NoteTitleSource
+import com.markleaf.notes.feature.editor.NOTE_NAME_FIELD_TAG
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
@@ -44,11 +49,16 @@ import org.robolectric.annotation.GraphicsMode
  *
  * Restoring the saved state alone is a rotation; restoring it after
  * [ProcessSession.startNew] is a restart of the process.
+ *
+ * On a wide window, where the list has no shared-element transition into the
+ * editor. The test dispatcher lets a Room thread notify Compose's transition code
+ * while the main thread is changing it, which crashed one run in a few and left
+ * later tests in the same process unable to become idle.
  */
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [33], qualifiers = "w360dp-h640dp-mdpi")
+@Config(sdk = [33], qualifiers = "w1280dp-h800dp-mdpi")
 class LockedNotesSessionTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
@@ -71,7 +81,14 @@ class LockedNotesSessionTest {
     }
 
     @After
-    fun tearDown() = runBlocking { settings.clearLockPasscode() }
+    fun tearDown() {
+        ProcessSession.startNew()
+        runBlocking {
+            settings.clearLockPasscode()
+            settings.beginRetitle(NoteTitleSource.FIRST_HEADING)
+            settings.setRetitlePending(false)
+        }
+    }
 
     private fun note(id: String, title: String, locked: Boolean) = Note(
         id = id,
@@ -89,7 +106,7 @@ class LockedNotesSessionTest {
             MarkleafTheme(darkTheme = false, dynamicColor = false) {
                 MarkleafNavHost(
                     navController = navController,
-                    windowSizeClass = WindowSizeClass.calculateFromSize(DpSize(360.dp, 640.dp)),
+                    windowSizeClass = WindowSizeClass.calculateFromSize(DpSize(1280.dp, 800.dp)),
                     viewModelFactory = MarkleafViewModelFactory(repo),
                     dispatchLaunchRequest = false
                 )
@@ -108,6 +125,9 @@ class LockedNotesSessionTest {
     private fun waitForPasscodePrompt() = waitForText(context.getString(R.string.locked_unlock_hint))
 
     private fun waitForRoute(route: String) = composeRule.waitUntil(TIMEOUT_MS) {
+        // Reading the back stack does not run the main looper, unlike a query of the
+        // screen, so work posted there by a Room read would never happen.
+        composeRule.waitForIdle()
         composeRule.runOnUiThread { navController.currentBackStackEntry?.destination?.route } == route
     }
 
@@ -171,6 +191,31 @@ class LockedNotesSessionTest {
         waitForRoute(NavRoutes.LOCKED)
         waitForPasscodePrompt()
         assertEquals(false, isShown(hidden))
+    }
+
+    /** Saved state from an earlier version of the app looks like a fresh visit. */
+    @Test
+    fun aLockedNoteDoesNotOpenBeforeThePasscode() {
+        showHost()
+        goTo(NavRoutes.editorRoute(lockedId))
+
+        waitForRoute(NavRoutes.NOTES)
+        assertEquals(false, isShown("$hidden body"))
+    }
+
+    @Test
+    fun aNameBeingTypedIsKeptWhenTheAppStops() {
+        runBlocking {
+            settings.beginRetitle(NoteTitleSource.FILE_NAME)
+            settings.setRetitlePending(false)
+        }
+        showHost()
+        openLockedNote()
+        val name = "Renamed ${lockedId.take(8)}"
+        composeRule.onNodeWithTag(NOTE_NAME_FIELD_TAG).performTextReplacement(name)
+        composeRule.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+
+        composeRule.waitUntil(TIMEOUT_MS) { runBlocking { repo.getNote(lockedId) }?.title == name }
     }
 
     @Test

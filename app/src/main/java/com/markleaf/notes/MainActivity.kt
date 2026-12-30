@@ -5,7 +5,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.RequiresApi
@@ -38,6 +37,7 @@ import com.markleaf.notes.ui.theme.MarkleafTheme
 import com.markleaf.notes.ui.theme.rememberBodyFontFamily
 import com.markleaf.notes.ui.viewmodel.MarkleafViewModelFactory
 import com.markleaf.notes.util.ExternalFile
+import com.markleaf.notes.util.followScreenshotProtection
 import com.markleaf.notes.util.NoteLeftEmpty
 import com.markleaf.notes.util.TrashPurge
 import com.markleaf.notes.widget.QuickNoteWidget
@@ -120,22 +120,7 @@ class MainActivity : FragmentActivity() {
             }
         }
 
-        // Apply FLAG_SECURE based on the persisted setting. Re-applies on every
-        // change so toggling in Settings takes effect immediately.
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                settingsRepository.settings
-                    .map { it.screenshotProtection }
-                    .distinctUntilChanged()
-                    .collect { enabled ->
-                        if (enabled) {
-                            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                        } else {
-                            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                        }
-                    }
-            }
-        }
+        followScreenshotProtection(settingsRepository.settings)
 
         // Tell the system which night mode this app is in, so the *starting
         // window* — the splash the system draws before any app code runs — is

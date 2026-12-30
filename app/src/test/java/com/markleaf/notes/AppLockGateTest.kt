@@ -57,6 +57,20 @@ class AppLockGateTest {
         )
     }
 
+    /** `FLAG_SECURE` is per window, so one activity setting it does nothing for the other. */
+    @Test
+    fun gatedActivitiesFollowTheScreenshotSetting() {
+        val notFollowing = GATED_ACTIVITIES.filterNot { path ->
+            File("src/main/java/$path").readText()
+                .contains("followScreenshotProtection(settingsRepository.settings)")
+        }
+
+        assertTrue(
+            "These activities show notes but ignore the screenshot setting: $notFollowing",
+            notFollowing.isEmpty()
+        )
+    }
+
     @Test
     fun theListItselfStillPointsAtRealFiles() {
         val missing = GATED_ACTIVITIES.filterNot { File("src/main/java/$it").isFile }

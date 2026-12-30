@@ -52,6 +52,7 @@ import com.markleaf.notes.domain.model.Note
 import com.markleaf.notes.feature.lock.BiometricLockGate
 import com.markleaf.notes.ui.theme.MarkleafTheme
 import com.markleaf.notes.ui.theme.rememberBodyFontFamily
+import com.markleaf.notes.util.followScreenshotProtection
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import kotlinx.coroutines.Dispatchers
@@ -93,6 +94,7 @@ class SingleNoteWidgetConfigureActivity : FragmentActivity() {
         val database = AppDatabase.getInstance(applicationContext)
         val noteRepository = LocalNoteRepository(database)
         val settingsRepository = AppSettingsRepository(applicationContext)
+        followScreenshotProtection(settingsRepository.settings)
         val initialTextSize = SingleNoteWidgetStore.textSize(applicationContext, appWidgetId)
 
         // The launcher can start this activity before MainActivity has ever

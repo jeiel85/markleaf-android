@@ -2394,3 +2394,38 @@ Why:
   was on screen until the delete landed. The list has to know before Back, not after.
 - Not for every note: on a tablet the list is open beside the editor, and a note that vanishes while
   its text is being replaced looks deleted.
+
+### D102 - The Abandoned Empty Note Is Left Out Of The List From The First Draw
+
+Date: 2026-12-31. Request: #782, second report (video on a vivo V2046A, Android 11).
+
+Decision:
+- On the one start where D099 may delete the recorded note, its id is read before anything is
+  composed, and the notes list leaves its row out until the start has decided.
+- Only while the row is blank by D099's own rule (`NoteLeftEmpty.isStillEmpty`). If the start keeps
+  the note (pinned, a sync folder linked, opened by a widget), it is listed again.
+- After a delete the id stays hidden for the life of the process.
+
+Why:
+- D101 covered leaving with Back. The same row also showed at start: the list drew first and the
+  delete landed about 0.2 s later.
+- Reading the id inside the delete itself would race the list's first query.
+- The delete reaches the list after the call returns, so un-hiding right away would show the row
+  the list had read before.
+
+### D103 - Locked Notes Can Be Picked Together; Each One Is Checked Again Before It Reaches The Folder
+
+Date: 2026-12-31. Request: #799.
+
+Decision:
+- Locked notes uses the archive's selection (#596): Select in the long-press menu, then
+  Select all, Remove from Locked and Move to trash in the bar. No confirmation and no Undo, as for
+  one locked note.
+- The bar is not drawn while the passcode prompt is up.
+- After a batch unlock the notes are written back to the sync folder one by one, on the host's
+  scope. Each is read again just before its write and skipped if it is locked, trashed or gone.
+
+Why:
+- Locked notes are kept out of the folder on purpose (#156). In a batch, a note can be locked again
+  before its turn, and writing the copy held from before would put it there in plain text.
+- A scope tied to the screen stopped writing when the user left partway.

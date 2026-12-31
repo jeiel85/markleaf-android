@@ -794,7 +794,8 @@ fun MarkleafNavHost(
                 viewModel = viewModel,
                 onBack = { navController.popBackStack() },
                 onNoteClick = { noteId -> navController.navigate(NavRoutes.editorRoute(noteId)) },
-                onOpenSettings = { navController.navigate(NavRoutes.SETTINGS_PASSCODE) }
+                onOpenSettings = { navController.navigate(NavRoutes.SETTINGS_PASSCODE) },
+                mirrorScope = hostScope
             )
         }
         composable(

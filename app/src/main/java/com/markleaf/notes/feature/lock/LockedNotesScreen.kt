@@ -1,5 +1,6 @@
 package com.markleaf.notes.feature.lock
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -28,6 +29,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.SelectAll
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -59,6 +62,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -79,11 +84,17 @@ import com.markleaf.notes.data.sync.mirrorMetadata
 import com.markleaf.notes.domain.model.Note
 import com.markleaf.notes.ui.component.EmptyState
 import com.markleaf.notes.ui.component.GridTileText
+import com.markleaf.notes.ui.component.IconTooltip
+import com.markleaf.notes.ui.component.NoteSelection
+import com.markleaf.notes.ui.component.SelectionMark
+import com.markleaf.notes.ui.component.SelectionTopAppBar
+import com.markleaf.notes.ui.component.rememberNoteSelection
 import com.markleaf.notes.ui.viewmodel.LockedNotesViewModel
 import com.markleaf.notes.util.SecureScreen
 import com.markleaf.notes.feature.notes.NotesGridCells
 import androidx.compose.runtime.collectAsState
 import java.util.Locale
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -105,13 +116,66 @@ fun LockedNotesScreen(
     viewModel: LockedNotesViewModel,
     onBack: () -> Unit = {},
     onNoteClick: (String) -> Unit = {},
-    onOpenSettings: () -> Unit = {}
+    onOpenSettings: () -> Unit = {},
+    // Where unlocked notes are written back to the sync folder. The host passes
+    // one that outlives this screen, so leaving partway through a batch does
+    // not leave the rest missing from the folder.
+    mirrorScope: CoroutineScope = rememberCoroutineScope()
 ) {
     val context = LocalContext.current
     val settingsRepository = remember { AppSettingsRepository(context.applicationContext) }
     val appSettings by settingsRepository.settings.collectAsState(initial = AppSettings())
     var unlockedIn by rememberSaveable { mutableStateOf<String?>(null) }
     val unlocked = unlockedIn == ProcessSession.id
+    val open = appSettings.lockPasscodeSet && unlocked
+
+    // Several locked notes at once (#799), as in the archive.
+    val lockedNotes by viewModel.lockedNotes.collectAsState()
+    val haptics = LocalHapticFeedback.current
+    val selection = rememberNoteSelection()
+    LaunchedEffect(lockedNotes) {
+        // Not while the list is still loading, as in the notes list.
+        if (lockedNotes.isNotEmpty()) selection.retain(lockedNotes.mapTo(HashSet()) { it.id })
+    }
+    val picked = remember(lockedNotes, selection.ids) { selection.of(lockedNotes) }
+    // Never over the passcode prompt: the bar would say how many were picked.
+    val selecting = open && selection.active
+    BackHandler(enabled = selecting) { selection.clear() }
+
+    // The row's menu and the selection bar both end in these two.
+    fun removeLock(noteIds: List<String>) {
+        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        val settings = appSettings
+        val appContext = context.applicationContext
+        mirrorScope.launch {
+            viewModel.removeLock(noteIds)
+            // Locking deleted the notes' mirror files, so unlocking has to put
+            // them back, otherwise a note would stay missing from the sync
+            // folder until its next edit (#156).
+            val uri = settings.syncFolderUriOrNull() ?: return@launch
+            withContext(Dispatchers.IO) {
+                noteIds.forEach { id ->
+                    val note = viewModel.unlockedNote(id) ?: return@forEach
+                    // With the user's chosen extension, not writeNote's .md
+                    // default (#181), and stamped, so the note does not stay
+                    // "locally edited since last import" and turn the next
+                    // remote edit into a conflict copy (#217).
+                    NoteFolderMirror.writeNoteAndStamp(
+                        appContext,
+                        uri,
+                        note,
+                        settings.syncFileExtension,
+                        settings.mirrorMetadata(),
+                        settings.keepsFileNames
+                    ) { stamped -> viewModel.stampMirrored(stamped) }
+                }
+            }
+        }
+    }
+    fun moveToTrash(noteIds: List<String>) {
+        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        viewModel.moveToTrash(noteIds)
+    }
 
     // Locked notes are private by definition, so this screen raises FLAG_SECURE
     // regardless of the global screenshot-protection setting — otherwise their
@@ -121,7 +185,45 @@ fun LockedNotesScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            if (selecting) {
+                val pickedIds = picked.map { it.id }
+                SelectionTopAppBar(
+                    count = picked.size,
+                    onClose = { selection.clear() },
+                    actions = {
+                        IconTooltip(stringResource(R.string.select_all)) {
+                            IconButton(
+                                enabled = picked.size < lockedNotes.size,
+                                onClick = { selection.selectAll(lockedNotes.map { it.id }) }
+                            ) {
+                                Icon(Icons.Default.SelectAll, contentDescription = stringResource(R.string.select_all))
+                            }
+                        }
+                        IconTooltip(stringResource(R.string.remove_from_locked)) {
+                            IconButton(
+                                enabled = picked.isNotEmpty(),
+                                onClick = {
+                                    removeLock(pickedIds)
+                                    selection.clear()
+                                }
+                            ) {
+                                Icon(Icons.Filled.LockOpen, contentDescription = stringResource(R.string.remove_from_locked))
+                            }
+                        }
+                        IconTooltip(stringResource(R.string.move_to_trash)) {
+                            IconButton(
+                                enabled = picked.isNotEmpty(),
+                                onClick = {
+                                    moveToTrash(pickedIds)
+                                    selection.clear()
+                                }
+                            ) {
+                                Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.move_to_trash))
+                            }
+                        }
+                    }
+                )
+            } else TopAppBar(
                 title = { Text(stringResource(R.string.locked_notes_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -160,8 +262,12 @@ fun LockedNotesScreen(
                     }
                 )
                 else -> LockedNotesList(
-                    viewModel = viewModel,
-                    onNoteClick = onNoteClick
+                    lockedNotes = lockedNotes,
+                    layout = appSettings.notesLayout,
+                    selection = selection,
+                    onNoteClick = onNoteClick,
+                    onRemoveLock = { removeLock(listOf(it)) },
+                    onMoveToTrash = { moveToTrash(listOf(it)) }
                 )
             }
         }
@@ -388,15 +494,14 @@ private fun UnlockGate(
 
 @Composable
 private fun LockedNotesList(
-    viewModel: LockedNotesViewModel,
-    onNoteClick: (String) -> Unit
+    lockedNotes: List<Note>,
+    layout: NotesLayout,
+    selection: NoteSelection,
+    onNoteClick: (String) -> Unit,
+    onRemoveLock: (String) -> Unit,
+    onMoveToTrash: (String) -> Unit
 ) {
-    val lockedNotes by viewModel.lockedNotes.collectAsState()
     val haptics = LocalHapticFeedback.current
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val settingsRepository = remember { AppSettingsRepository(context.applicationContext) }
-    val appSettings by settingsRepository.settings.collectAsState(initial = AppSettings())
 
     if (lockedNotes.isEmpty()) {
         EmptyState(
@@ -412,45 +517,18 @@ private fun LockedNotesList(
             LockedNoteRow(
                 note = note,
                 tile = tile,
+                checked = if (selection.active) note.id in selection.ids else null,
+                onToggle = { selection.toggle(note.id) },
+                onSelect = { selection.start(note.id) },
                 onClick = { onNoteClick(note.id) },
-                onRemoveLock = {
-                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                    viewModel.removeLock(note.id)
-                    // Locking deleted the note's mirror file, so unlocking has to
-                    // put it back — otherwise the note would stay missing from the
-                    // sync folder until its next edit (#156).
-                    appSettings.syncFolderUriOrNull()?.let { uri ->
-                        scope.launch {
-                            withContext(Dispatchers.IO) {
-                                // Re-mirror with the user's chosen extension, not
-                                // writeNote's .md default — otherwise unlocking a
-                                // note always rewrote it as .md even when .txt was
-                                // selected (#181). writeNoteAndStamp so the note
-                                // does not stay "locally edited since last import"
-                                // and turn the next remote edit into a conflict
-                                // copy (#217).
-                                NoteFolderMirror.writeNoteAndStamp(
-                                    context,
-                                    uri,
-                                    note.copy(locked = false),
-                                    appSettings.syncFileExtension,
-                                    appSettings.mirrorMetadata(),
-                                    appSettings.keepsFileNames
-                                ) { stamped -> viewModel.stampMirrored(stamped) }
-                            }
-                        }
-                    }
-                },
-                onMoveToTrash = {
-                    haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                    viewModel.moveToTrash(note.id)
-                },
+                onRemoveLock = { onRemoveLock(note.id) },
+                onMoveToTrash = { onMoveToTrash(note.id) },
                 onLongPress = {
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                 }
             )
         }
-        when (appSettings.notesLayout) {
+        when (layout) {
             NotesLayout.LIST -> LazyColumn(modifier = Modifier.fillMaxSize()) {
                 items(lockedNotes, key = { it.id }) { note -> noteItem(note, false) }
             }
@@ -475,6 +553,10 @@ private fun LockedNoteRow(
     // A grid tile (#644) rather than a full-width row: a filled card like the
     // Notes list's grid, with room for a second title line and more excerpt.
     tile: Boolean,
+    // Null outside a selection; otherwise whether this note is picked (#799).
+    checked: Boolean?,
+    onToggle: () -> Unit,
+    onSelect: () -> Unit,
     onClick: () -> Unit,
     onRemoveLock: () -> Unit,
     onMoveToTrash: () -> Unit,
@@ -496,25 +578,30 @@ private fun LockedNoteRow(
                 )
                 .clip(MaterialTheme.shapes.medium)
                 .background(
-                    if (tile) {
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
-                    } else {
-                        Color.Transparent
+                    when {
+                        checked == true -> MaterialTheme.colorScheme.secondaryContainer
+                        tile -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
+                        else -> Color.Transparent
                     }
                 )
                 .combinedClickable(
-                    onClick = onClick,
+                    onClick = { if (checked != null) onToggle() else onClick() },
                     onLongClick = {
                         onLongPress()
-                        menuExpanded = true
+                        // While selecting, a long press picks like a tap does.
+                        if (checked != null) onToggle() else menuExpanded = true
                     }
                 )
                 .padding(12.dp)
+                .semantics(mergeDescendants = true) {
+                    if (checked != null) selected = checked
+                }
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                if (checked != null) SelectionMark(checked, size = if (tile) 18.dp else 20.dp)
                 val title = note.title.ifEmpty { stringResource(R.string.untitled) }
                 if (tile) {
                     // Every tile the same height, as in the notes grid (#674):
@@ -561,6 +648,14 @@ private fun LockedNoteRow(
             expanded = menuExpanded,
             onDismissRequest = { menuExpanded = false }
         ) {
+            DropdownMenuItem(
+                leadingIcon = { Icon(Icons.Outlined.CheckCircle, contentDescription = null) },
+                text = { Text(stringResource(R.string.select)) },
+                onClick = {
+                    menuExpanded = false
+                    onSelect()
+                }
+            )
             DropdownMenuItem(
                 leadingIcon = { Icon(Icons.Filled.LockOpen, contentDescription = null) },
                 text = { Text(stringResource(R.string.remove_from_locked)) },

@@ -8,12 +8,15 @@ import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.lifecycle.Lifecycle
 import com.markleaf.notes.core.text.NoteTitleSource
@@ -191,6 +194,67 @@ class LockedNotesSessionTest {
         waitForRoute(NavRoutes.LOCKED)
         waitForPasscodePrompt()
         assertEquals(false, isShown(hidden))
+    }
+
+    private fun lockAnother(): Pair<String, String> {
+        val id = UUID.randomUUID().toString()
+        val title = "Second ${id.take(8)}"
+        runBlocking { repo.createNote(note(id, title, locked = true)) }
+        return id to title
+    }
+
+    private fun pickBoth(second: String) {
+        composeRule.onNodeWithText(hidden).performTouchInput { longClick() }
+        composeRule.onNodeWithText(context.getString(R.string.select)).performClick()
+        composeRule.onNodeWithText(second).performClick()
+        waitForText(context.resources.getQuantityString(R.plurals.notes_selected, 2, 2))
+    }
+
+    /** #799: picking opens nothing, and one tap takes every picked note out. */
+    @Test
+    fun pickedNotesLeaveLockedTogether() {
+        val (secondId, second) = lockAnother()
+        showHost()
+        openLockedNotes()
+        pickBoth(second)
+        assertEquals(false, isShown("$second body"))
+
+        composeRule.onNodeWithContentDescription(context.getString(R.string.remove_from_locked)).performClick()
+
+        composeRule.waitUntil(TIMEOUT_MS) {
+            composeRule.waitForIdle()
+            runBlocking { listOf(lockedId, secondId).all { repo.getNote(it)?.locked == false } }
+        }
+        waitForText(context.getString(R.string.locked_notes_title))
+    }
+
+    @Test
+    fun pickedNotesGoToTheTrashTogether() {
+        val (secondId, second) = lockAnother()
+        showHost()
+        openLockedNotes()
+        pickBoth(second)
+
+        composeRule.onNodeWithContentDescription(context.getString(R.string.move_to_trash)).performClick()
+
+        composeRule.waitUntil(TIMEOUT_MS) {
+            composeRule.waitForIdle()
+            runBlocking { listOf(lockedId, secondId).all { repo.getNote(it)?.trashed == true } }
+        }
+    }
+
+    /** The selection is saved state; its bar must not come back over the prompt. */
+    @Test
+    fun aSelectionIsNotShownBeforeThePasscode() {
+        val (_, second) = lockAnother()
+        showHost()
+        openLockedNotes()
+        pickBoth(second)
+        restartProcess()
+
+        waitForPasscodePrompt()
+        assertEquals(false, isShown(context.resources.getQuantityString(R.plurals.notes_selected, 2, 2)))
+        waitForText(context.getString(R.string.locked_notes_title))
     }
 
     /** Saved state from an earlier version of the app looks like a fresh visit. */

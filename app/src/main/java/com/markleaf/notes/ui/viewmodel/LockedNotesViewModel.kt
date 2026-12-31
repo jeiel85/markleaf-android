@@ -29,16 +29,24 @@ class LockedNotesViewModel(
         }
     }
 
-    /** Take the note back out of the Locked space, into the normal notes list. */
-    fun removeLock(noteId: String) {
-        viewModelScope.launch {
-            noteRepository.setLocked(noteId, false)
-        }
-    }
+    /**
+     * Takes [noteIds] back out of the Locked space, into the normal notes list.
+     * Suspends until they are out, so a caller that then writes them to the
+     * sync folder reads them unlocked.
+     */
+    suspend fun removeLock(noteIds: Collection<String>) = noteRepository.setLocked(noteIds, false)
 
-    fun moveToTrash(noteId: String) {
+    /**
+     * The note as it is now, or null when it must not be written to the sync
+     * folder: locked again, in the trash, or gone. Asked for each note of a
+     * batch just before its write, which can be a while after it was unlocked.
+     */
+    suspend fun unlockedNote(noteId: String): Note? =
+        noteRepository.getNote(noteId)?.takeIf { !it.locked && !it.trashed }
+
+    fun moveToTrash(noteIds: Collection<String>) {
         viewModelScope.launch {
-            noteRepository.moveToTrash(noteId)
+            noteRepository.moveToTrash(noteIds)
         }
     }
 
@@ -48,12 +56,13 @@ class LockedNotesViewModel(
      * last import" for ever and the next newer file from another device becomes
      * a conflict copy instead of a clean overwrite (#217).
      *
-     * Safe to interleave with [removeLock]: that one updates the `locked` column
-     * on its own, so neither write can clobber the other's field.
+     * Only the stamp is taken from [note]; the rest of the row is read again.
+     * A note edited since the write is left unstamped, because the folder does
+     * not hold that version.
      */
-    fun stampMirrored(note: Note) {
-        viewModelScope.launch {
-            noteRepository.updateNote(note)
-        }
+    suspend fun stampMirrored(note: Note) {
+        val current = noteRepository.getNote(note.id) ?: return
+        if (current.updatedAt != note.updatedAt) return
+        noteRepository.updateNote(current.copy(lastImportedAt = note.lastImportedAt))
     }
 }

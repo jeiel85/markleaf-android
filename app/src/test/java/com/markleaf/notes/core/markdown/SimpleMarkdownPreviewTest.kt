@@ -531,4 +531,16 @@ class SimpleMarkdownPreviewTest {
 
         assertEquals(listOf(0, 0), lines.map { it.blankLinesAbove })
     }
+
+    /** #794: a quote after a table keeps the space a paragraph there does. */
+    @Test
+    fun extraBlankLinesBetweenATableAndAQuoteAreKept() {
+        val table = "| a | b |\n| - | - |\n| 1 | 2 |"
+
+        val quote = SimpleMarkdownPreview.parse("$table\n\n\n\n> quoted")
+        val paragraph = SimpleMarkdownPreview.parse("$table\n\n\n\nplain")
+
+        assertEquals(2, quote.last().blankLinesAbove)
+        assertEquals(2, paragraph.last().blankLinesAbove)
+    }
 }

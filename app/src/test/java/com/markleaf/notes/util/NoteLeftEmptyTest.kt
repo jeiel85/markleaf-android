@@ -8,6 +8,7 @@ import com.markleaf.notes.data.repository.LocalNoteRepository
 import com.markleaf.notes.data.settings.AppSettingsRepository
 import com.markleaf.notes.data.settings.InMemoryPreferencesDataStore
 import com.markleaf.notes.domain.model.Note
+import com.markleaf.notes.ui.viewmodel.UntouchedNewNotes
 import java.io.File
 import java.time.Instant
 import kotlinx.coroutines.test.runTest
@@ -49,6 +50,7 @@ class NoteLeftEmptyTest {
 
     @After
     fun tearDown() {
+        UntouchedNewNotes.clearForTest()
         db.close()
     }
 
@@ -69,6 +71,61 @@ class NoteLeftEmptyTest {
 
     private suspend fun discard(opening: String? = null): Boolean =
         NoteLeftEmpty.discard(context, repository, settings, opening)
+
+    /**
+     * What the notes list drew at each step of a start: the recorded note's
+     * blank row must not be in any of them (#782). The last list the view model
+     * read is filtered again, as it is on every tick, because the delete
+     * reaches the list after [NoteLeftEmpty.discard] returns.
+     */
+    @Test
+    fun `the abandoned note is not listed before or right after the delete`() = runTest {
+        heldEmpty(cleared("cut"))
+        val firstRead = listOf(cleared("cut"), cleared("other"))
+
+        NoteLeftEmpty.hideUntilDiscard(settings)
+        assertEquals(listOf("other"), UntouchedNewNotes.withoutUntouched(firstRead).map { it.id })
+
+        assertTrue(discard())
+        assertEquals(listOf("other"), UntouchedNewNotes.withoutUntouched(firstRead).map { it.id })
+    }
+
+    @Test
+    fun `a note the start keeps is listed again`() = runTest {
+        heldEmpty(cleared("pinned").copy(pinned = true))
+        val rows = listOf(cleared("pinned"))
+
+        NoteLeftEmpty.hideUntilDiscard(settings)
+        assertEquals(emptyList<Note>(), UntouchedNewNotes.withoutUntouched(rows))
+        assertFalse(discard())
+
+        assertEquals(rows, UntouchedNewNotes.withoutUntouched(rows))
+    }
+
+    /** Rotated behind the app lock: the host that decides was never composed. */
+    @Test
+    fun `an activity recreated before the check lists the note again`() = runTest {
+        NoteLeftEmpty.claimFirstActivity()
+        heldEmpty(cleared("cut"))
+        val rows = listOf(cleared("cut"))
+        NoteLeftEmpty.hideUntilDiscard(settings)
+        assertEquals(emptyList<Note>(), UntouchedNewNotes.withoutUntouched(rows))
+
+        assertFalse(NoteLeftEmpty.claimFirstActivity())
+
+        assertEquals(rows, UntouchedNewNotes.withoutUntouched(rows))
+    }
+
+    /** Killed inside the autosave's debounce, the row still holds its text. */
+    @Test
+    fun `a recorded note that holds text is listed from the first draw`() = runTest {
+        val written = cleared("written").copy(contentMarkdown = "3", title = "3")
+        heldEmpty(written)
+
+        NoteLeftEmpty.hideUntilDiscard(settings)
+
+        assertEquals(listOf(written), UntouchedNewNotes.withoutUntouched(listOf(written)))
+    }
 
     @Test
     fun `the note a killed editor was holding empty is deleted and forgotten`() = runTest {

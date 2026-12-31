@@ -4,6 +4,21 @@ All notable changes to Markleaf are documented in this file. This English editio
 
 > 💬 **Questions or feedback?** Start a thread in [GitHub Discussions](https://github.com/jeiel85/markleaf-android/discussions). Bug reports still belong in [Issues](https://github.com/jeiel85/markleaf-android/issues).
 
+## v2.80.0 - Archive grid, device info and larger widget text - 2026-12-31
+
+This week: the Archive follows the grid layout, Settings → About shows your device details with a copy button for bug reports, the Single Note widget has two larger text sizes, and long-pressing an icon button in the top bars or on the "+" button shows its name. Fixed: an "Untitled" tile flashed in the list after a new note was cleared, the app drew its first moment with default settings, and the app lock, Locked notes and screenshot protection were tightened. No new permissions, and notes are stored as before.
+
+### Added
+- **The Archive as a grid.** In grid layout the Archive shows tiles like the notes list, the Locked notes and the Trash. Tap, long-press, selection and sort work as in the list. In list layout nothing changes. Thanks to @nichousha123 for the idea. (#787)
+- **Device info on the About page.** Settings → About has a Device group with the phone's maker and model, Android version, screen resolution and screen size. **Copy device info** copies those lines and the app version as plain text, ready to paste into a bug report. It reads only what the phone reports about itself and sends nothing anywhere. Thanks to @nichousha123 for the idea. (#781)
+- **Two larger text sizes for the Single Note widget.** Huge (1.5×) and Giant (1.75×) come after Extra large. The size choices on the widget's setup screen now scroll with the note list. Existing widgets keep their size, and the editor's text size is unchanged. Thanks to @gab-cab for the idea. (#783)
+- **Button names on long press.** Long-pressing an icon-only button in the notes list, Archive, Trash and editor top bars, the selection bars, or the "+" and tag-drawer buttons shows its name. The editor's Preview / Edit button is left out, because its long press already locks the view mode. Thanks to @nichousha123 for the idea. (#786)
+
+### Fixed
+- **No "Untitled" tile flashes after a new note is cleared.** Typing in a new note, deleting the text and going back no longer shows an empty tile in the list for a moment. Thanks to @nichousha123 for the report. (#782)
+- **The app opens with your saved settings.** The main screen and the widget setup screen no longer show the default settings for a moment before your own. (#793)
+- **App lock, Locked notes and screenshot protection.** Unlocked Locked notes lock again when the app restarts. An editor open on a locked note always blocks screenshots, and the widget setup screen follows the screenshot protection setting. The app lock accepts the phone's screen lock (PIN, pattern or password) when the fingerprint or face sensor does not answer, and keeps its state across a rotation. A name being typed for a locked note is saved when the app goes to the background. (#795, #796)
+
 ## v2.79.0 - Photo tiles, table rows on Enter and tags that start with a digit - 2026-12-24
 
 This week: a note that opens with a photo shows it on its grid tile, Enter at the end of a table row adds the next row, tags such as `#2024-plan` work, and the Trash shows how many notes it holds. Fixed: Serif and Monospace did nothing on phones with a changed system font style, an empty "Untitled" note could stay behind after the app was closed from the recent apps, tags in a note shared from another app did not show up, and three smaller display problems. No new permissions, and notes are stored as before.

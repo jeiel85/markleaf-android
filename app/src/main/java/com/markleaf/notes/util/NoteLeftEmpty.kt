@@ -8,6 +8,7 @@ import com.markleaf.notes.data.settings.AppSettingsRepository
 import com.markleaf.notes.data.sync.syncFolderUriOrNull
 import com.markleaf.notes.domain.model.Note
 import com.markleaf.notes.domain.repository.NoteRepository
+import com.markleaf.notes.ui.viewmodel.UntouchedNewNotes
 import com.markleaf.notes.widget.WidgetRefresh
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CancellationException
@@ -67,6 +68,23 @@ internal object NoteLeftEmpty {
     }
 
     /**
+     * Keeps the recorded note's blank row out of the notes list until [discard]
+     * has decided about it (#782). Runs before anything is composed, so the
+     * list's first draw already leaves it out; hiding it from [discard] itself
+     * would race the list's own first query.
+     */
+    suspend fun hideUntilDiscard(settingsRepository: AppSettingsRepository) {
+        try {
+            settingsRepository.noteHeldEmpty()?.let(UntouchedNewNotes::awaitStartCheck)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (error: Exception) {
+            // Only the look of the first moment is at stake; the start goes on.
+            if (BuildConfig.DEBUG) Log.d("NoteLeftEmpty", "could not read the record", error)
+        }
+    }
+
+    /**
      * Deletes the recorded note if it [isStillEmpty], and forgets the record.
      * Returns whether a note was deleted.
      *
@@ -86,6 +104,7 @@ internal object NoteLeftEmpty {
         settingsRepository: AppSettingsRepository,
         opening: String? = null
     ): Boolean {
+        var deleted = false
         return try {
             val id = settingsRepository.noteHeldEmpty() ?: return false
             if (id == opening) return false
@@ -98,6 +117,7 @@ internal object NoteLeftEmpty {
             withContext(NonCancellable) {
                 if (deleting) {
                     repository.deleteForever(id)
+                    deleted = true
                     withContext(Dispatchers.IO) { AttachmentManager.deleteAllForNote(context, id) }
                     WidgetRefresh.notesChanged(context)
                 }
@@ -111,6 +131,10 @@ internal object NoteLeftEmpty {
             // not stop the launch over a note nobody was trying to keep.
             if (BuildConfig.DEBUG) Log.d("NoteLeftEmpty", "discard failed", error)
             false
+        } finally {
+            // Not after a delete: the list may still hold the row it read
+            // before, and listing that again is the flash this avoids.
+            if (!deleted) UntouchedNewNotes.keptByStartCheck()
         }
     }
 }

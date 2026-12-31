@@ -47,6 +47,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.Instant
@@ -257,8 +258,14 @@ class MainActivity : FragmentActivity() {
                 // created with text in it, as a shared one is (#755).
                 MarkleafViewModelFactory(LocalNoteRepository(database), NoteImporter(database)::index)
             }
-            // Nothing is composed until the stored settings are known.
-            val appSettings = storedSettingsOrNull(settingsRepository.settings) ?: return@setContent
+            // Nothing is composed until the stored settings are known, nor
+            // until the list knows which blank note to leave out (#782).
+            val storedSettings = remember {
+                settingsRepository.settings.onStart {
+                    if (discardNoteLeftEmpty) NoteLeftEmpty.hideUntilDiscard(settingsRepository)
+                }
+            }
+            val appSettings = storedSettingsOrNull(storedSettings) ?: return@setContent
             val systemDark = isSystemInDarkTheme()
             MarkleafTheme(
                 darkTheme = when (appSettings.themeMode) {

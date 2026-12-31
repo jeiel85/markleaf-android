@@ -6,6 +6,7 @@ import com.markleaf.notes.core.text.NoteTitleSource
 import com.markleaf.notes.core.text.TitleExtractor
 import com.markleaf.notes.domain.model.Note
 import com.markleaf.notes.domain.repository.NoteRepository
+import com.markleaf.notes.util.NoteLeftEmpty
 import com.markleaf.notes.util.TagParser
 import com.markleaf.notes.util.TrashPurge
 import kotlinx.coroutines.flow.Flow
@@ -282,6 +283,11 @@ internal object UntouchedNewNotes {
     // Hidden whatever the row says: inside the autosave's debounce it still
     // holds the text that was just cleared.
     private val heldEmpty: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+    // The note the last process was killed holding empty, until the start has
+    // decided about it. See [awaitStartCheck].
+    @Volatile
+    private var awaitingStartCheck: String? = null
     private val released = MutableStateFlow(0)
 
     /** Ticks when a note is hidden or listed here, so a list re-filters without a new row. */
@@ -318,9 +324,30 @@ internal object UntouchedNewNotes {
         if (ids.remove(id) || wasHeldEmpty) released.update { it + 1 }
     }
 
+    /**
+     * [id] is the note a killed process was holding empty, which this start is
+     * about to look at and usually delete ([NoteLeftEmpty]). Its blank row is
+     * left out from the list's first draw on, or it showed for a moment before
+     * the delete landed (#782). Only while the row is blank: anything written
+     * in it is listed whether or not the check ever runs.
+     */
+    fun awaitStartCheck(id: String) {
+        awaitingStartCheck = id
+        released.update { it + 1 }
+    }
+
+    /** The start keeps the note it looked at, so its row is listed as before. */
+    fun keptByStartCheck() {
+        if (awaitingStartCheck == null) return
+        awaitingStartCheck = null
+        released.update { it + 1 }
+    }
+
     fun withoutUntouched(notes: List<Note>): List<Note> {
-        if (ids.isEmpty() && heldEmpty.isEmpty()) return notes
+        val awaiting = awaitingStartCheck
+        if (ids.isEmpty() && heldEmpty.isEmpty() && awaiting == null) return notes
         return notes.filter { note ->
+            if (note.id == awaiting && NoteLeftEmpty.isStillEmpty(note)) return@filter false
             if (note.id in heldEmpty) return@filter false
             if (note.id !in ids) return@filter true
             if (!isUntouched(note)) {
@@ -349,5 +376,6 @@ internal object UntouchedNewNotes {
         ids.clear()
         firstVisit.clear()
         heldEmpty.clear()
+        awaitingStartCheck = null
     }
 }

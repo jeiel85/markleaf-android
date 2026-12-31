@@ -35,9 +35,12 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
@@ -263,34 +266,43 @@ fun MarkdownPreviewList(
     val visibleLines = remember(scaledLines, visibleIndices) {
         visibleIndices.map { scaledLines[it] }
     }
-    // Footnote ref → def: clicking a superscript `[^N]` scrolls the matching
-    // `[^N]: …` definition row into view. If no matching def exists in the
-    // current preview, the click is a silent no-op (better than crashing or
-    // jumping to a wrong section). Looked up in visibleLines, not lines: the
-    // index this scrolls to is a LazyColumn item index, and the list actually
-    // laid out there is the filtered one.
-    // `[text](#heading)`: scroll to that heading, the way a page jumps to an
-    // anchor. It used to fall through to the browser as `https://#heading`.
-    // Slugs are counted over every row, collapsed or not, so a duplicate
-    // heading's `-1` suffix matches what GitHub gives it; a target inside a
-    // collapsed section is not laid out and the tap does nothing.
-    // Remembered: it is handed down through a CompositionLocal, and a fresh
-    // lambda on every recomposition would re-run every row that reads it.
-    val onAnchorClick: (String) -> Unit = remember(scaledLines, visibleIndices, listState, scope) {
-        onAnchorClick@{ fragment ->
-            val lineIndex = findHeadingAnchorIndex(scaledLines, fragment)
-            val target = visibleIndices.indexOf(lineIndex)
-            if (lineIndex < 0 || target < 0) return@onAnchorClick
+    // Footnote ref → def and `[text](#heading)` anchor jumps: both look up
+    // targets in the full [scaledLines] list so a target inside a collapsed
+    // `<details>` or `Completed` section can be expanded first and scrolled
+    // into view once the LazyColumn lays out the newly visible rows.
+    // Remembered: `onAnchorClick` is handed down through a CompositionLocal,
+    // and a fresh lambda on every recomposition would re-run every row that
+    // reads it.
+    val jumpToLine: (Int) -> Unit = remember(
+        scaledLines,
+        toggledSectionIds,
+        onToggleSection,
+        listState,
+        scope
+    ) {
+        jumpToLine@{ lineIndex ->
+            val jump = resolveCollapsedJump(scaledLines, toggledSectionIds, lineIndex)
+                ?: return@jumpToLine
+            jump.idsToToggle.forEach(onToggleSection)
             scope.launch {
-                listState.animateScrollToItem(target)
+                if (jump.idsToToggle.isNotEmpty()) {
+                    withTimeoutOrNull(1_000) {
+                        snapshotFlow { listState.layoutInfo.totalItemsCount }
+                            .first { it == jump.expectedTotalItems }
+                    }
+                }
+                listState.animateScrollToItem(jump.visibleIndex)
             }
         }
     }
-    val onFootnoteRefClick: (String) -> Unit = onFootnoteRefClick@{ label ->
-        val targetIndex = findFootnoteDefIndex(visibleLines, label)
-        if (targetIndex < 0) return@onFootnoteRefClick
-        scope.launch {
-            listState.animateScrollToItem(targetIndex)
+    val onAnchorClick: (String) -> Unit = remember(scaledLines, jumpToLine) {
+        { fragment ->
+            jumpToLine(findHeadingAnchorIndex(scaledLines, fragment))
+        }
+    }
+    val onFootnoteRefClick: (String) -> Unit = remember(scaledLines, jumpToLine) {
+        { label ->
+            jumpToLine(findFootnoteDefIndex(scaledLines, label))
         }
     }
     // Preview text is selectable (#386). Before this, copying a sentence out of
@@ -1043,6 +1055,7 @@ private fun PreviewLineContent(
             CompositionLocalProvider(LocalPreviewFindHighlight provides highlight) {
                 CollapsibleSummaryRow(
                     text = line.text.ifEmpty { stringResource(R.string.collapsible_section_default_summary) },
+                    completedTaskCount = line.completedTaskCount,
                     expanded = expanded,
                     position = id?.let { LocalSummaryPositions.current[it] },
                     onClick = { id?.let(onToggleSection) }
@@ -1059,6 +1072,7 @@ private fun PreviewLineContent(
 @Composable
 private fun CollapsibleSummaryRow(
     text: String,
+    completedTaskCount: Int? = null,
     expanded: Boolean,
     position: SummaryPosition?,
     onClick: () -> Unit
@@ -1098,6 +1112,15 @@ private fun CollapsibleSummaryRow(
             fontWeight = FontWeight.SemiBold,
             color = previewAccent(MaterialTheme.colorScheme.onSurface)
         )
+        if (completedTaskCount != null) {
+            val countSuffix = " ($completedTaskCount)"
+            Text(
+                text = countSuffix,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = previewAccent(MaterialTheme.colorScheme.onSurfaceVariant)
+            )
+        }
     }
 }
 
@@ -1902,6 +1925,36 @@ private fun percentDecode(text: String): String {
     return bytes.toString(Charsets.UTF_8.name())
 }
 
+internal data class CollapsedJumpTarget(
+    val visibleIndex: Int,
+    val idsToToggle: Set<Int>,
+    val expectedTotalItems: Int
+)
+
+/**
+ * Resolves a jump to [lineIndex] in the full [lines] list, computing which
+ * enclosing `<details>` or `Completed` sections must be toggled open first so
+ * the target row becomes visible. Returns null when [lineIndex] is out of
+ * bounds or unreachable.
+ */
+internal fun resolveCollapsedJump(
+    lines: List<PreviewLine>,
+    toggledSectionIds: Set<Int>,
+    lineIndex: Int
+): CollapsedJumpTarget? {
+    if (lineIndex !in lines.indices) return null
+    val expanded = expandSectionsFor(lines, toggledSectionIds, lineIndex)
+    val targetVisibleIndices = visiblePreviewLineIndices(lines, expanded)
+    val visibleIndex = targetVisibleIndices.indexOf(lineIndex)
+    if (visibleIndex < 0) return null
+    val idsToToggle = (expanded - toggledSectionIds) + (toggledSectionIds - expanded)
+    return CollapsedJumpTarget(
+        visibleIndex = visibleIndex,
+        idsToToggle = idsToToggle,
+        expectedTotalItems = targetVisibleIndices.size
+    )
+}
+
 /**
  * Returns the index of the first `FOOTNOTE_DEF` line whose label matches [label],
  * or -1 if none. Lifted out of [MarkdownPreviewList] so it can be unit-tested.
@@ -1980,6 +2033,7 @@ data class TocHeading(
  */
 internal fun extractHeadings(lines: List<PreviewLine>): List<TocHeading> =
     lines.mapIndexedNotNull { index, line ->
+        if (line.isCompletedSection) return@mapIndexedNotNull null
         val level = when (line.type) {
             PreviewLineType.H1 -> 1
             PreviewLineType.H2 -> 2

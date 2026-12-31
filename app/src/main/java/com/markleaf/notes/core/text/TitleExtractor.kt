@@ -65,6 +65,16 @@ object TitleExtractor {
         trimmed.startsWith("#") && trimmed.length > 1 && (trimmed[1] == ' ' || trimmed[1] == '#')
 
     /**
+     * 0-based index of the line that title extraction consumes for [content],
+     * or -1 when [content] is blank or [source] names the note by hand
+     * ([NoteTitleSource.FILE_NAME]).
+     */
+    fun titleLineIndex(content: String, source: NoteTitleSource): Int {
+        if (content.isBlank() || source.isNamedByHand) return -1
+        return titleLineIndex(content.lines(), source)
+    }
+
+    /**
      * Index of the line that title extraction consumes, or -1 when there is
      * none. Shared by [extractTitle] and [generateExcerpt] so the excerpt never
      * repeats the line already shown as the note title — under either [source].

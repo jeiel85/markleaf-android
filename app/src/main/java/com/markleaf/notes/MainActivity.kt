@@ -12,7 +12,11 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.fragment.app.FragmentActivity
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -47,7 +51,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.Instant
@@ -258,14 +261,16 @@ class MainActivity : FragmentActivity() {
                 // created with text in it, as a shared one is (#755).
                 MarkleafViewModelFactory(LocalNoteRepository(database), NoteImporter(database)::index)
             }
-            // Nothing is composed until the stored settings are known, nor
-            // until the list knows which blank note to leave out (#782).
-            val storedSettings = remember {
-                settingsRepository.settings.onStart {
-                    if (discardNoteLeftEmpty) NoteLeftEmpty.hideUntilDiscard(settingsRepository)
-                }
+            // Nothing is composed until the stored settings are known.
+            val appSettings = storedSettingsOrNull(settingsRepository.settings) ?: return@setContent
+            // Nor, on the start that may delete a blank note, until the list
+            // knows to leave that note out of its first draw (#782).
+            var listReady by remember { mutableStateOf(!discardNoteLeftEmpty) }
+            LaunchedEffect(Unit) {
+                if (!listReady) NoteLeftEmpty.hideUntilDiscard(settingsRepository)
+                listReady = true
             }
-            val appSettings = storedSettingsOrNull(storedSettings) ?: return@setContent
+            if (!listReady) return@setContent
             val systemDark = isSystemInDarkTheme()
             MarkleafTheme(
                 darkTheme = when (appSettings.themeMode) {

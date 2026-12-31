@@ -102,6 +102,20 @@ class NoteLeftEmptyTest {
         assertEquals(rows, UntouchedNewNotes.withoutUntouched(rows))
     }
 
+    /** Rotated behind the app lock: the host that decides was never composed. */
+    @Test
+    fun `an activity recreated before the check lists the note again`() = runTest {
+        NoteLeftEmpty.claimFirstActivity()
+        heldEmpty(cleared("cut"))
+        val rows = listOf(cleared("cut"))
+        NoteLeftEmpty.hideUntilDiscard(settings)
+        assertEquals(emptyList<Note>(), UntouchedNewNotes.withoutUntouched(rows))
+
+        assertFalse(NoteLeftEmpty.claimFirstActivity())
+
+        assertEquals(rows, UntouchedNewNotes.withoutUntouched(rows))
+    }
+
     /** Killed inside the autosave's debounce, the row still holds its text. */
     @Test
     fun `a recorded note that holds text is listed from the first draw`() = runTest {

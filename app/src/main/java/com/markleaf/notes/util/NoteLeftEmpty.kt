@@ -45,8 +45,17 @@ internal object NoteLeftEmpty {
      * of a process, started without saved state, has neither behind it. Called
      * on every creation, restored ones included, so that a process whose first
      * activity was a restored one never qualifies later.
+     *
+     * A later activity also ends a check the first one never got to: rotated
+     * behind the app lock, it is recreated before the host that runs [discard]
+     * was ever composed. Its note is kept until the next start, so it must not
+     * stay hidden from the list ([hideUntilDiscard], #782).
      */
-    fun claimFirstActivity(): Boolean = noActivityYet.getAndSet(false)
+    fun claimFirstActivity(): Boolean {
+        val first = noActivityYet.getAndSet(false)
+        if (!first) UntouchedNewNotes.keptByStartCheck()
+        return first
+    }
 
     /**
      * Whether [note] still holds nothing and nothing has been decided about it.

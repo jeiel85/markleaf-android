@@ -1869,7 +1869,7 @@ internal fun findHeadingAnchorIndex(lines: List<PreviewLine>, fragment: String):
     if (wanted.isEmpty()) return -1
     val seen = HashMap<String, Int>()
     lines.forEachIndexed { index, line ->
-        if (line.type !in HEADING_TYPES) return@forEachIndexed
+        if (line.type !in HEADING_TYPES && !line.isCompletedSection) return@forEachIndexed
         val base = headingSlug(line.text)
         val count = seen[base] ?: 0
         seen[base] = count + 1

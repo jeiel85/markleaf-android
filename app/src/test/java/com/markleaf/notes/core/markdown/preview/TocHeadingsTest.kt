@@ -151,4 +151,19 @@ class TocHeadingsTest {
         assertEquals(setOf(sectionId), jump!!.idsToToggle)
         assertEquals(targetLine, jump.visibleIndex)
     }
+
+    @Test
+    fun `findHeadingAnchorIndex ignores regular details summary named Completed`() {
+        val md = """
+            <details>
+            <summary>Completed</summary>
+
+            hidden
+            </details>
+
+            ## Real Heading
+        """.trimIndent()
+        val lines = SimpleMarkdownPreview.parse(md)
+        assertEquals(-1, findHeadingAnchorIndex(lines, "completed"))
+    }
 }

@@ -1,6 +1,7 @@
 package com.markleaf.notes.core.markdown
 
 import com.markleaf.notes.core.text.NoteTitleSource
+import org.commonmark.node.Heading
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -336,9 +337,14 @@ class TaskReorganizerTest {
     @Test
     fun `PER_HEADING recognizes Setext headings, creates ATX section, and reuses Setext Completed`() {
         val createUnderSetext = "Tasks\n=====\n- [x] Done\n- [ ] Open\n"
+        assertNoOp(createUnderSetext, 2, modifyConfig())
         assertEquals(
             "Tasks\n=====\n- [ ] Open\n\n## Completed\n- [x] Done\n",
-            TaskReorganizer.reorganizeAfterToggle(createUnderSetext, 2, modifyConfig()).markdown
+            TaskReorganizer.reorganizeAfterToggle(
+                createUnderSetext,
+                2,
+                modifyConfig(titleSource = NoteTitleSource.FIRST_LINE)
+            ).markdown
         )
 
         val reuseSetext = "Tasks\n-----\n- [x] Done\n\nCompleted\n---------\n- [x] Old\n"
@@ -671,6 +677,161 @@ class TaskReorganizerTest {
 
         val forceOff = "---\nmarkleaf_auto_move_completed: false\n---\n## Sprint\n- [x] A\n"
         assertNoOp(forceOff, 4, modifyConfig())
+    }
+
+    // endregion
+
+    // region Regression tests (#262)
+
+    @Test
+    fun `normalizes leading indentation when moving into and back out of Completed`() {
+        val markdown = buildString {
+            append("## Tasks\n")
+            append("  - [x] Send\n")
+            append("    - [ ] Sub\n")
+            append("    continuation\n")
+            append("\n")
+            append("### Completed\n")
+            append("- [x] Old\n")
+        }
+        val moved = TaskReorganizer.reorganizeAfterToggle(markdown, 1, modifyConfig())
+        assertTrue(moved.moved)
+        assertEquals(
+            buildString {
+                append("## Tasks\n")
+                append("\n")
+                append("### Completed\n")
+                append("- [x] Old\n")
+                append("- [x] Send\n")
+                append("  - [ ] Sub\n")
+                append("  continuation\n")
+            },
+            moved.markdown
+        )
+        assertEquals(4, moved.newLineIndex)
+        assertTrue(TaskReorganizer.isMovableTask(moved.markdown, 4, NoteTitleSource.FIRST_HEADING))
+
+        val unticked = MarkdownEditActions.toggleTaskAtLine(moved.markdown, 4)!!
+        val restored = TaskReorganizer.reorganizeAfterToggle(unticked, 4, modifyConfig())
+        assertTrue(restored.moved)
+        assertEquals(
+            buildString {
+                append("## Tasks\n")
+                append("- [ ] Send\n")
+                append("  - [ ] Sub\n")
+                append("  continuation\n")
+                append("\n")
+                append("### Completed\n")
+                append("- [x] Old\n")
+            },
+            restored.markdown
+        )
+
+        val indentedInCompleted = "## Tasks\n- [ ] Open\n\n### Completed\n  - [ ] Restore\n"
+        val restoredFromIndented = TaskReorganizer.reorganizeAfterToggle(indentedInCompleted, 4, modifyConfig())
+        assertTrue(restoredFromIndented.moved)
+        assertEquals("## Tasks\n- [ ] Open\n- [ ] Restore\n", restoredFromIndented.markdown)
+    }
+
+    @Test
+    fun `inserts blank separator when removing a sole task would merge neighboring blocks`() {
+        val dashBreak = "## Tasks\n\nPara\n- [x] t\n---\n"
+        val rDash = TaskReorganizer.reorganizeAfterToggle(dashBreak, 3, modifyConfig())
+        assertTrue(rDash.moved)
+        assertEquals("## Tasks\n\nPara\n\n---\n\n### Completed\n- [x] t\n", rDash.markdown)
+        assertFalse(hasHeadingNamed(rDash.markdown, "Para"))
+
+        val equalsUnderline = "## Tasks\n\nPara\n- [x] t\n===\n"
+        val rEquals = TaskReorganizer.reorganizeAfterToggle(equalsUnderline, 3, modifyConfig())
+        assertTrue(rEquals.moved)
+        assertEquals("## Tasks\n\nPara\n\n===\n\n### Completed\n- [x] t\n", rEquals.markdown)
+        assertFalse(hasHeadingNamed(rEquals.markdown, "Para"))
+
+        val tightList = "## Tasks\n- [ ] a\n- [x] b\n- [ ] c\n"
+        val rTight = TaskReorganizer.reorganizeAfterToggle(tightList, 2, modifyConfig())
+        assertTrue(rTight.moved)
+        assertEquals("## Tasks\n- [ ] a\n- [ ] c\n\n### Completed\n- [x] b\n", rTight.markdown)
+
+        val untickSole = "## Tasks\n\n### Completed\nPara\n- [ ] t\n---\n"
+        val rUntick = TaskReorganizer.reorganizeAfterToggle(untickSole, 4, modifyConfig())
+        assertTrue(rUntick.moved)
+        assertEquals("## Tasks\n- [ ] t\n\n### Completed\nPara\n\n---\n", rUntick.markdown)
+        assertFalse(hasHeadingNamed(rUntick.markdown, "Para"))
+    }
+
+    @Test
+    fun `refuses to create a Completed heading when FIRST_HEADING title would change`() {
+        val noHeadings = "Shopping\n\n- [x] Milk\n- [ ] Bread\n"
+        assertNoOp(noHeadings, 2, modifyConfig(titleSource = NoteTitleSource.FIRST_HEADING))
+
+        val movedFirstLine = TaskReorganizer.reorganizeAfterToggle(
+            noHeadings,
+            2,
+            modifyConfig(titleSource = NoteTitleSource.FIRST_LINE)
+        )
+        assertTrue(movedFirstLine.moved)
+        assertEquals("Shopping\n\n- [ ] Bread\n\n## Completed\n- [x] Milk\n", movedFirstLine.markdown)
+
+        val movedFileName = TaskReorganizer.reorganizeAfterToggle(
+            noHeadings,
+            2,
+            modifyConfig(titleSource = NoteTitleSource.FILE_NAME)
+        )
+        assertTrue(movedFileName.moved)
+        assertEquals("Shopping\n\n- [ ] Bread\n\n## Completed\n- [x] Milk\n", movedFileName.markdown)
+
+        val beforeFirstHeading = "- [x] Early\n- [ ] Open\n\n# Real Title\n"
+        assertNoOp(beforeFirstHeading, 0, modifyConfig(titleSource = NoteTitleSource.FIRST_HEADING))
+
+        val movedBeforeHeading = TaskReorganizer.reorganizeAfterToggle(
+            beforeFirstHeading,
+            0,
+            modifyConfig(titleSource = NoteTitleSource.FILE_NAME)
+        )
+        assertTrue(movedBeforeHeading.moved)
+        assertEquals("- [ ] Open\n\n## Completed\n- [x] Early\n\n# Real Title\n", movedBeforeHeading.markdown)
+    }
+
+    @Test
+    fun `separates moved task from trailing HtmlBlock so CommonMark parses it as a task`() {
+        val noBlank = "## Tasks\n- [x] Done\n\n### Completed\n<div>note</div>\n"
+        val rNoBlank = TaskReorganizer.reorganizeAfterToggle(noBlank, 1, modifyConfig())
+        assertTrue(rNoBlank.moved)
+        assertEquals("## Tasks\n\n### Completed\n<div>note</div>\n\n- [x] Done\n", rNoBlank.markdown)
+        assertTrue(TaskReorganizer.isMovableTask(rNoBlank.markdown, 5, NoteTitleSource.FIRST_HEADING))
+
+        val trailingBlank = "## Tasks\n- [x] Done\n\n### Completed\n<div>note</div>\n\n"
+        val rTrailingBlank = TaskReorganizer.reorganizeAfterToggle(trailingBlank, 1, modifyConfig())
+        assertTrue(rTrailingBlank.moved)
+        assertEquals("## Tasks\n\n### Completed\n<div>note</div>\n\n- [x] Done\n", rTrailingBlank.markdown)
+        assertTrue(TaskReorganizer.isMovableTask(rTrailingBlank.markdown, 5, NoteTitleSource.FIRST_HEADING))
+
+        val beforeNextHeading = "## Tasks\n- [x] Done\n\n### Completed\n<div>note</div>\n\n## Next\n"
+        val rNext = TaskReorganizer.reorganizeAfterToggle(beforeNextHeading, 1, modifyConfig())
+        assertTrue(rNext.moved)
+        assertEquals(
+            "## Tasks\n\n### Completed\n<div>note</div>\n\n- [x] Done\n\n## Next\n",
+            rNext.markdown
+        )
+        assertTrue(TaskReorganizer.isMovableTask(rNext.markdown, 5, NoteTitleSource.FIRST_HEADING))
+
+        val untickAfterHtml = "## Tasks\n<div>note</div>\n\n### Completed\n- [ ] Restore\n"
+        val rUntick = TaskReorganizer.reorganizeAfterToggle(untickAfterHtml, 4, modifyConfig())
+        assertTrue(rUntick.moved)
+        assertEquals("## Tasks\n<div>note</div>\n\n- [ ] Restore\n", rUntick.markdown)
+        assertTrue(TaskReorganizer.isMovableTask(rUntick.markdown, 3, NoteTitleSource.FIRST_HEADING))
+    }
+
+    private fun hasHeadingNamed(markdown: String, title: String): Boolean {
+        val doc = CommonMarkPreviewAdapter.parseBlocks(markdown) ?: return false
+        var node = doc.firstChild
+        while (node != null) {
+            if (node is Heading && CommonMarkPreviewAdapter.flatText(node) == title) {
+                return true
+            }
+            node = node.next
+        }
+        return false
     }
 
     // endregion

@@ -63,7 +63,12 @@ object PreviewCompletedTasksTransformer {
                 // Never rip a task out of an enclosing `<details>` block.
                 if (parsedLines[rowIdx].collapsibleIds.isNotEmpty()) continue
 
-                val endRowIdx = findTaskSubtreeEnd(parsedLines, rowIdx)
+                val endRowIdx = findTaskSubtreeEnd(
+                    lines = parsedLines,
+                    startIdx = rowIdx,
+                    taskStartLine = task.startLine,
+                    taskEndLine = task.endLine
+                )
                 val slice = extractTaskSlice(parsedLines, rowIdx, endRowIdx)
                 for (i in rowIdx..endRowIdx) {
                     removedIndices += i
@@ -204,10 +209,23 @@ object PreviewCompletedTasksTransformer {
         return idx.takeIf { it >= 0 }
     }
 
-    private fun findTaskSubtreeEnd(lines: List<PreviewLine>, startIdx: Int): Int {
+    private fun findTaskSubtreeEnd(
+        lines: List<PreviewLine>,
+        startIdx: Int,
+        taskStartLine: Int,
+        taskEndLine: Int
+    ): Int {
         val baseDepth = lines[startIdx].depth
         var end = startIdx
-        while (end + 1 < lines.size && lines[end + 1].depth > baseDepth) {
+        while (end + 1 < lines.size) {
+            val next = lines[end + 1]
+            val nextLine = next.sourceLine ?: next.startLine
+            val belongsToTask = if (nextLine != null) {
+                nextLine in taskStartLine..taskEndLine
+            } else {
+                next.depth > baseDepth
+            }
+            if (!belongsToTask) break
             end++
         }
         return end

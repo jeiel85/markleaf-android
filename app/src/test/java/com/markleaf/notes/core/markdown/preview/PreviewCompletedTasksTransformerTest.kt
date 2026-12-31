@@ -418,4 +418,63 @@ class PreviewCompletedTasksTransformerTest {
         val result = transform(md)
         assertEquals(0, result.count { it.type == PreviewLineType.COLLAPSIBLE_SUMMARY })
     }
+
+    @Test
+    fun `preview only moves and collapses indented headings inside a task subtree`() {
+        val md = """
+            ## Work
+            - [x] Parent task
+
+              ### Inside heading
+
+              Inside paragraph
+            - [ ] Remaining task
+        """.trimIndent()
+
+        val result = transform(md)
+        val summary = result.single { it.type == PreviewLineType.COLLAPSIBLE_SUMMARY }
+        assertEquals(1, summary.completedTaskCount)
+
+        val collapsed = visiblePreviewLines(result, emptySet())
+        assertEquals(listOf("Work", "Remaining task", "Completed"), collapsed.map { it.text })
+
+        val expanded = visiblePreviewLines(result, setOf(summary.collapsibleId!!))
+        assertEquals(
+            listOf("Work", "Remaining task", "Completed", "Parent task", "Inside heading", "Inside paragraph"),
+            expanded.map { it.text }
+        )
+        assertEquals(1, expanded.first { it.text == "Parent task" }.sourceLine)
+        assertEquals(3, expanded.first { it.text == "Inside heading" }.sourceLine)
+        assertEquals(5, expanded.first { it.text == "Inside paragraph" }.startLine)
+    }
+
+    @Test
+    fun `heading anchor links resolve collapsed and empty Completed sections in order`() {
+        val md = """
+            Jump to [first](#completed) or [second](#completed-1).
+
+            ## Work
+            - [x] Done task
+
+            ## Other
+
+            ### Completed
+        """.trimIndent()
+
+        val result = transform(md)
+        val firstCompletedIdx = result.indexOfFirst {
+            it.type == PreviewLineType.COLLAPSIBLE_SUMMARY && it.isCompletedSection
+        }
+        val secondCompletedIdx = result.indexOfFirst {
+            it.type != PreviewLineType.COLLAPSIBLE_SUMMARY && it.isCompletedSection
+        }
+        assertTrue(firstCompletedIdx >= 0)
+        assertTrue(secondCompletedIdx >= 0)
+
+        assertEquals(firstCompletedIdx, findHeadingAnchorIndex(result, "completed"))
+        assertEquals(secondCompletedIdx, findHeadingAnchorIndex(result, "completed-1"))
+        val jump = resolveCollapsedJump(result, emptySet(), firstCompletedIdx)
+        assertNotNull(jump)
+        assertTrue(jump!!.visibleIndex >= 0)
+    }
 }

@@ -705,4 +705,27 @@
     <string name="copy_code_block">Copier le bloc de code</string>
     <string name="preview_code_copied">Code copié</string>
 
+    <!-- Completed tasks -->
+    <string name="settings_group_completed_tasks">Tâches terminées</string>
+    <string name="completed_section_default_name">Terminées</string>
+    <string name="auto_move_completed_tasks">Déplacer automatiquement les tâches terminées</string>
+    <string name="auto_move_completed_tasks_description">Cocher une tâche dans l\'aperçu la déplace dans une section Terminées. Écrire dans l\'éditeur ne déplace pas les tâches.</string>
+    <string name="completed_tasks_mode_label">Mode de regroupement</string>
+    <string name="completed_tasks_mode_description">Aperçu uniquement conserve l\'ordre du fichier tel qu\'il est écrit. Modifier le fichier déplace le bloc de la tâche dans le fichier Markdown.</string>
+    <string name="completed_tasks_mode_preview_only">Aperçu uniquement</string>
+    <string name="completed_tasks_mode_modify_file">Modifier le fichier</string>
+    <string name="completed_tasks_grouping_label">Regroupement</string>
+    <string name="completed_tasks_grouping_description">Conserver les tâches terminées sous chaque titre, ou les rassembler dans une seule section à la fin de la note.</string>
+    <string name="completed_tasks_grouping_per_heading">Par titre</string>
+    <string name="completed_tasks_grouping_single_block">Bloc unique</string>
+    <string name="completed_tasks_heading_label">Titre de la section</string>
+    <string name="completed_tasks_heading_description">Nom utilisé pour les nouvelles sections de tâches terminées.</string>
+    <string name="completed_tasks_insert_order_label">Ordre d\'insertion</string>
+    <string name="completed_tasks_insert_order_description">Emplacement d\'une nouvelle tâche terminée dans la section.</string>
+    <string name="completed_tasks_insert_order_end">Fin</string>
+    <string name="completed_tasks_insert_order_beginning">Début</string>
+    <string name="collapse_completed_section">Replier la section terminée dans l\'aperçu</string>
+    <string name="collapse_completed_section_description">Les sections terminées démarrent repliées dans l\'aperçu avec un compteur de tâches. Les déplier les maintient ouvertes lorsque vous cochez d\'autres tâches.</string>
+    <string name="completed_task_moved_announcement">Déplacée vers %1$s</string>
+
 </resources>

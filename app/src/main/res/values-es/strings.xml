@@ -705,4 +705,27 @@
     <string name="copy_code_block">Copiar bloque de código</string>
     <string name="preview_code_copied">Código copiado</string>
 
+    <!-- Completed tasks -->
+    <string name="settings_group_completed_tasks">Tareas completadas</string>
+    <string name="completed_section_default_name">Completadas</string>
+    <string name="auto_move_completed_tasks">Mover tareas completadas automáticamente</string>
+    <string name="auto_move_completed_tasks_description">Al marcar una tarea en la vista previa se mueve a una sección Completadas. Escribir en el editor no mueve tareas.</string>
+    <string name="completed_tasks_mode_label">Cómo agrupar</string>
+    <string name="completed_tasks_mode_description">Solo vista previa mantiene el orden original del archivo. Modificar archivo mueve el bloque de la tarea dentro del archivo Markdown.</string>
+    <string name="completed_tasks_mode_preview_only">Solo vista previa</string>
+    <string name="completed_tasks_mode_modify_file">Modificar archivo</string>
+    <string name="completed_tasks_grouping_label">Agrupación</string>
+    <string name="completed_tasks_grouping_description">Agrupar las tareas completadas bajo cada encabezado o reunirlas en una sola sección al final de la nota.</string>
+    <string name="completed_tasks_grouping_per_heading">Por encabezado</string>
+    <string name="completed_tasks_grouping_single_block">Bloque único</string>
+    <string name="completed_tasks_heading_label">Encabezado de sección</string>
+    <string name="completed_tasks_heading_description">Nombre usado para las nuevas secciones de tareas completadas.</string>
+    <string name="completed_tasks_insert_order_label">Orden de inserción</string>
+    <string name="completed_tasks_insert_order_description">Dónde se coloca una tarea recién completada dentro de la sección.</string>
+    <string name="completed_tasks_insert_order_end">Final</string>
+    <string name="completed_tasks_insert_order_beginning">Principio</string>
+    <string name="collapse_completed_section">Contraer sección completada en la vista previa</string>
+    <string name="collapse_completed_section_description">Inicia las secciones completadas contraídas en la vista previa con un contador de tareas. Al desplegarlas permanecen abiertas mientras marcas más tareas.</string>
+    <string name="completed_task_moved_announcement">Movida a %1$s</string>
+
 </resources>

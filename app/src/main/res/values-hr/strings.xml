@@ -730,4 +730,27 @@
     <string name="copy_code_block">Kopiraj blok koda</string>
     <string name="preview_code_copied">Kod kopiran</string>
 
+    <!-- Completed tasks -->
+    <string name="settings_group_completed_tasks">Dovršeni zadaci</string>
+    <string name="completed_section_default_name">Dovršeno</string>
+    <string name="auto_move_completed_tasks">Automatski premjesti dovršene zadatke</string>
+    <string name="auto_move_completed_tasks_description">Označavanjem zadatka u pregledu premješta se u odjeljak Dovršeno. Tipkanje u uređivaču ne premješta zadatke.</string>
+    <string name="completed_tasks_mode_label">Način grupiranja</string>
+    <string name="completed_tasks_mode_description">Samo pregled čuva izvorni redoslijed datoteke. Izmijeni datoteku premješta blok zadatka unutar Markdown datoteke.</string>
+    <string name="completed_tasks_mode_preview_only">Samo pregled</string>
+    <string name="completed_tasks_mode_modify_file">Izmijeni datoteku</string>
+    <string name="completed_tasks_grouping_label">Grupiranje</string>
+    <string name="completed_tasks_grouping_description">Držite dovršene zadatke ispod svakog naslova ili ih skupite u jedan odjeljak na kraju bilješke.</string>
+    <string name="completed_tasks_grouping_per_heading">Po naslovu</string>
+    <string name="completed_tasks_grouping_single_block">Jedan blok</string>
+    <string name="completed_tasks_heading_label">Naslov odjeljka</string>
+    <string name="completed_tasks_heading_description">Naziv koji se koristi za novostvorene odjeljke dovršenih zadataka.</string>
+    <string name="completed_tasks_insert_order_label">Redoslijed umetanja</string>
+    <string name="completed_tasks_insert_order_description">Gdje se novodovršeni zadatak smješta unutar odjeljka.</string>
+    <string name="completed_tasks_insert_order_end">Kraj</string>
+    <string name="completed_tasks_insert_order_beginning">Početak</string>
+    <string name="collapse_completed_section">Sažmi dovršeni odjeljak u pregledu</string>
+    <string name="collapse_completed_section_description">Dovršeni odjeljci u pregledu počinju sažeti s brojem zadataka. Ako ih proširite, ostaju otvoreni dok označavate nove zadatke.</string>
+    <string name="completed_task_moved_announcement">Premješteno u %1$s</string>
+
 </resources>

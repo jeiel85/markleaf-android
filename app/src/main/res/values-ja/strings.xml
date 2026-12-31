@@ -690,4 +690,27 @@
     <string name="copy_code_block">コードブロックをコピー</string>
     <string name="preview_code_copied">コードをコピーしました</string>
 
+    <!-- Completed tasks -->
+    <string name="settings_group_completed_tasks">完了したタスク</string>
+    <string name="completed_section_default_name">完了</string>
+    <string name="auto_move_completed_tasks">完了したタスクを自動で移動</string>
+    <string name="auto_move_completed_tasks_description">プレビューでタスクにチェックを入れると「完了」セクションへ移動します。エディタで直接入力したときは移動しません。</string>
+    <string name="completed_tasks_mode_label">整理方法</string>
+    <string name="completed_tasks_mode_description">「プレビューのみ」はファイルの並び順を変えません。「ファイルを変更」はMarkdownファイル内でタスクブロックを移動します。</string>
+    <string name="completed_tasks_mode_preview_only">プレビューのみ</string>
+    <string name="completed_tasks_mode_modify_file">ファイルを変更</string>
+    <string name="completed_tasks_grouping_label">グループ化</string>
+    <string name="completed_tasks_grouping_description">各見出しの下にまとめるか、ノートの末尾に1つのセクションとしてまとめます。</string>
+    <string name="completed_tasks_grouping_per_heading">見出しごと</string>
+    <string name="completed_tasks_grouping_single_block">1つのブロック</string>
+    <string name="completed_tasks_heading_label">セクション見出し</string>
+    <string name="completed_tasks_heading_description">新しく作成する完了セクションに使う名前です。</string>
+    <string name="completed_tasks_insert_order_label">挿入位置</string>
+    <string name="completed_tasks_insert_order_description">新しく完了したタスクをセクション内のどこに追加するか選びます。</string>
+    <string name="completed_tasks_insert_order_end">末尾</string>
+    <string name="completed_tasks_insert_order_beginning">先頭</string>
+    <string name="collapse_completed_section">プレビューで完了セクションを折りたたむ</string>
+    <string name="collapse_completed_section_description">プレビューでは完了セクションをタスク数とともに折りたたんで表示します。一度開くと、他のタスクにチェックを入れても開いたままになります。</string>
+    <string name="completed_task_moved_announcement">%1$s に移動しました</string>
+
 </resources>

@@ -696,4 +696,27 @@
     <string name="copy_code_block">複製程式碼區塊</string>
     <string name="preview_code_copied">已複製程式碼</string>
 
+    <!-- Completed tasks -->
+    <string name="settings_group_completed_tasks">已完成任務</string>
+    <string name="completed_section_default_name">已完成</string>
+    <string name="auto_move_completed_tasks">自動移動已完成任務</string>
+    <string name="auto_move_completed_tasks_description">在預覽中勾選任務時，將其移動到「已完成」小節。在編輯器中直接輸入時不會移動任務。</string>
+    <string name="completed_tasks_mode_label">分組方式</string>
+    <string name="completed_tasks_mode_description">「僅預覽」保持檔案中的原有順序不變。「修改檔案」會在 Markdown 檔案內實際移動任務區塊。</string>
+    <string name="completed_tasks_mode_preview_only">僅預覽</string>
+    <string name="completed_tasks_mode_modify_file">修改檔案</string>
+    <string name="completed_tasks_grouping_label">分組範圍</string>
+    <string name="completed_tasks_grouping_description">在每個標題下分別彙整已完成任務，或統一收集到筆記末尾的單一小節中。</string>
+    <string name="completed_tasks_grouping_per_heading">依標題分組</string>
+    <string name="completed_tasks_grouping_single_block">單一區塊</string>
+    <string name="completed_tasks_heading_label">小節標題</string>
+    <string name="completed_tasks_heading_description">新建已完成小節時使用的名稱。</string>
+    <string name="completed_tasks_insert_order_label">插入順序</string>
+    <string name="completed_tasks_insert_order_description">新完成的任務放入小節中的位置。</string>
+    <string name="completed_tasks_insert_order_end">結尾</string>
+    <string name="completed_tasks_insert_order_beginning">開頭</string>
+    <string name="collapse_completed_section">在預覽中收合已完成小節</string>
+    <string name="collapse_completed_section_description">預覽中預設收合已完成小節並顯示任務數量。展開後繼續勾選更多任務時會保持展開狀態。</string>
+    <string name="completed_task_moved_announcement">已移動到 %1$s</string>
+
 </resources>

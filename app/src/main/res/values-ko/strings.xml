@@ -690,4 +690,27 @@
     <string name="copy_code_block">코드 블록 복사</string>
     <string name="preview_code_copied">코드를 복사했습니다</string>
 
+    <!-- Completed tasks -->
+    <string name="settings_group_completed_tasks">완료된 할 일</string>
+    <string name="completed_section_default_name">완료됨</string>
+    <string name="auto_move_completed_tasks">완료된 할 일 자동 이동</string>
+    <string name="auto_move_completed_tasks_description">미리보기에서 할 일을 체크하면 완료됨 섹션으로 이동합니다. 에디터에서 직접 입력할 때는 이동하지 않습니다.</string>
+    <string name="completed_tasks_mode_label">정리 방식</string>
+    <string name="completed_tasks_mode_description">미리보기에서만은 파일의 줄 순서를 그대로 둡니다. 파일 수정은 마크다운 파일 안에서 할 일 블록을 실제로 옮깁니다.</string>
+    <string name="completed_tasks_mode_preview_only">미리보기에서만</string>
+    <string name="completed_tasks_mode_modify_file">파일 수정</string>
+    <string name="completed_tasks_grouping_label">묶음 방식</string>
+    <string name="completed_tasks_grouping_description">각 제목 아래에 따로 모으거나, 노트 끝의 한 섹션에 모두 모읍니다.</string>
+    <string name="completed_tasks_grouping_per_heading">제목별</string>
+    <string name="completed_tasks_grouping_single_block">단일 블록</string>
+    <string name="completed_tasks_heading_label">섹션 제목</string>
+    <string name="completed_tasks_heading_description">새로 만드는 완료 섹션에 사용할 이름입니다.</string>
+    <string name="completed_tasks_insert_order_label">삽입 위치</string>
+    <string name="completed_tasks_insert_order_description">새로 완료한 할 일을 섹션 안의 어디에 넣을지 정합니다.</string>
+    <string name="completed_tasks_insert_order_end">끝</string>
+    <string name="completed_tasks_insert_order_beginning">처음</string>
+    <string name="collapse_completed_section">미리보기에서 완료 섹션 접기</string>
+    <string name="collapse_completed_section_description">미리보기에서 완료 섹션을 할 일 개수와 함께 접힌 상태로 시작합니다. 한 번 펼치면 할 일을 더 체크해도 열린 상태를 유지합니다.</string>
+    <string name="completed_task_moved_announcement">%1$s 섹션으로 이동했습니다</string>
+
 </resources>

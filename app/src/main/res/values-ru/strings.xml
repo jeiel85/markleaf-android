@@ -746,4 +746,27 @@
     <string name="copy_code_block">Скопировать блок кода</string>
     <string name="preview_code_copied">Код скопирован</string>
 
+    <!-- Completed tasks -->
+    <string name="settings_group_completed_tasks">Завершённые задачи</string>
+    <string name="completed_section_default_name">Завершено</string>
+    <string name="auto_move_completed_tasks">Автоматически переносить завершённые задачи</string>
+    <string name="auto_move_completed_tasks_description">Отметка задачи в предпросмотре переносит её в раздел «Завершено». Ввод в редакторе задачи не переносит.</string>
+    <string name="completed_tasks_mode_label">Способ группировки</string>
+    <string name="completed_tasks_mode_description">«Только предпросмотр» сохраняет исходный порядок строк в файле. «Изменять файл» переносит блок задачи внутри Markdown-файла.</string>
+    <string name="completed_tasks_mode_preview_only">Только предпросмотр</string>
+    <string name="completed_tasks_mode_modify_file">Изменять файл</string>
+    <string name="completed_tasks_grouping_label">Группировка</string>
+    <string name="completed_tasks_grouping_description">Собирать завершённые задачи под каждым заголовком или объединять их в один раздел в конце заметки.</string>
+    <string name="completed_tasks_grouping_per_heading">По заголовкам</string>
+    <string name="completed_tasks_grouping_single_block">Один блок</string>
+    <string name="completed_tasks_heading_label">Заголовок раздела</string>
+    <string name="completed_tasks_heading_description">Название для вновь создаваемых разделов с завершёнными задачами.</string>
+    <string name="completed_tasks_insert_order_label">Порядок вставки</string>
+    <string name="completed_tasks_insert_order_description">Куда помещать только что завершённую задачу внутри раздела.</string>
+    <string name="completed_tasks_insert_order_end">В конец</string>
+    <string name="completed_tasks_insert_order_beginning">В начало</string>
+    <string name="collapse_completed_section">Сворачивать завершённый раздел в предпросмотре</string>
+    <string name="collapse_completed_section_description">Завершённые разделы открываются свёрнутыми со счётчиком задач. После разворачивания они остаются открытыми, пока вы отмечаете новые задачи.</string>
+    <string name="completed_task_moved_announcement">Перемещено в %1$s</string>
+
 </resources>

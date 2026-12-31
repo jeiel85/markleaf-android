@@ -717,4 +717,27 @@
     <string name="copy_code_block">Copy code block</string>
     <string name="preview_code_copied">Code copied</string>
 
+    <!-- Completed tasks -->
+    <string name="settings_group_completed_tasks">Completed tasks</string>
+    <string name="completed_section_default_name">Completed</string>
+    <string name="auto_move_completed_tasks">Move completed tasks automatically</string>
+    <string name="auto_move_completed_tasks_description">Checking a task in the preview moves it into a Completed section. Typing in the editor doesn\'t move tasks.</string>
+    <string name="completed_tasks_mode_label">How to group</string>
+    <string name="completed_tasks_mode_description">Preview only keeps the file order as written. Modify file moves the task block inside the Markdown file.</string>
+    <string name="completed_tasks_mode_preview_only">Preview only</string>
+    <string name="completed_tasks_mode_modify_file">Modify file</string>
+    <string name="completed_tasks_grouping_label">Grouping</string>
+    <string name="completed_tasks_grouping_description">Keep completed tasks under each heading, or collect them in one section at the end of the note.</string>
+    <string name="completed_tasks_grouping_per_heading">Per heading</string>
+    <string name="completed_tasks_grouping_single_block">Single block</string>
+    <string name="completed_tasks_heading_label">Section heading</string>
+    <string name="completed_tasks_heading_description">Name used for newly created completed sections.</string>
+    <string name="completed_tasks_insert_order_label">Insert order</string>
+    <string name="completed_tasks_insert_order_description">Where a newly completed task is placed inside the section.</string>
+    <string name="completed_tasks_insert_order_end">End</string>
+    <string name="completed_tasks_insert_order_beginning">Beginning</string>
+    <string name="collapse_completed_section">Collapse completed section in preview</string>
+    <string name="collapse_completed_section_description">Starts completed sections folded in the preview with a task count. Unfolding keeps them open while you check more tasks.</string>
+    <string name="completed_task_moved_announcement">Moved to %1$s</string>
+
 </resources>

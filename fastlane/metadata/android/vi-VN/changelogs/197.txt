@@ -1,0 +1,1 @@
+Mới: Lưu trữ theo bố cục lưới, Cài đặt → Giới thiệu hiện thông tin thiết bị kèm nút sao chép để báo lỗi, tiện ích Một ghi chú có thêm hai cỡ chữ lớn hơn, nhấn giữ nút biểu tượng sẽ hiện tên của nút. Đã sửa: ô "Untitled" nhấp nháy sau khi xóa trống ghi chú mới, ứng dụng mở thoáng qua với cài đặt mặc định, và tăng cường khóa ứng dụng, ghi chú bị khóa và chống chụp màn hình.

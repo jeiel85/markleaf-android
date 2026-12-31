@@ -2964,3 +2964,8 @@ Verification: `verify-release-notes.ps1`, `verify-landing-versions.ps1`, `verify
 
 Selected task: weekly release of what merged since v2.78.0 (#751 selection count with a large font, #752 app colour behind the navigation bar, #758 opening photo on grid tiles, #762 digit-led tags, #764 tags of shared notes, #765 tablet pane column wording, #766 even tile heights, #769 note left empty by a killed editor, #771 table row on Enter, #773 Serif/Monospace on replaced system fonts, #775 Trash count; #767 test, #777 intro film links). The weekly run had not happened by the evening of the release day, so the maintainer asked for it by hand. No Unreleased entries existed; both CHANGELOG editions were written from the PR bodies.
 Verification: `verify-release-notes.ps1`, `verify-landing-versions.ps1`, `verify-locales.ps1` locally; CI `build` + `instrumented-tests` on the release PR.
+
+## 2026-12-31 - v2.80.0: archive grid, device info and larger widget text
+
+Selected task: weekly release of what merged since v2.79.0 (#785 cleared new note kept out of the list, #788 device info on About, #789 larger Single Note widget sizes, #790 archive grid, #791 long-press button names, #793 stored settings before the first frame, #795/#796 app lock, Locked notes and screenshot protection; #784 docs). No Unreleased entries existed; both CHANGELOG editions were written from the PR bodies. Run by the unattended weekly release on hermes-a1.
+Verification: `verify-release-notes.ps1`, `verify-landing-versions.ps1`, `verify-locales.ps1` locally; CI `build` + `instrumented-tests` on the release PR.

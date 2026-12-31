@@ -741,10 +741,30 @@ class TaskReorganizerTest {
         assertEquals("## Tasks\n\nPara\n\n---\n\n### Completed\n- [x] t\n", rDash.markdown)
         assertFalse(hasHeadingNamed(rDash.markdown, "Para"))
 
-        val equalsUnderline = "## Tasks\n\nPara\n- [x] t\n===\n"
+        val equalsUnderline = buildString {
+            append("## Tasks\n\n")
+            append("Para\n")
+            append("- [x] t\n")
+            append("  ```\n")
+            append("  code\n")
+            append("  ```\n")
+            append("===\n")
+        }
         val rEquals = TaskReorganizer.reorganizeAfterToggle(equalsUnderline, 3, modifyConfig())
         assertTrue(rEquals.moved)
-        assertEquals("## Tasks\n\nPara\n\n===\n\n### Completed\n- [x] t\n", rEquals.markdown)
+        assertEquals(
+            buildString {
+                append("## Tasks\n\n")
+                append("Para\n\n")
+                append("===\n\n")
+                append("### Completed\n")
+                append("- [x] t\n")
+                append("  ```\n")
+                append("  code\n")
+                append("  ```\n")
+            },
+            rEquals.markdown
+        )
         assertFalse(hasHeadingNamed(rEquals.markdown, "Para"))
 
         val tightList = "## Tasks\n- [ ] a\n- [x] b\n- [ ] c\n"

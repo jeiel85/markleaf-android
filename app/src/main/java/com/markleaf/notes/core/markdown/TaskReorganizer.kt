@@ -626,27 +626,30 @@ object TaskReorganizer {
         htmlBlockRanges: List<IntRange>,
         shift: (Int) -> Int
     ): Int {
-        val endsWithHtmlBlock = lastNonBlank != null &&
-            htmlBlockRanges.any { range ->
+        if (lastNonBlank != null) {
+            val endsWithHtmlBlock = htmlBlockRanges.any { range ->
                 lastNonBlank in shift(range.first)..shift(range.last)
             }
-        if (endsWithHtmlBlock && lastNonBlank != null) {
-            if (
-                lastNonBlank + 1 < sectionEnd &&
-                mutableLines[lastNonBlank + 1].text.isBlank() &&
-                (lastNonBlank + 2 >= mutableLines.size || mutableLines[lastNonBlank + 2].text.isBlank())
-            ) {
-                val insertAt = lastNonBlank + 2
-                mutableLines.addAll(insertAt, taskLines)
-                return insertAt
+            if (endsWithHtmlBlock) {
+                if (
+                    lastNonBlank + 1 < sectionEnd &&
+                    mutableLines[lastNonBlank + 1].text.isBlank() &&
+                    (lastNonBlank + 2 >= mutableLines.size || mutableLines[lastNonBlank + 2].text.isBlank())
+                ) {
+                    val insertAt = lastNonBlank + 2
+                    mutableLines.addAll(insertAt, taskLines)
+                    return insertAt
+                }
+                val insertAt = lastNonBlank + 1
+                mutableLines.addAll(insertAt, listOf(RawLine("", defaultEol)) + taskLines)
+                return insertAt + 1
             }
             val insertAt = lastNonBlank + 1
-            mutableLines.addAll(insertAt, listOf(RawLine("", defaultEol)) + taskLines)
-            return insertAt + 1
+            mutableLines.addAll(insertAt, taskLines)
+            return insertAt
         }
-        val insertAt = if (lastNonBlank != null) lastNonBlank + 1 else sectionStart
-        mutableLines.addAll(insertAt, taskLines)
-        return insertAt
+        mutableLines.addAll(sectionStart, taskLines)
+        return sectionStart
     }
 
     private fun canTouch(index: Int, frontmatterRange: IntRange?): Boolean =

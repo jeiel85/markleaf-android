@@ -105,6 +105,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.LinkAnnotation
@@ -1133,7 +1134,9 @@ private fun CollapsibleSummaryRow(
         Text(
             text = if (expanded) "▾" else "▸",
             color = previewAccent(MaterialTheme.colorScheme.onSurfaceVariant),
-            modifier = Modifier.padding(end = 8.dp)
+            modifier = Modifier
+                .padding(end = 8.dp)
+                .clearAndSetSemantics {}
         )
         FindableText(
             text = text,

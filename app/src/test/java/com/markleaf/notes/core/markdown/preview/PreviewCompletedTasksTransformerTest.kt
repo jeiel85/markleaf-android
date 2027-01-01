@@ -476,5 +476,6 @@ class PreviewCompletedTasksTransformerTest {
         val jump = resolveCollapsedJump(result, emptySet(), firstCompletedIdx)
         assertNotNull(jump)
         assertTrue(jump!!.visibleIndex >= 0)
+        assertEquals(setOf(result[firstCompletedIdx].collapsibleId!!), jump.idsToToggle)
     }
 }

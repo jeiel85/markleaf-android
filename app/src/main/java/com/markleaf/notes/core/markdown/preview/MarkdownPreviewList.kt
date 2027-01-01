@@ -2,9 +2,11 @@ package com.markleaf.notes.core.markdown.preview
 
 import android.os.Build
 import android.widget.Toast
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationState
 import androidx.compose.animation.core.DecayAnimationSpec
 import androidx.compose.animation.core.animateDecay
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.splineBasedDecay
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -232,7 +234,14 @@ fun MarkdownPreviewList(
     findQuery: String = "",
     currentFindMatch: PreviewFindMatch? = null,
     /** Bumped after each find step so the current match is scrolled into view again. */
-    findRevealKey: Int = 0
+    findRevealKey: Int = 0,
+    /**
+     * 0-based source lines of tasks currently in the ~1 s cancellation window
+     * before moving into a `Completed` section (#776).
+     */
+    pendingCompletedLines: Set<Int> = emptySet(),
+    /** Whether pending task strikethrough animates (false when system animator scale is 0). */
+    pendingStrikeAnimated: Boolean = true
 ) {
     val scope = rememberCoroutineScope()
     // The scale rides the PreviewLine rather than a CompositionLocal:
@@ -440,7 +449,9 @@ fun MarkdownPreviewList(
                                     onFootnoteRefClick = onFootnoteRefClick,
                                     onToggleTask = onToggleTask,
                                     isSectionToggled = { id -> id in toggledSectionIds },
-                                    onToggleSection = onToggleSection
+                                    onToggleSection = onToggleSection,
+                                    pendingCompletedLines = pendingCompletedLines,
+                                    pendingStrikeAnimated = pendingStrikeAnimated
                                 )
                             }
                         }
@@ -786,7 +797,9 @@ fun PreviewLineRenderer(
     onToggleTask: ((sourceLine: Int) -> Unit)? = null,
     /** Whether [PreviewLine.collapsibleId] has been toggled away from its parsed default (#403). */
     isSectionToggled: (Int) -> Boolean = { false },
-    onToggleSection: (Int) -> Unit = {}
+    onToggleSection: (Int) -> Unit = {},
+    pendingCompletedLines: Set<Int> = emptySet(),
+    pendingStrikeAnimated: Boolean = true
 ) {
     if (line.blankLinesAbove > 0) {
         // One body line of space per extra blank line in the source (#658),
@@ -805,7 +818,9 @@ fun PreviewLineRenderer(
                 onFootnoteRefClick = onFootnoteRefClick,
                 onToggleTask = onToggleTask,
                 isSectionToggled = isSectionToggled,
-                onToggleSection = onToggleSection
+                onToggleSection = onToggleSection,
+                pendingCompletedLines = pendingCompletedLines,
+                pendingStrikeAnimated = pendingStrikeAnimated
             )
         }
         return
@@ -821,7 +836,9 @@ fun PreviewLineRenderer(
             onFootnoteRefClick = onFootnoteRefClick,
             onToggleTask = onToggleTask,
             isSectionToggled = isSectionToggled,
-            onToggleSection = onToggleSection
+            onToggleSection = onToggleSection,
+            pendingCompletedLines = pendingCompletedLines,
+            pendingStrikeAnimated = pendingStrikeAnimated
         )
     }
     if (!inQuoteOrCallout) {
@@ -926,7 +943,9 @@ private fun PreviewLineContent(
     onFootnoteRefClick: (String) -> Unit,
     onToggleTask: ((sourceLine: Int) -> Unit)?,
     isSectionToggled: (Int) -> Boolean = { false },
-    onToggleSection: (Int) -> Unit = {}
+    onToggleSection: (Int) -> Unit = {},
+    pendingCompletedLines: Set<Int> = emptySet(),
+    pendingStrikeAnimated: Boolean = true
 ) {
     // Only a row that knows its own source line can be toggled; see
     // PreviewLine.sourceLine for why we refuse to guess (#219).
@@ -1000,14 +1019,24 @@ private fun PreviewLineContent(
             onMarkerClick = toggle,
             strikeText = LocalPreviewStrikeCheckedTasks.current
         )
-        PreviewLineType.CHECKBOX_TODO -> InlineMarkdownText(
-            line = line,
-            leadingMarker = taskNumber(line) + "☐ ",
-            verticalPadding = listRowSpacing(line),
-            onWikilinkClick = onWikilinkClick,
-            onFootnoteRefClick = onFootnoteRefClick,
-            onMarkerClick = toggle
-        )
+        PreviewLineType.CHECKBOX_TODO -> {
+            val isPending = line.sourceLine != null && line.sourceLine in pendingCompletedLines
+            InlineMarkdownText(
+                line = line,
+                leadingMarker = taskNumber(line) + if (isPending) "☑ " else "☐ ",
+                verticalPadding = listRowSpacing(line),
+                color = if (isPending) {
+                    previewAccent(MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    LocalPreviewBodyColor.current.takeOrElse { MaterialTheme.colorScheme.onBackground }
+                },
+                onWikilinkClick = onWikilinkClick,
+                onFootnoteRefClick = onFootnoteRefClick,
+                onMarkerClick = toggle,
+                pendingComplete = isPending,
+                animatePendingStrike = pendingStrikeAnimated
+            )
+        }
         PreviewLineType.CODE_BLOCK -> MarkdownCodeBlock(line.text, line.extra)
         PreviewLineType.BODY -> InlineMarkdownText(
             line = line,
@@ -1152,8 +1181,24 @@ internal fun InlineMarkdownText(
     onMarkerClick: (() -> Unit)? = null,
     /** A line through the text, not the marker: a checked task with "Strike
      *  through checked items" on (#616). */
-    strikeText: Boolean = false
+    strikeText: Boolean = false,
+    /** True while this unchecked task is in the ~1 s cancellation window (#776). */
+    pendingComplete: Boolean = false,
+    /** Whether the pending strikethrough animates across the text (false when animator scale is 0). */
+    animatePendingStrike: Boolean = true
 ) {
+    val strikeProgress = if (!pendingComplete) {
+        null
+    } else if (!animatePendingStrike) {
+        1f
+    } else {
+        val anim = remember(line.sourceLine) { Animatable(0f) }
+        LaunchedEffect(line.sourceLine) {
+            anim.snapTo(0f)
+            anim.animateTo(1f, animationSpec = tween(durationMillis = PENDING_STRIKE_ANIMATION_MS))
+        }
+        anim.value
+    }
     // Some line types (and the legacy hand-rolled parser) can leave segments
     // empty even when text is present — fall back to the raw text so we never
     // silently drop content.
@@ -1182,10 +1227,29 @@ internal fun InlineMarkdownText(
         onMarkerClick = onMarkerClick,
         fontScale = line.fontScale
     ).let { text ->
-        if (!strikeText || text.length <= leadingMarker.length) text
-        else AnnotatedString.Builder(text).apply {
-            addStyle(SpanStyle(textDecoration = TextDecoration.LineThrough), leadingMarker.length, text.length)
-        }.toAnnotatedString()
+        val bodyLength = text.length - leadingMarker.length
+        if (bodyLength <= 0) {
+            text
+        } else if (strikeProgress != null) {
+            val struckChars = (bodyLength * strikeProgress).roundToInt().coerceIn(0, bodyLength)
+            if (struckChars <= 0) {
+                text
+            } else {
+                AnnotatedString.Builder(text).apply {
+                    addStyle(
+                        SpanStyle(textDecoration = TextDecoration.LineThrough),
+                        leadingMarker.length,
+                        leadingMarker.length + struckChars
+                    )
+                }.toAnnotatedString()
+            }
+        } else if (strikeText) {
+            AnnotatedString.Builder(text).apply {
+                addStyle(SpanStyle(textDecoration = TextDecoration.LineThrough), leadingMarker.length, text.length)
+            }.toAnnotatedString()
+        } else {
+            text
+        }
     }
     val highlight = LocalPreviewFindHighlight.current
     val baseStyle = MaterialTheme.typography.bodyLarge
@@ -1852,6 +1916,7 @@ private fun hrefAt(
 }
 private const val FOOTNOTE_REF_TAG = "footnote_ref"
 private const val TASK_MARKER_TAG = "task_marker"
+private const val PENDING_STRIKE_ANIMATION_MS = 280
 
 /** `"3. "` for a numbered task (`3. [ ] …`), nothing for a bulleted one. */
 private fun taskNumber(line: PreviewLine): String = line.extra?.let { "$it. " }.orEmpty()
@@ -1943,7 +2008,26 @@ internal fun resolveCollapsedJump(
     lineIndex: Int
 ): CollapsedJumpTarget? {
     if (lineIndex !in lines.indices) return null
-    val expanded = expandSectionsFor(lines, toggledSectionIds, lineIndex)
+    val expandedEnclosing = expandSectionsFor(lines, toggledSectionIds, lineIndex)
+    val targetLine = lines[lineIndex]
+    val expanded = if (
+        targetLine.type == PreviewLineType.COLLAPSIBLE_SUMMARY &&
+        targetLine.isCompletedSection &&
+        targetLine.collapsibleId != null
+    ) {
+        val id = targetLine.collapsibleId
+        val defaultOpen = targetLine.extra == CommonMarkPreviewAdapter.OPEN_MARKER
+        val isOpen = if (id in expandedEnclosing) !defaultOpen else defaultOpen
+        if (isOpen) {
+            expandedEnclosing
+        } else if (id in expandedEnclosing) {
+            expandedEnclosing - id
+        } else {
+            expandedEnclosing + id
+        }
+    } else {
+        expandedEnclosing
+    }
     val targetVisibleIndices = visiblePreviewLineIndices(lines, expanded)
     val visibleIndex = targetVisibleIndices.indexOf(lineIndex)
     if (visibleIndex < 0) return null

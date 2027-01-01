@@ -123,6 +123,24 @@ internal enum class SettingsItem(
             R.string.trash_retention_week, R.string.trash_retention_month
         )
     ),
+    AUTO_MOVE_COMPLETED_TASKS(
+        SettingsCategory.NOTES,
+        R.string.auto_move_completed_tasks,
+        R.string.auto_move_completed_tasks_description,
+        listOf(
+            R.string.completed_tasks_mode_label,
+            R.string.completed_tasks_mode_preview_only,
+            R.string.completed_tasks_mode_modify_file,
+            R.string.completed_tasks_grouping_label,
+            R.string.completed_tasks_grouping_per_heading,
+            R.string.completed_tasks_grouping_single_block,
+            R.string.completed_tasks_heading_label,
+            R.string.completed_tasks_insert_order_label,
+            R.string.completed_tasks_insert_order_end,
+            R.string.completed_tasks_insert_order_beginning,
+            R.string.collapse_completed_section
+        )
+    ),
     BIOMETRIC_LOCK(SettingsCategory.PRIVACY, R.string.biometric_lock_setting, R.string.biometric_lock_description),
     LOCKED_PASSCODE(
         SettingsCategory.PRIVACY, R.string.locked_passcode_setting_title, R.string.locked_passcode_setting_description

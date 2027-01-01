@@ -5,17 +5,27 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.markleaf.notes.R
+import com.markleaf.notes.core.markdown.CompletedTasksGrouping
+import com.markleaf.notes.core.markdown.CompletedTasksInsertOrder
+import com.markleaf.notes.core.markdown.CompletedTasksMode
 import com.markleaf.notes.data.local.AppDatabase
 import com.markleaf.notes.core.text.NoteTitleSource
 import com.markleaf.notes.data.settings.AppSettings
@@ -365,6 +375,199 @@ internal fun NotesSettings(
         text = stringResource(R.string.trash_retention_description),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    Spacer(Modifier.height(12.dp))
+    SettingsGroupHeading(stringResource(R.string.settings_group_completed_tasks), first = false)
+    CompletedTasksSettings(
+        appSettings = appSettings,
+        settingsRepository = settingsRepository,
+        scope = scope,
+        titleModifier = anchors.item(SettingsItem.AUTO_MOVE_COMPLETED_TASKS)
+    )
+}
+
+/**
+ * Settings → Notes → Completed tasks (#776): opt-in automatic grouping of
+ * checked top-level tasks from Preview, with the five secondary options kept
+ * hidden while the main switch is off.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun CompletedTasksSettings(
+    appSettings: AppSettings,
+    settingsRepository: AppSettingsRepository,
+    scope: CoroutineScope,
+    titleModifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val defaultHeading = stringResource(R.string.completed_section_default_name)
+
+    SettingsSwitchRow(
+        title = stringResource(R.string.auto_move_completed_tasks),
+        titleModifier = titleModifier,
+        description = stringResource(R.string.auto_move_completed_tasks_description),
+        checked = appSettings.autoMoveCompletedTasks,
+        onCheckedChange = { checked ->
+            HapticFeedback.light(context)
+            scope.launch {
+                settingsRepository.setAutoMoveCompletedTasks(checked, defaultHeading)
+            }
+        }
+    )
+
+    if (!appSettings.autoMoveCompletedTasks) return
+
+    Spacer(Modifier.height(12.dp))
+    Text(
+        text = stringResource(R.string.completed_tasks_mode_label),
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.Medium,
+        color = MaterialTheme.colorScheme.onBackground
+    )
+    Spacer(Modifier.height(8.dp))
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        CompletedTasksMode.entries.forEach { mode ->
+            if (appSettings.completedTasksMode == mode) {
+                Button(onClick = {}) {
+                    Text(mode.localizedLabel())
+                }
+            } else {
+                OutlinedButton(
+                    onClick = {
+                        HapticFeedback.light(context)
+                        scope.launch { settingsRepository.setCompletedTasksMode(mode) }
+                    }
+                ) {
+                    Text(mode.localizedLabel())
+                }
+            }
+        }
+    }
+    Spacer(Modifier.height(6.dp))
+    Text(
+        text = stringResource(R.string.completed_tasks_mode_description),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+
+    Spacer(Modifier.height(12.dp))
+    Text(
+        text = stringResource(R.string.completed_tasks_grouping_label),
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.Medium,
+        color = MaterialTheme.colorScheme.onBackground
+    )
+    Spacer(Modifier.height(8.dp))
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        CompletedTasksGrouping.entries.forEach { grouping ->
+            if (appSettings.completedTasksGrouping == grouping) {
+                Button(onClick = {}) {
+                    Text(grouping.localizedLabel())
+                }
+            } else {
+                OutlinedButton(
+                    onClick = {
+                        HapticFeedback.light(context)
+                        scope.launch { settingsRepository.setCompletedTasksGrouping(grouping) }
+                    }
+                ) {
+                    Text(grouping.localizedLabel())
+                }
+            }
+        }
+    }
+    Spacer(Modifier.height(6.dp))
+    Text(
+        text = stringResource(R.string.completed_tasks_grouping_description),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+
+    Spacer(Modifier.height(12.dp))
+    Text(
+        text = stringResource(R.string.completed_tasks_heading_label),
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.Medium,
+        color = MaterialTheme.colorScheme.onBackground
+    )
+    Spacer(Modifier.height(8.dp))
+    var headingDraft by rememberSaveable {
+        mutableStateOf(appSettings.completedTasksHeading ?: defaultHeading)
+    }
+    LaunchedEffect(appSettings.completedTasksHeading) {
+        val stored = appSettings.completedTasksHeading
+        if (stored != null && stored != headingDraft.trim()) {
+            headingDraft = stored
+        }
+    }
+    OutlinedTextField(
+        value = headingDraft,
+        onValueChange = { typed ->
+            headingDraft = typed
+            scope.launch { settingsRepository.setCompletedTasksHeading(typed) }
+        },
+        modifier = Modifier.fillMaxWidth(),
+        placeholder = { Text(defaultHeading) },
+        singleLine = true
+    )
+    Spacer(Modifier.height(6.dp))
+    Text(
+        text = stringResource(R.string.completed_tasks_heading_description),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+
+    Spacer(Modifier.height(12.dp))
+    Text(
+        text = stringResource(R.string.completed_tasks_insert_order_label),
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.Medium,
+        color = MaterialTheme.colorScheme.onBackground
+    )
+    Spacer(Modifier.height(8.dp))
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        CompletedTasksInsertOrder.entries.forEach { order ->
+            if (appSettings.completedTasksInsertOrder == order) {
+                Button(onClick = {}) {
+                    Text(order.localizedLabel())
+                }
+            } else {
+                OutlinedButton(
+                    onClick = {
+                        HapticFeedback.light(context)
+                        scope.launch { settingsRepository.setCompletedTasksInsertOrder(order) }
+                    }
+                ) {
+                    Text(order.localizedLabel())
+                }
+            }
+        }
+    }
+    Spacer(Modifier.height(6.dp))
+    Text(
+        text = stringResource(R.string.completed_tasks_insert_order_description),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+
+    Spacer(Modifier.height(12.dp))
+    SettingsSwitchRow(
+        title = stringResource(R.string.collapse_completed_section),
+        description = stringResource(R.string.collapse_completed_section_description),
+        checked = appSettings.collapseCompletedSection,
+        onCheckedChange = { checked ->
+            HapticFeedback.light(context)
+            scope.launch { settingsRepository.setCollapseCompletedSection(checked) }
+        }
     )
 }
 

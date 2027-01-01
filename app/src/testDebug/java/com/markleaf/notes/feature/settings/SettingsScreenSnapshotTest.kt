@@ -70,15 +70,14 @@ class SettingsScreenSnapshotTest {
     fun editorPage() = capture("settings_editor_tablet", page = "Editor", scrollTo = "Add snippet")
 
     /**
-     * Anchored on the page's current last control. It was "First line", from
-     * the title rule added in #280, until the new-note heading switch (#544)
-     * landed below it; the groups (step 3) moved that switch to the end.
+     * Anchored on the page's current last control so the bottom of the Notes
+     * page (including Completed tasks) stays visually gated (#255, #776).
      */
     @Test
     fun notesPage() = capture(
         "settings_notes_tablet",
         page = "Notes",
-        scrollTo = "Start new notes with a heading"
+        scrollTo = "Checking a task in the preview moves it into a Completed section. Typing in the editor doesn't move tasks."
     )
 
     @Test

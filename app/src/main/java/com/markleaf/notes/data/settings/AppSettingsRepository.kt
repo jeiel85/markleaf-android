@@ -271,12 +271,17 @@ class AppSettingsRepository internal constructor(
     /**
      * Stores an imported theme and switches the app to it in the same write:
      * importing a file is the reader asking for those colours (#679). One
-     * theme at a time — a new import replaces the old.
+     * theme at a time — a new import replaces the old. The font, text size and
+     * line spacing a file names are set too (#801); what it leaves out stays
+     * as the reader had it.
      */
     suspend fun setCustomTheme(theme: CustomTheme) {
         persist { preferences ->
             preferences[CUSTOM_THEME] = CustomThemeCodec.encode(theme)
             preferences[COLOR_PALETTE] = ColorPalette.CUSTOM.name
+            theme.font?.let { preferences[EDITOR_FONT] = it.name }
+            theme.fontSize?.let { preferences[EDITOR_FONT_SIZE] = it.name }
+            theme.lineSpacing?.let { preferences[EDITOR_LINE_SPACING] = it.name }
         }
     }
 

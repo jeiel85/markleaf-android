@@ -151,6 +151,78 @@ class CustomThemeCodecTest {
     }
 
     @Test
+    fun `a file may set the font, text size and line spacing by their names`() {
+        val theme = valid(
+            """{"markleafTheme": 1, "light": {"primary": "#000000"},
+               "font": "serif", "fontSize": "extraLarge", "lineSpacing": " relaxed "}"""
+        )
+        assertEquals(EditorFont.SERIF, theme.font)
+        assertEquals(EditorFontSize.EXTRA_LARGE, theme.fontSize)
+        assertEquals(EditorLineSpacing.RELAXED, theme.lineSpacing)
+
+        val colorsOnly = valid("""{"markleafTheme": 1, "light": {"primary": "#000000"}, "font": null}""")
+        assertNull(colorsOnly.font)
+        assertNull(colorsOnly.fontSize)
+        assertNull(colorsOnly.lineSpacing)
+    }
+
+    @Test
+    fun `a font, size or spacing Markleaf does not offer is named rather than ignored`() {
+        listOf(
+            "font" to "\"Roboto\"",
+            "font" to "\"custom\"",
+            "fontSize" to "18",
+            "fontSize" to "\"huge\"",
+            "lineSpacing" to "1.5"
+        ).forEach { (key, value) ->
+            assertEquals(
+                "$key: $value",
+                CustomThemeCodec.ParseResult.Invalid(key),
+                CustomThemeCodec.parse("""{"markleafTheme": 1, "light": {"primary": "#000000"}, "$key": $value}""")
+            )
+        }
+    }
+
+    @Test
+    fun `an export carries the writing settings except a picked font file`() {
+        val colors = CustomThemeCodec.ROLES.associateWith { 0xFF336699.toInt() }
+        val text = CustomThemeCodec.export(
+            "Template", colors, colors, EditorFont.MONOSPACE, EditorFontSize.SMALL, EditorLineSpacing.COMPACT
+        )
+        val json = JSONObject(text)
+        assertEquals("monospace", json.getString("font"))
+        assertEquals("small", json.getString("fontSize"))
+        assertEquals("compact", json.getString("lineSpacing"))
+        assertEquals(
+            CustomTheme("Template", colors, colors, EditorFont.MONOSPACE, EditorFontSize.SMALL, EditorLineSpacing.COMPACT),
+            valid(text)
+        )
+
+        val custom = JSONObject(CustomThemeCodec.export("T", colors, colors, EditorFont.CUSTOM, null, null))
+        assertTrue(!custom.has("font") && !custom.has("fontSize") && !custom.has("lineSpacing"))
+    }
+
+    @Test
+    fun `importing applies the writing settings a file names and keeps the rest`() = runTest {
+        val repo = AppSettingsRepository(InMemoryPreferencesDataStore())
+        repo.setEditorFont(EditorFont.MONOSPACE)
+        repo.setEditorLineSpacing(EditorLineSpacing.COMPACT)
+
+        repo.setCustomTheme(
+            CustomTheme(
+                "Soft", mapOf("primary" to 0xFF445566.toInt()), emptyMap(),
+                font = EditorFont.SERIF, fontSize = EditorFontSize.LARGE
+            )
+        )
+        val settings = repo.settings.first()
+        assertEquals(EditorFont.SERIF, settings.editorFont)
+        assertEquals(EditorFontSize.LARGE, settings.editorFontSize)
+        assertEquals(EditorLineSpacing.COMPACT, settings.editorLineSpacing)
+        // The stored theme is its colours; the settings above now hold the rest.
+        assertEquals(CustomTheme("Soft", mapOf("primary" to 0xFF445566.toInt()), emptyMap()), settings.customTheme)
+    }
+
+    @Test
     fun `importing a theme switches to it and removing it goes back to green`() = runTest {
         val repo = AppSettingsRepository(InMemoryPreferencesDataStore())
         val theme = CustomTheme("Soft", mapOf("primary" to 0xFF445566.toInt()), emptyMap())

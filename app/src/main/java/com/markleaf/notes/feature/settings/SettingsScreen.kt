@@ -220,9 +220,13 @@ internal fun SettingsScreen(
     ) { themeUri ->
         if (themeUri != null) {
             scope.launch {
+                val current = settingsRepository.settings.first()
                 val text = themeFileText(
-                    theme = settingsRepository.settings.first().customTheme,
-                    fallbackName = context.getString(R.string.theme_markleaf_green)
+                    theme = current.customTheme,
+                    fallbackName = context.getString(R.string.theme_markleaf_green),
+                    font = current.editorFont,
+                    fontSize = current.editorFontSize,
+                    lineSpacing = current.editorLineSpacing
                 )
                 val saved = withContext(Dispatchers.IO) { CustomThemeFile.write(context, themeUri, text) }
                 Toast.makeText(

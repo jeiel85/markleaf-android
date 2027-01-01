@@ -131,14 +131,26 @@ internal class PendingTaskMoveController(
     ): Boolean {
         if (!effective.enabled || sourceLine < 0 || markdown.isEmpty()) return false
         val analysis = TaskReorganizer.analyzeDocument(markdown, effective) ?: return false
-        val task = analysis.tasks.firstOrNull { it.startLine == sourceLine } ?: return false
-        if (task.isChecked || task.inCompletedSection) return false
-        if (effective.mode == CompletedTasksMode.PREVIEW_ONLY) return true
+        val task = analysis.tasks.firstOrNull { it.startLine == sourceLine }
+        if (task != null) {
+            if (task.isChecked || task.inCompletedSection) return false
+            if (effective.mode == CompletedTasksMode.PREVIEW_ONLY) return true
 
-        // In MODIFY_FILE, skip the 1 s delay when a structural guard (such as
-        // title preservation under FIRST_HEADING) prevents moving the task.
+            // In MODIFY_FILE, skip the 1 s delay when a structural guard (such as
+            // title preservation under FIRST_HEADING) prevents moving the task.
+            val toggled = MarkdownEditActions.toggleTaskAtLine(markdown, sourceLine) ?: return false
+            return TaskReorganizer.reorganizeAfterToggle(toggled, sourceLine, effective).moved
+        }
+
+        if (!readSyncParentTasks()) return false
         val toggled = MarkdownEditActions.toggleTaskAtLine(markdown, sourceLine) ?: return false
-        return TaskReorganizer.reorganizeAfterToggle(toggled, sourceLine, effective).moved
+        val synced = PreviewTaskToggle.syncParents(toggled, sourceLine)
+        val topParentLine = synced.changedLines.lastOrNull { parentLine ->
+            val parent = analysis.tasks.firstOrNull { it.startLine == parentLine }
+            parent != null && !parent.isChecked && !parent.inCompletedSection
+        } ?: return false
+        if (effective.mode == CompletedTasksMode.PREVIEW_ONLY) return true
+        return TaskReorganizer.reorganizeAfterToggle(synced.text, topParentLine, effective).moved
     }
 
     private fun commitPendingById(entryId: Long) {

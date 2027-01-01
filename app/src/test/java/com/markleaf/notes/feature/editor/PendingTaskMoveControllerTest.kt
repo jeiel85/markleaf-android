@@ -316,7 +316,7 @@ class PendingTaskMoveControllerTest {
     }
 
     @Test
-    fun `syncParentTasks completing a top-level parent moves parent via TaskReorganizer in one step`() = runTest {
+    fun `syncParentTasks completing a top-level parent delays 1s, supports cancel, and moves in one step`() = runTest {
         val original = """
             ## Work
             - [ ] Parent
@@ -331,9 +331,28 @@ class PendingTaskMoveControllerTest {
             moveCheckedToBottom = true
         )
 
-        // Subtask itself is non-movable, so tapping it commits immediately;
-        // syncParents ticks Parent and TaskReorganizer moves the whole block.
+        // Checking the last open subtask will complete movable top-level Parent,
+        // so it enters the 1 s cancellation window first.
         h.controller.onToggleTask(3)
+        assertEquals(setOf(3), h.controller.pendingLines)
+        assertEquals(0, h.commitCount)
+        assertEquals(original, h.markdown)
+
+        // A second tap within 1 s cancels cleanly without modifying the note.
+        advanceTimeBy(400L)
+        runCurrent()
+        h.controller.onToggleTask(3)
+        assertTrue(h.controller.pendingLines.isEmpty())
+        advanceTimeBy(1_500L)
+        runCurrent()
+        assertEquals(0, h.commitCount)
+        assertEquals(original, h.markdown)
+
+        // Tapping again and letting the 1 s window complete moves the whole block.
+        h.controller.onToggleTask(3)
+        assertEquals(setOf(3), h.controller.pendingLines)
+        advanceTimeBy(1_000L)
+        runCurrent()
         assertTrue(h.controller.pendingLines.isEmpty())
         assertEquals(1, h.commitCount)
         assertEquals(listOf("Completed"), h.announcements)
@@ -352,6 +371,35 @@ class PendingTaskMoveControllerTest {
 
         // One Undo step reverts subtask tick, parent sync, and block move.
         assertEquals(original, h.history.undo()?.text)
+    }
+
+    @Test
+    fun `syncParentTasks executes immediately when checking a subtask that leaves parent open`() = runTest {
+        val original = """
+            ## Work
+            - [ ] Parent
+              - [ ] Sub 1
+              - [ ] Sub 2
+        """.trimIndent()
+        val h = Harness(
+            this,
+            original,
+            syncParentTasks = true
+        )
+
+        h.controller.onToggleTask(2)
+        assertTrue(h.controller.pendingLines.isEmpty())
+        assertEquals(1, h.commitCount)
+        assertTrue(h.announcements.isEmpty())
+        assertEquals(
+            """
+                ## Work
+                - [ ] Parent
+                  - [x] Sub 1
+                  - [ ] Sub 2
+            """.trimIndent(),
+            h.markdown
+        )
     }
 
     @Test

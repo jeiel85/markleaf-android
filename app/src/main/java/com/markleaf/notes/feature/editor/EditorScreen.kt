@@ -699,7 +699,7 @@ private fun EditorScreenContent(
         val id = noteId
         if (flushed && id != null && isLoaded && !leavingWouldDiscard()) {
             val textToSave = storedText(editorState.text, seededThisVisit)
-            hostScope.launch {
+            EditorPendingSaves.launch(id) {
                 try {
                     val current = repo.getNote(id) ?: return@launch
                     if (!current.trashed) autosave(textToSave)
@@ -793,7 +793,7 @@ private fun EditorScreenContent(
             // looks like an untouched "+" note — a name typed as "Untitled".
             if (id != null && isLoaded && !discarding) UntouchedNewNotes.release(id)
             if (id != null && unsavedText != null && !discarding) {
-                hostScope.launch {
+                EditorPendingSaves.launch(id) {
                     try {
                         saveOnLeave(id, unsavedText)
                     } catch (cancellation: CancellationException) {
@@ -1406,6 +1406,7 @@ private fun EditorScreenContent(
             openedOnFallbackSettings = readSettings == null
             val persistedSettings = readSettings ?: AppSettings()
             val openInPreview = persistedSettings.openNotesInPreview
+            EditorPendingSaves.await(noteId)
             val loadedNote = repo.getNote(noteId)
             if (loadedNote?.locked == true && !ProcessSession.passcodeAccepted) {
                 // Room may resume on its own thread, and closing pops whatever is

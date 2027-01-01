@@ -35,6 +35,35 @@ The format is decision D095 in `.agent/decisions.md` (#679).
 - A note's own background colour (Edit note → Background colour) still wins over the theme for
   that note. Home-screen widgets keep their own colour setting.
 
+## Font, text size and line spacing
+
+A theme file may also carry the writing-surface settings (#801), so importing it on another device
+restores the same look. All three are optional top-level keys:
+
+```json
+{
+  "markleafTheme": 1,
+  "light": { "primary": "#4F6D8A" },
+  "font": "serif",
+  "fontSize": "large",
+  "lineSpacing": "relaxed"
+}
+```
+
+| Key | Values (Settings → Editor) |
+|---|---|
+| `font` | `sans`, `serif`, `monospace` |
+| `fontSize` | `small`, `medium`, `large`, `extraLarge` |
+| `lineSpacing` | `compact`, `normal`, `relaxed` |
+
+- Importing sets the ones the file names; what it leaves out stays as you had it. You can change
+  them in Settings afterwards as usual.
+- A value outside these lists (a font name such as `Roboto`, a number) rejects the file and names
+  the key, like a misspelt colour role.
+- Export writes your current settings. A font file you picked yourself stays on the device it was
+  picked on, so while it is in use Export leaves `font` out.
+- A theme still needs at least one colour.
+
 ## Roles
 
 The names are Material 3's colour roles. Each `onX` colour is drawn on top of `X`, so keep the pair

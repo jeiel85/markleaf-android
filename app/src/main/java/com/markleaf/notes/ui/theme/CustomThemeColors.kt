@@ -5,6 +5,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import com.markleaf.notes.data.settings.CustomTheme
 import com.markleaf.notes.data.settings.CustomThemeCodec
+import com.markleaf.notes.data.settings.EditorFont
+import com.markleaf.notes.data.settings.EditorFontSize
+import com.markleaf.notes.data.settings.EditorLineSpacing
 
 /**
  * The colour scheme an imported theme draws in one mode (#679, D095):
@@ -27,13 +30,22 @@ fun themeFileColors(scheme: ColorScheme): Map<String, Int> =
 /**
  * The file Export writes: the imported [theme] with every role filled in, or
  * — with none imported — Markleaf green's colours under [fallbackName], a
- * complete template to edit.
+ * complete template to edit. [font], [fontSize] and [lineSpacing] are the
+ * current Settings, written alongside so the file restores them too (#801).
  */
-fun themeFileText(theme: CustomTheme?, fallbackName: String): String {
+fun themeFileText(
+    theme: CustomTheme?,
+    fallbackName: String,
+    font: EditorFont? = null,
+    fontSize: EditorFontSize? = null,
+    lineSpacing: EditorLineSpacing? = null
+): String {
     val light = theme?.let { customColorScheme(it, darkTheme = false) } ?: LightColorScheme
     val dark = theme?.let { customColorScheme(it, darkTheme = true) } ?: DarkColorScheme
     val name = theme?.name?.takeIf { it.isNotEmpty() } ?: fallbackName
-    return CustomThemeCodec.export(name, themeFileColors(light), themeFileColors(dark))
+    return CustomThemeCodec.export(
+        name, themeFileColors(light), themeFileColors(dark), font, fontSize, lineSpacing
+    )
 }
 
 /** [this] with [role] (a [CustomThemeCodec.ROLES] name) set to [color]; an unknown name changes nothing. */

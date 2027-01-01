@@ -333,9 +333,18 @@ object TaskReorganizer {
         }
 
         // 3. Create a new ATX child heading at the end of `section`'s direct content.
+        // If the immediately following heading belongs to `section` and skips heading
+        // levels (e.g. `##` followed by `####` or `######`), match its level so the
+        // new `Completed` heading does not absorb that subsection and its open tasks.
+        val nextHeading = analysis.headings.getOrNull(sIdx + 1)
+        val nextSubheadingLevel = if (nextHeading != null && nextHeading.level > section.level) {
+            nextHeading.level
+        } else {
+            0
+        }
         return Destination.NewHeading(
             insertBeforeLine = directContentEnd(analysis, sIdx),
-            level = (section.level + 1).coerceAtMost(6),
+            level = maxOf(section.level + 1, nextSubheadingLevel).coerceAtMost(6),
             title = displayName,
             parentSectionHeadingIndex = sIdx
         )

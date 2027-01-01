@@ -478,4 +478,56 @@ class PreviewCompletedTasksTransformerTest {
         assertTrue(jump!!.visibleIndex >= 0)
         assertEquals(setOf(result[firstCompletedIdx].collapsibleId!!), jump.idsToToggle)
     }
+
+    @Test
+    fun `modify file deeper Completed heading does not absorb or count following subsections`() {
+        val modifyConfig = previewOnlyConfig.copy(mode = CompletedTasksMode.MODIFY_FILE)
+
+        val h4Md = """
+            ## Personal
+            - [ ] Second task
+
+            #### Completed
+            - [x] First task
+
+            #### Sub
+            - [ ] Open sub task
+
+            ###### Profundo
+            - [ ] Open deep task
+        """.trimIndent()
+        val h4Result = transform(h4Md, modifyConfig)
+        val h4Summary = h4Result.single { it.type == PreviewLineType.COLLAPSIBLE_SUMMARY }
+        assertEquals(1, h4Summary.completedTaskCount)
+        assertEquals(
+            listOf("Personal", "Second task", "Completed", "Sub", "Open sub task", "Profundo", "Open deep task"),
+            visiblePreviewLines(h4Result, emptySet()).map { it.text }
+        )
+        assertEquals(
+            listOf("Personal", "Second task", "Completed", "First task", "Sub", "Open sub task", "Profundo", "Open deep task"),
+            visiblePreviewLines(h4Result, setOf(h4Summary.collapsibleId!!)).map { it.text }
+        )
+
+        val h6Md = """
+            ## Personal
+            - [ ] Second task
+
+            ###### Completed
+            - [x] First task
+
+            ###### Profundo
+            - [ ] Open deep task
+        """.trimIndent()
+        val h6Result = transform(h6Md, modifyConfig)
+        val h6Summary = h6Result.single { it.type == PreviewLineType.COLLAPSIBLE_SUMMARY }
+        assertEquals(1, h6Summary.completedTaskCount)
+        assertEquals(
+            listOf("Personal", "Second task", "Completed", "Profundo", "Open deep task"),
+            visiblePreviewLines(h6Result, emptySet()).map { it.text }
+        )
+        assertEquals(
+            listOf("Personal", "Second task", "Completed", "First task", "Profundo", "Open deep task"),
+            visiblePreviewLines(h6Result, setOf(h6Summary.collapsibleId!!)).map { it.text }
+        )
+    }
 }

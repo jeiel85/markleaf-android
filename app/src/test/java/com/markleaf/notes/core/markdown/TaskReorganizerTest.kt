@@ -381,6 +381,110 @@ class TaskReorganizerTest {
         assertEquals(expected, TaskReorganizer.reorganizeAfterToggle(markdown, 1, modifyConfig()).markdown)
     }
 
+    @Test
+    fun `PER_HEADING matches deeper immediate subheading level without absorbing subsections`() {
+        val withH4AndH6 = buildString {
+            append("## Personal\n")
+            append("- [x] First task\n")
+            append("- [ ] Second task\n")
+            append("\n")
+            append("#### Sub\n")
+            append("- [ ] Open sub task\n")
+            append("\n")
+            append("###### Profundo\n")
+            append("- [ ] Open deep task\n")
+        }
+
+        // First move creates `#### Completed` so `#### Sub` and `###### Profundo` are not absorbed.
+        val r1 = TaskReorganizer.reorganizeAfterToggle(withH4AndH6, 1, modifyConfig())
+        assertTrue(r1.moved)
+        val afterFirst = buildString {
+            append("## Personal\n")
+            append("- [ ] Second task\n")
+            append("\n")
+            append("#### Completed\n")
+            append("- [x] First task\n")
+            append("\n")
+            append("#### Sub\n")
+            append("- [ ] Open sub task\n")
+            append("\n")
+            append("###### Profundo\n")
+            append("- [ ] Open deep task\n")
+        }
+        assertEquals(afterFirst, r1.markdown)
+
+        // Second move reuses `#### Completed` without creating a duplicate heading.
+        val toggledSecond = MarkdownEditActions.toggleTaskAtLine(r1.markdown, 1)!!
+        val r2 = TaskReorganizer.reorganizeAfterToggle(toggledSecond, 1, modifyConfig())
+        assertTrue(r2.moved)
+        val afterSecond = buildString {
+            append("## Personal\n")
+            append("\n")
+            append("#### Completed\n")
+            append("- [x] First task\n")
+            append("- [x] Second task\n")
+            append("\n")
+            append("#### Sub\n")
+            append("- [ ] Open sub task\n")
+            append("\n")
+            append("###### Profundo\n")
+            append("- [ ] Open deep task\n")
+        }
+        assertEquals(afterSecond, r2.markdown)
+
+        // Unchecking both tasks restores them to `## Personal` and removes the empty `#### Completed`.
+        val untickedFirst = MarkdownEditActions.toggleTaskAtLine(r2.markdown, 3)!!
+        val r3 = TaskReorganizer.reorganizeAfterToggle(untickedFirst, 3, modifyConfig())
+        assertTrue(r3.moved)
+        val untickedSecond = MarkdownEditActions.toggleTaskAtLine(r3.markdown, 4)!!
+        val r4 = TaskReorganizer.reorganizeAfterToggle(untickedSecond, 4, modifyConfig())
+        assertTrue(r4.moved)
+        val afterUntickAll = buildString {
+            append("## Personal\n")
+            append("- [ ] First task\n")
+            append("- [ ] Second task\n")
+            append("\n")
+            append("#### Sub\n")
+            append("- [ ] Open sub task\n")
+            append("\n")
+            append("###### Profundo\n")
+            append("- [ ] Open deep task\n")
+        }
+        assertEquals(afterUntickAll, r4.markdown)
+
+        // Direct jump from `##` to `######` creates and reuses `###### Completed` and removes it on untick.
+        val withH6Directly = buildString {
+            append("## Personal\n")
+            append("- [x] First task\n")
+            append("- [ ] Second task\n")
+            append("\n")
+            append("###### Profundo\n")
+            append("- [ ] Open deep task\n")
+        }
+        val h6First = TaskReorganizer.reorganizeAfterToggle(withH6Directly, 1, modifyConfig())
+        assertTrue(h6First.moved)
+        assertEquals(
+            "## Personal\n- [ ] Second task\n\n###### Completed\n- [x] First task\n\n###### Profundo\n- [ ] Open deep task\n",
+            h6First.markdown
+        )
+        val h6SecondToggle = MarkdownEditActions.toggleTaskAtLine(h6First.markdown, 1)!!
+        val h6Second = TaskReorganizer.reorganizeAfterToggle(h6SecondToggle, 1, modifyConfig())
+        assertTrue(h6Second.moved)
+        assertEquals(
+            "## Personal\n\n###### Completed\n- [x] First task\n- [x] Second task\n\n###### Profundo\n- [ ] Open deep task\n",
+            h6Second.markdown
+        )
+        val h6Untick1 = MarkdownEditActions.toggleTaskAtLine(h6Second.markdown, 3)!!
+        val h6After1 = TaskReorganizer.reorganizeAfterToggle(h6Untick1, 3, modifyConfig())
+        val h6Untick2 = MarkdownEditActions.toggleTaskAtLine(h6After1.markdown, 4)!!
+        val h6After2 = TaskReorganizer.reorganizeAfterToggle(h6Untick2, 4, modifyConfig())
+        assertTrue(h6After2.moved)
+        assertEquals(
+            "## Personal\n- [ ] First task\n- [ ] Second task\n\n###### Profundo\n- [ ] Open deep task\n",
+            h6After2.markdown
+        )
+    }
+
     // endregion
 
     // region SINGLE_BLOCK rules

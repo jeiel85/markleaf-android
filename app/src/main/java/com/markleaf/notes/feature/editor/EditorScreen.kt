@@ -341,6 +341,7 @@ private fun EditorScreenContent(
     initialFindQuery: String = ""
 ) {
     val context = LocalContext.current
+    val appContext = remember(context) { context.applicationContext }
     val db = remember { AppDatabase.getInstance(context) }
     val viewStateDao = remember { db.noteViewStateDao() }
     // Last-known position of the surface that is not on screen, kept in memory
@@ -443,24 +444,35 @@ private fun EditorScreenContent(
     // The persistence behind the debounce gate: reads the note fresh from the
     // DB so a save never clobbers a newer row, then updates the sync mirror
     // when one is configured (#262).
-    suspend fun autosave(content: String) { renameOrSaveLock.withLock {
+    suspend fun autosave(
+        content: String,
+        openedContentSnapshot: String? = openedContent,
+        openedUpdatedAtSnapshot: Instant? = openedUpdatedAt,
+        settingsSnapshot: AppSettings = appSettings,
+        followsBodySnapshot: Boolean = nameFollowsBody(),
+        updateSyncedState: Boolean = true
+    ) { renameOrSaveLock.withLock {
         val id = noteId ?: return
         val currentNote = repo.getNote(id)
         if (currentNote != null) {
             val saveTime = editorSaveTime(
-                currentNote.contentMarkdown, content, openedContent, openedUpdatedAt, Instant.now()
+                currentNote.contentMarkdown,
+                content,
+                openedContentSnapshot,
+                openedUpdatedAtSnapshot,
+                Instant.now()
             )
-            val syncUri = appSettings.syncFolderUriOrNull()
+            val syncUri = settingsSnapshot.syncFolderUriOrNull()
             if (saveTime == null && !editorNeedsMirrorRetry(
                     syncUri != null, currentNote.locked, currentNote.lastImportedAt, currentNote.updatedAt
                 )) return
             val updatedNote = if (saveTime != null) {
                 currentNote.copy(
                     title = NoteTitles.forSave(
-                        currentNote.title, content, appSettings.noteTitleSource, nameFollowsBody()
+                        currentNote.title, content, settingsSnapshot.noteTitleSource, followsBodySnapshot
                     ),
                     contentMarkdown = content,
-                    excerpt = TitleExtractor.generateExcerpt(content, appSettings.noteTitleSource),
+                    excerpt = TitleExtractor.generateExcerpt(content, settingsSnapshot.noteTitleSource),
                     updatedAt = saveTime
                 )
             } else currentNote
@@ -468,8 +480,10 @@ private fun EditorScreenContent(
                 repo.updateNote(updatedNote)
                 // The row now holds what is on screen, so the next emission
                 // carrying this text is this write coming back, not news from
-                // the folder (#428).
-                syncedContent = content
+                // the folder (#428). Skip when running off-main on
+                // EditorPendingSaves during stop/dispose so a tearing-down
+                // composition never writes Compose snapshot state from IO.
+                if (updateSyncedState) syncedContent = content
                 tagRepo.reindexTagsForNote(id, content)
                 linkRepo.reindexLinksForNote(id, content)
             }
@@ -478,7 +492,7 @@ private fun EditorScreenContent(
                 // space is meant to stay on-device, and the mirror writes plain
                 // text (#155). Removing the lock re-includes it on the next save.
                 if (!updatedNote.locked) {
-                    val namedByHand = appSettings.noteTitleSource.isNamedByHand
+                    val namedByHand = settingsSnapshot.noteTitleSource.isNamedByHand
                     // Under File name a save keeps the file's name — except when
                     // the note's last write never reached the folder, which may
                     // have been a rename (an unwritable folder, a dropped grant):
@@ -489,18 +503,18 @@ private fun EditorScreenContent(
                     var fileName: String? = null
                     val ok = withContext(Dispatchers.IO) {
                         val wrote = NoteFolderMirror.writeNote(
-                            context,
+                            appContext,
                             uri,
                             updatedNote,
-                            appSettings.syncFileExtension,
-                            appSettings.mirrorMetadata(),
-                            keepsFileName(appSettings.keepsFileNames, nameFollowsBody()) &&
+                            settingsSnapshot.syncFileExtension,
+                            settingsSnapshot.mirrorMetadata(),
+                            keepsFileName(settingsSnapshot.keepsFileNames, followsBodySnapshot) &&
                                 !(namedByHand && lastWriteMissedFolder)
                         ) { fileName = it }
                         if (wrote) {
-                            val attachments = AttachmentManager.filesForNote(context, id)
+                            val attachments = AttachmentManager.filesForNote(appContext, id)
                             if (attachments.isNotEmpty()) {
-                                NoteFolderMirror.mirrorAttachments(context, uri, id, attachments)
+                                NoteFolderMirror.mirrorAttachments(appContext, uri, id, attachments)
                             }
                         }
                         wrote
@@ -532,7 +546,7 @@ private fun EditorScreenContent(
             // Both kinds, not just the single-note one: this save also moves the
             // note to the top of the recent list the other widget draws, and it
             // loses the same race (#262).
-            if (saveTime != null) WidgetRefresh.notesChanged(context)
+            if (saveTime != null) WidgetRefresh.notesChanged(appContext)
         }
     } }
     // The name being typed into the name field (D088), or null when the field is
@@ -699,10 +713,23 @@ private fun EditorScreenContent(
         val id = noteId
         if (flushed && id != null && isLoaded && !leavingWouldDiscard()) {
             val textToSave = storedText(editorState.text, seededThisVisit)
+            val openedContentSnap = openedContent
+            val openedUpdatedAtSnap = openedUpdatedAt
+            val settingsSnap = appSettings
+            val followsBodySnap = nameFollowsBody()
             EditorPendingSaves.launch(id) {
                 try {
                     val current = repo.getNote(id) ?: return@launch
-                    if (!current.trashed) autosave(textToSave)
+                    if (!current.trashed) {
+                        autosave(
+                            content = textToSave,
+                            openedContentSnapshot = openedContentSnap,
+                            openedUpdatedAtSnapshot = openedUpdatedAtSnap,
+                            settingsSnapshot = settingsSnap,
+                            followsBodySnapshot = followsBodySnap,
+                            updateSyncedState = false
+                        )
+                    }
                 } catch (cancellation: CancellationException) {
                     throw cancellation
                 } catch (error: Exception) {
@@ -784,9 +811,22 @@ private fun EditorScreenContent(
             } else {
                 null
             }
+            val openedContentSnap = openedContent
+            val openedUpdatedAtSnap = openedUpdatedAt
+            val settingsSnap = appSettings
+            val followsBodySnap = nameFollowsBody()
             suspend fun saveOnLeave(leftId: String, text: String) {
                 val current = repo.getNote(leftId) ?: return
-                if (!current.trashed) autosave(text)
+                if (!current.trashed) {
+                    autosave(
+                        content = text,
+                        openedContentSnapshot = openedContentSnap,
+                        openedUpdatedAtSnapshot = openedUpdatedAtSnap,
+                        settingsSnapshot = settingsSnap,
+                        followsBodySnapshot = followsBodySnap,
+                        updateSyncedState = false
+                    )
+                }
             }
             val discarding = leavingWouldDiscard()
             // A note this visit keeps is listed now, even if what it holds

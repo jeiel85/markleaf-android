@@ -991,35 +991,53 @@ private fun EditorScreenContent(
     var toggledSectionIds by rememberSaveable(noteId, stateSaver = toggledSectionIdsSaver) {
         mutableStateOf<Set<Int>>(emptySet())
     }
-    // collapsibleId is assigned by a section's position among every
-    // <details> in the note, reassigned from zero on every reparse — so
-    // inserting, removing, or reordering a section above an already-toggled
-    // one reassigns its neighbours' ids out from under the toggle set,
-    // silently applying the user's earlier tap to the wrong section (a Codex
-    // review finding). There is no id here stable across an edit that adds or
-    // removes a section, so this detects the next best thing — the ordered
-    // list of (summary text, parsed-open-default) pairs actually changing —
-    // and forgets stale toggles rather than risk misattributing one. The
-    // default is part of the signature, not just the text, because hand-
-    // editing a `<details>` tag's `open` attribute without touching its
-    // `<summary>` is exactly the kind of edit that would otherwise slip past
-    // a text-only comparison and flip the wrong section (a second self-review
-    // finding). Compared only while preview is actually prepared:
-    // previewLines itself goes empty while editing (shouldPreparePreview is
-    // false then), and that transient emptiness must not read as "every
-    // section just disappeared". Two sections sharing both an identical
-    // title and default state is the one case this still cannot tell apart
-    // from a no-op edit — accepted as a narrow, self-correcting residue (a
-    // stray toggle there costs one extra tap, not data).
-    val currentSummarySignature = remember(previewLines) {
+    // Non-completed `<details>` blocks receive positional ids (0, 1, ...) on
+    // every reparse, so inserting, removing, or reordering a `<details>` block
+    // reassigns neighbours' ids out from under the toggle set (#407). Completed
+    // sections carry stable ids derived from their owning heading, so creating
+    // or removing a Completed section elsewhere keeps already-expanded Completed
+    // sections open while pruning any stale ids.
+    val currentDetailsSignature = remember(previewLines) {
         previewLines
-            .filter { it.type == PreviewLineType.COLLAPSIBLE_SUMMARY }
+            .filter { it.type == PreviewLineType.COLLAPSIBLE_SUMMARY && !it.isCompletedSection }
             .map { it.text to it.extra }
     }
-    var lastSeenSummarySignature by remember(noteId) { mutableStateOf<List<Pair<String, String?>>?>(null) }
-    if (shouldPreparePreview && currentSummarySignature != lastSeenSummarySignature) {
-        if (lastSeenSummarySignature != null) toggledSectionIds = emptySet()
-        lastSeenSummarySignature = currentSummarySignature
+    val currentCompletedDefaults = remember(previewLines) {
+        previewLines
+            .filter { it.type == PreviewLineType.COLLAPSIBLE_SUMMARY && it.isCompletedSection }
+            .mapNotNull { line -> line.collapsibleId?.let { id -> id to line.extra } }
+            .toMap()
+    }
+    var lastSeenDetailsSignature by remember(noteId) {
+        mutableStateOf<List<Pair<String, String?>>?>(null)
+    }
+    var lastSeenCompletedDefaults by remember(noteId) {
+        mutableStateOf<Map<Int, String?>?>(null)
+    }
+    if (shouldPreparePreview) {
+        var nextToggled = toggledSectionIds
+        if (currentDetailsSignature != lastSeenDetailsSignature) {
+            if (lastSeenDetailsSignature != null) {
+                nextToggled = nextToggled.filterTo(LinkedHashSet()) { it in currentCompletedDefaults }
+            }
+            lastSeenDetailsSignature = currentDetailsSignature
+        }
+        if (currentCompletedDefaults != lastSeenCompletedDefaults) {
+            val previousCompleted = lastSeenCompletedDefaults
+            if (previousCompleted != null) {
+                nextToggled = nextToggled.filterTo(LinkedHashSet()) { id ->
+                    if (id in previousCompleted || id in currentCompletedDefaults) {
+                        id in currentCompletedDefaults && previousCompleted[id] == currentCompletedDefaults[id]
+                    } else {
+                        true
+                    }
+                }
+            }
+            lastSeenCompletedDefaults = currentCompletedDefaults
+        }
+        if (nextToggled != toggledSectionIds) {
+            toggledSectionIds = nextToggled
+        }
     }
     // What is actually on screen with that toggle state applied. The outline
     // and the jump-to-end button both compute a LazyColumn item index, and

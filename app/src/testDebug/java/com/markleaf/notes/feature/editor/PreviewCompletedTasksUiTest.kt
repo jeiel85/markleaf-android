@@ -66,7 +66,8 @@ class PreviewCompletedTasksUiTest {
     private fun openEditorInPreview(
         markdown: String,
         mode: CompletedTasksMode = CompletedTasksMode.PREVIEW_ONLY,
-        collapseInPreview: Boolean = true
+        collapseInPreview: Boolean = true,
+        waitForText: String = "Work"
     ): String {
         val noteId = UUID.randomUUID().toString()
         runBlocking {
@@ -97,7 +98,7 @@ class PreviewCompletedTasksUiTest {
             }
         }
         composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithText("Work", substring = true).fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText(waitForText, substring = true).fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.waitForIdle()
         return noteId
@@ -318,5 +319,73 @@ class PreviewCompletedTasksUiTest {
 
         val undoneText = field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text
         assertEquals(original, undoneText)
+    }
+
+    @Test
+    fun creatingCompletedUnderAnotherHeadingKeepsExpandedSectionOpenInPreviewOnly() {
+        val markdown = """
+            # Tasks
+
+            ## A
+            - [x] Done A
+            - [ ] Open A
+
+            ## B
+            - [ ] Open B
+        """.trimIndent()
+        openEditorInPreview(markdown, mode = CompletedTasksMode.PREVIEW_ONLY, waitForText = "Open B")
+
+        // Expand Completed under ## A.
+        composeRule.onNodeWithText("Done A", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Completed").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Done A", substring = true).assertExists()
+
+        // Complete the first task under ## B so a second virtual Completed section appears.
+        composeRule.onNodeWithText("☐ Open B").performTouchInput {
+            click(centerLeft.copy(x = 4f))
+        }
+        composeRule.mainClock.advanceTimeBy(1_200L)
+        composeRule.waitForIdle()
+
+        // ## A's Completed stays expanded while ## B's newly created Completed starts collapsed.
+        assertEquals(2, composeRule.onAllNodesWithText("Completed").fetchSemanticsNodes().size)
+        composeRule.onNodeWithText("Done A", substring = true).assertExists()
+        composeRule.onNodeWithText("Open B", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun creatingCompletedUnderAnotherHeadingKeepsExpandedSectionOpenInModifyFile() {
+        val markdown = """
+            # Tasks
+
+            ## A
+            - [ ] Open A
+
+            ### Completed
+            - [x] Done A
+
+            ## B
+            - [ ] Open B
+        """.trimIndent()
+        openEditorInPreview(markdown, mode = CompletedTasksMode.MODIFY_FILE, waitForText = "Open B")
+
+        // Expand Completed under ## A.
+        composeRule.onNodeWithText("Done A", substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Completed").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Done A", substring = true).assertExists()
+
+        // Complete the first task under ## B so ### Completed is created under ## B.
+        composeRule.onNodeWithText("☐ Open B").performTouchInput {
+            click(centerLeft.copy(x = 4f))
+        }
+        composeRule.mainClock.advanceTimeBy(1_200L)
+        composeRule.waitForIdle()
+
+        // ## A's Completed stays expanded while ## B's newly created Completed starts collapsed.
+        assertEquals(2, composeRule.onAllNodesWithText("Completed").fetchSemanticsNodes().size)
+        composeRule.onNodeWithText("Done A", substring = true).assertExists()
+        composeRule.onNodeWithText("Open B", substring = true).assertDoesNotExist()
     }
 }

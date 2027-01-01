@@ -530,4 +530,71 @@ class PreviewCompletedTasksTransformerTest {
             visiblePreviewLines(h6Result, setOf(h6Summary.collapsibleId!!)).map { it.text }
         )
     }
+
+    @Test
+    fun `completed collapsibleIds stay stable when another section gains a Completed block`() {
+        // PREVIEW_ONLY: A has a virtual Completed section, then B gains one too.
+        val previewBefore = """
+            ## A
+            - [x] Done A
+            - [ ] Open A
+
+            ## B
+            - [ ] Open B
+        """.trimIndent()
+        val previewAfter = """
+            ## A
+            - [x] Done A
+            - [ ] Open A
+
+            ## B
+            - [x] Open B
+        """.trimIndent()
+        val previewBeforeLines = transform(previewBefore, previewOnlyConfig)
+        val idABefore = previewBeforeLines.single { it.type == PreviewLineType.COLLAPSIBLE_SUMMARY }.collapsibleId!!
+        val previewAfterLines = transform(previewAfter, previewOnlyConfig)
+        val previewAfterSummaries = previewAfterLines.filter { it.type == PreviewLineType.COLLAPSIBLE_SUMMARY }
+        assertEquals(2, previewAfterSummaries.size)
+        assertEquals(idABefore, previewAfterSummaries[0].collapsibleId)
+        assertTrue(previewAfterSummaries[1].collapsibleId != idABefore)
+
+        // Keeping only idABefore toggled leaves A expanded and B collapsed.
+        val previewVisible = visiblePreviewLines(previewAfterLines, setOf(idABefore)).map { it.text }
+        assertTrue("Done A" in previewVisible)
+        assertFalse("Open B" in previewVisible)
+
+        // MODIFY_FILE: B has an existing Completed section, then A gains one above it (shifting line numbers).
+        val modifyConfig = previewOnlyConfig.copy(mode = CompletedTasksMode.MODIFY_FILE)
+        val modifyBefore = """
+            ## A
+            - [ ] Open A
+
+            ## B
+
+            ### Completed
+            - [x] Done B
+        """.trimIndent()
+        val modifyAfter = """
+            ## A
+
+            ### Completed
+            - [x] Open A
+
+            ## B
+
+            ### Completed
+            - [x] Done B
+        """.trimIndent()
+        val modifyBeforeLines = transform(modifyBefore, modifyConfig)
+        val idBBefore = modifyBeforeLines.single { it.type == PreviewLineType.COLLAPSIBLE_SUMMARY }.collapsibleId!!
+        val modifyAfterLines = transform(modifyAfter, modifyConfig)
+        val modifyAfterSummaries = modifyAfterLines.filter { it.type == PreviewLineType.COLLAPSIBLE_SUMMARY }
+        assertEquals(2, modifyAfterSummaries.size)
+        assertEquals(idBBefore, modifyAfterSummaries[1].collapsibleId)
+        assertTrue(modifyAfterSummaries[0].collapsibleId != idBBefore)
+
+        val modifyVisible = visiblePreviewLines(modifyAfterLines, setOf(idBBefore)).map { it.text }
+        assertTrue("Done B" in modifyVisible)
+        assertFalse("Open A" in modifyVisible)
+    }
 }

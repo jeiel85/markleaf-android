@@ -684,6 +684,20 @@ class TaskReorganizerTest {
     }
 
     @Test
+    fun `insertOrder BEGINNING keeps an indented completed list as siblings`() {
+        val config = modifyConfig(insertOrder = CompletedTasksInsertOrder.BEGINNING)
+        val markdown = "## Tasks\n  - [x] New\n    - [x] Sub\n\n### Completed\n\n  - [x] Old\n"
+        val result = TaskReorganizer.reorganizeAfterToggle(markdown, 1, config)
+        assertTrue(result.moved)
+        assertEquals(
+            "## Tasks\n\n### Completed\n\n  - [x] New\n    - [x] Sub\n  - [x] Old\n",
+            result.markdown
+        )
+        val oldLine = result.markdown.split('\n').indexOf("  - [x] Old")
+        assertTrue(TaskReorganizer.isMovableTask(result.markdown, oldLine, config.titleSource))
+    }
+
+    @Test
     fun `insertOrder END appends after existing completed tasks`() {
         val markdown = "## Tasks\n- [x] New\n\n### Completed\n\n- [x] Old\n"
         val result = TaskReorganizer.reorganizeAfterToggle(

@@ -22,7 +22,9 @@ import kotlinx.coroutines.launch
  *
  * [await] waits for the Room row only, not for the sync folder write that may
  * follow it in the same job: that one can take seconds on a cloud provider, and
- * the editor would stay blank for as long.
+ * the editor would stay blank for as long. For the same reason a save waits for
+ * the row of the one before it, and for its folder write only when it is about
+ * to start its own, so the file still ends up with the newest text.
  */
 internal object EditorPendingSaves {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -32,22 +34,26 @@ internal object EditorPendingSaves {
     private val inFlight = HashMap<String, Pending>()
 
     /**
-     * Runs [block] after the saves already queued for [noteId]. The block calls
-     * its `rowSaved` argument once the Room row is written; a block that never
-     * does counts as saved when it ends.
+     * Runs [block] after the rows already queued for [noteId] are written. The
+     * block calls its `rowSaved` argument once its own Room row is written,
+     * which suspends until the previous save has finished altogether; a block
+     * that never calls it counts as saved when it ends.
      */
     fun launch(
         noteId: String,
         targetScope: CoroutineScope = scope,
-        block: suspend (rowSaved: () -> Unit) -> Unit
+        block: suspend (rowSaved: suspend () -> Unit) -> Unit
     ): Job {
         val rowSaved = Job()
         val job: Job
         synchronized(lock) {
             val previous = inFlight[noteId]
             job = targetScope.launch(start = CoroutineStart.LAZY) {
-                previous?.job?.join()
-                block { rowSaved.complete() }
+                previous?.rowSaved?.join()
+                block {
+                    rowSaved.complete()
+                    previous?.job?.join()
+                }
             }
             inFlight[noteId] = Pending(job, rowSaved)
         }

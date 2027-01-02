@@ -137,4 +137,30 @@ class EditorPendingSavesTest {
         folderWritten.complete(Unit)
         job.join()
     }
+
+    @Test
+    fun aSecondSaveWritesItsRowWithoutWaitingForTheFirstFolderWrite() = runBlocking {
+        val noteId = UUID.randomUUID().toString()
+        val firstFolderWrite = CompletableDeferred<Unit>()
+        val events = CopyOnWriteArrayList<String>()
+
+        EditorPendingSaves.launch(noteId) { rowSaved ->
+            events += "row 1"
+            rowSaved()
+            firstFolderWrite.await()
+            events += "folder 1"
+        }
+        val second = EditorPendingSaves.launch(noteId) { rowSaved ->
+            events += "row 2"
+            rowSaved()
+            events += "folder 2"
+        }
+
+        withTimeout(5_000) { EditorPendingSaves.await(noteId) }
+        assertEquals(listOf("row 1", "row 2"), events.toList())
+
+        firstFolderWrite.complete(Unit)
+        second.join()
+        assertEquals(listOf("row 1", "row 2", "folder 1", "folder 2"), events.toList())
+    }
 }

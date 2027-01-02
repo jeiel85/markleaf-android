@@ -457,11 +457,13 @@ private fun EditorScreenContent(
         openedContentSnapshot: String? = openedContent,
         openedUpdatedAtSnapshot: Instant? = openedUpdatedAt,
         settingsSnapshot: AppSettings = appSettings,
-        followsBodySnapshot: Boolean = nameFollowsBody(),
         updateSyncedState: Boolean = true,
-        onRowSaved: () -> Unit = {}
+        onRowSaved: suspend () -> Unit = {}
     ) { renameOrSaveLock.withLock {
         val id = noteId ?: return
+        // Asked under the lock: a rename that held it until now has just
+        // stopped the name from following the body.
+        val followsBody = nameFollowsBody()
         val currentNote = repo.getNote(id)
         if (currentNote != null) {
             val saveTime = editorSaveTime(
@@ -478,7 +480,7 @@ private fun EditorScreenContent(
             val updatedNote = if (saveTime != null) {
                 currentNote.copy(
                     title = NoteTitles.forSave(
-                        currentNote.title, content, settingsSnapshot.noteTitleSource, followsBodySnapshot
+                        currentNote.title, content, settingsSnapshot.noteTitleSource, followsBody
                     ),
                     contentMarkdown = content,
                     excerpt = TitleExtractor.generateExcerpt(content, settingsSnapshot.noteTitleSource),
@@ -491,7 +493,8 @@ private fun EditorScreenContent(
                 // carrying this text is this write coming back, not news from
                 // the folder (#428). Skip when running off-main on
                 // EditorPendingSaves during stop/dispose so a tearing-down
-                // composition never writes Compose snapshot state from IO.
+                // composition never writes Compose snapshot state from IO;
+                // [stopFlush] recognises the stop save when its row arrives.
                 if (updateSyncedState) syncedContent = content
                 tagRepo.reindexTagsForNote(id, content)
                 linkRepo.reindexLinksForNote(id, content)
@@ -518,7 +521,7 @@ private fun EditorScreenContent(
                             updatedNote,
                             settingsSnapshot.syncFileExtension,
                             settingsSnapshot.mirrorMetadata(),
-                            keepsFileName(settingsSnapshot.keepsFileNames, followsBodySnapshot) &&
+                            keepsFileName(settingsSnapshot.keepsFileNames, followsBody) &&
                                 !(namedByHand && lastWriteMissedFolder)
                         ) { fileName = it }
                         if (wrote) {
@@ -705,6 +708,7 @@ private fun EditorScreenContent(
             }
         )
     }
+    val stopFlush = remember(noteId) { StopFlush() }
     // Whether leaving this note right now would discard it (#405): loaded, with
     // nothing in it, and never given a name. A function for the same reason as
     // nameFollowsBody above, and one function so that the leave handler below
@@ -726,15 +730,16 @@ private fun EditorScreenContent(
     // it is left alone rather than naming the file halfway through.
     // Pending Preview task moves are always flushed on ON_STOP so backgrounding
     // never drops a checked task still in its 1 s cancellation window (#776).
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { stopFlush.onStarted() }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         val flushed = pendingTaskController.flushAll()
         val id = noteId
         if (flushed && id != null && isLoaded && !leavingWouldDiscard()) {
             val textToSave = storedText(editorState.text, seededThisVisit)
+            stopFlush.onFlushed(textToSave)
             val openedContentSnap = openedContent
             val openedUpdatedAtSnap = openedUpdatedAt
             val settingsSnap = appSettings
-            val followsBodySnap = nameFollowsBody()
             EditorPendingSaves.launch(id) { rowSaved ->
                 try {
                     val current = repo.getNote(id) ?: return@launch
@@ -744,7 +749,6 @@ private fun EditorScreenContent(
                             openedContentSnapshot = openedContentSnap,
                             openedUpdatedAtSnapshot = openedUpdatedAtSnap,
                             settingsSnapshot = settingsSnap,
-                            followsBodySnapshot = followsBodySnap,
                             updateSyncedState = false,
                             onRowSaved = rowSaved
                         )
@@ -828,14 +832,17 @@ private fun EditorScreenContent(
             // Not into a note that went to the trash meanwhile —
             // that would write its file back to a synced folder.
             val unsavedText = if (id != null && isLoaded && saver.hasPendingSave) {
+                // A rotation stops the app first, and that save may hold this
+                // very text; queued twice, the reload would wait for both.
                 storedText(editorState.text, seededThisVisit)
+                    .takeUnless { stopFlush.alreadySaves(it) }
             } else {
                 null
             }
             val openedContentSnap = openedContent
             val openedUpdatedAtSnap = openedUpdatedAt
             val settingsSnap = appSettings
-            suspend fun saveOnLeave(leftId: String, text: String, onRowSaved: () -> Unit = {}) {
+            suspend fun saveOnLeave(leftId: String, text: String, onRowSaved: suspend () -> Unit = {}) {
                 // Whether the name still follows the body is only known once
                 // the rename has run: asked before it, the save would put the
                 // first line back over the name just typed.
@@ -847,7 +854,6 @@ private fun EditorScreenContent(
                         openedContentSnapshot = openedContentSnap,
                         openedUpdatedAtSnapshot = openedUpdatedAtSnap,
                         settingsSnapshot = settingsSnap,
-                        followsBodySnapshot = nameFollowsBody(),
                         updateSyncedState = false,
                         onRowSaved = onRowSaved
                     )
@@ -1639,6 +1645,7 @@ private fun EditorScreenContent(
                 storedName = row.title
                 noteColor = row.backgroundColor
                 noteFont = row.fontFamily
+                if (stopFlush.isOwnWrite(row.contentMarkdown)) syncedContent = row.contentMarkdown
             }
             val incoming = editorLiveRefreshText(
                 storedText(editorState.text, seededThisVisit),
@@ -1972,17 +1979,22 @@ private fun EditorScreenContent(
     // where the reader was however they left, not where it was before they scrolled
     // away (#464). A null from caretOffsetForPreviewPosition leaves the caret alone.
     val leavePreview: () -> Unit = {
-        pendingTaskController.flushAll()
         val leavingAt = PreviewScroll(
             previewListState.firstVisibleItemIndex,
             previewListState.firstVisibleItemScrollOffset
         )
-        caretOffsetForPreviewPosition(
-            text = editorState.text,
+        // Found in the text the rows were rendered from, then followed through
+        // the task moves that leaving commits.
+        val renderedText = editorState.text
+        val renderedOffset = caretOffsetForPreviewPosition(
+            text = renderedText,
             rows = visibleLines,
             now = leavingAt,
             lastLeftAt = lastLeftPreviewAt
-        )?.let { offset ->
+        )
+        pendingTaskController.flushAll()
+        renderedOffset?.let {
+            val offset = offsetAfterTaskMove(renderedText, editorState.text, it)
             // Handed to the effect above, which places it and keeps it in view as
             // the keyboard the focus request raises arrives.
             pendingPreviewCaret = PendingCaret(offset, editorState.text)

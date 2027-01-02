@@ -409,7 +409,12 @@ object TaskReorganizer {
                         val firstNonBlank = (cStart until cEnd)
                             .firstOrNull { !mutableLines[it].text.isBlank() }
                         val targetAt = firstTaskLine ?: firstNonBlank ?: cStart
-                        mutableLines.addAll(targetAt, taskLines)
+                        // At the indent of the line it goes above: a list
+                        // written with an indent would otherwise become the
+                        // new task's sub-list.
+                        val indent = mutableLines.getOrNull(targetAt)?.text
+                            ?.takeWhile { it == ' ' }.orEmpty()
+                        mutableLines.addAll(targetAt, indentLines(taskLines, indent))
                         targetAt
                     }
                 }
@@ -607,6 +612,11 @@ object TaskReorganizer {
             }
         }
     }
+
+    private fun indentLines(lines: List<RawLine>, indent: String): List<RawLine> =
+        if (indent.isEmpty()) lines else lines.map { line ->
+            if (line.text.isBlank()) line else line.copy(text = indent + line.text)
+        }
 
     private fun needsSeparatorAfterRemoval(
         lines: List<RawLine>,

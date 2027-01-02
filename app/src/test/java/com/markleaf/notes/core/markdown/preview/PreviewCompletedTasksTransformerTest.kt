@@ -454,6 +454,8 @@ class PreviewCompletedTasksTransformerTest {
             Jump to [first](#completed) or [second](#completed-1).
 
             ## Work
+
+            ### Completed
             - [x] Done task
 
             ## Other
@@ -596,5 +598,27 @@ class PreviewCompletedTasksTransformerTest {
         val modifyVisible = visiblePreviewLines(modifyAfterLines, setOf(idBBefore)).map { it.text }
         assertTrue("Done B" in modifyVisible)
         assertFalse("Open A" in modifyVisible)
+    }
+
+    @Test
+    fun `a completed link prefers a written heading over a preview-only section`() {
+        val md = """
+            ## A
+            - [x] Done A
+
+            ## B
+
+            ### Completed
+            - [x] Done B
+        """.trimIndent()
+        val result = transform(md)
+        val written = result.indexOfFirst { it.isCompletedSection && it.sourceLine != null }
+        assertEquals(written, findHeadingAnchorIndex(result, "completed"))
+
+        val onlySynthetic = transform("## A\n- [x] Done A")
+        assertEquals(
+            onlySynthetic.indexOfFirst { it.isCompletedSection },
+            findHeadingAnchorIndex(onlySynthetic, "completed")
+        )
     }
 }

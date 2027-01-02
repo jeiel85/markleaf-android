@@ -200,6 +200,14 @@ internal fun editorNeedsMirrorRetry(
 ): Boolean = syncFolderConfigured && !locked && lastImportedAt != updatedAt
 
 /**
+ * Whether [row], read back from Room, is still the save that wrote [written].
+ * Room keeps milliseconds and `Instant.now()` carries more, so the two are
+ * never equal as they stand.
+ */
+internal fun isSameSave(row: Note, written: Note): Boolean =
+    row.updatedAt.toEpochMilli() == written.updatedAt.toEpochMilli()
+
+/**
  * In: the text on screen, the text the editor and the database last *agreed*
  * on (loaded, last saved, or last adopted), and the text the note's row holds
  * now. Out: the text to put on screen, or null to leave it alone (#428).
@@ -450,7 +458,8 @@ private fun EditorScreenContent(
         openedUpdatedAtSnapshot: Instant? = openedUpdatedAt,
         settingsSnapshot: AppSettings = appSettings,
         followsBodySnapshot: Boolean = nameFollowsBody(),
-        updateSyncedState: Boolean = true
+        updateSyncedState: Boolean = true,
+        onRowSaved: () -> Unit = {}
     ) { renameOrSaveLock.withLock {
         val id = noteId ?: return
         val currentNote = repo.getNote(id)
@@ -487,6 +496,7 @@ private fun EditorScreenContent(
                 tagRepo.reindexTagsForNote(id, content)
                 linkRepo.reindexLinksForNote(id, content)
             }
+            onRowSaved()
             syncUri?.let { uri ->
                 // Never mirror a locked note to the sync folder — the Locked
                 // space is meant to stay on-device, and the mirror writes plain
@@ -527,12 +537,20 @@ private fun EditorScreenContent(
                         val kept = if (namedByHand) {
                             fileName?.let { NoteNames.nameTheFolderKept(updatedNote.title, it) }
                         } else null
-                        repo.updateNote(
-                            updatedNote.copy(
-                                title = kept ?: updatedNote.title,
-                                lastImportedAt = updatedNote.updatedAt
+                        // Re-read: the note may have been reopened and saved
+                        // again while the file was written (a leave save no
+                        // longer holds up the reload), and writing
+                        // `updatedNote` back would undo that save. It stamps
+                        // its own write, so this one is skipped then.
+                        val fresh = repo.getNote(id)
+                        if (fresh != null && isSameSave(fresh, updatedNote)) {
+                            repo.updateNote(
+                                fresh.copy(
+                                    title = kept ?: fresh.title,
+                                    lastImportedAt = updatedNote.updatedAt
+                                )
                             )
-                        )
+                        }
                     }
                 }
             }
@@ -717,7 +735,7 @@ private fun EditorScreenContent(
             val openedUpdatedAtSnap = openedUpdatedAt
             val settingsSnap = appSettings
             val followsBodySnap = nameFollowsBody()
-            EditorPendingSaves.launch(id) {
+            EditorPendingSaves.launch(id) { rowSaved ->
                 try {
                     val current = repo.getNote(id) ?: return@launch
                     if (!current.trashed) {
@@ -727,7 +745,8 @@ private fun EditorScreenContent(
                             openedUpdatedAtSnapshot = openedUpdatedAtSnap,
                             settingsSnapshot = settingsSnap,
                             followsBodySnapshot = followsBodySnap,
-                            updateSyncedState = false
+                            updateSyncedState = false,
+                            onRowSaved = rowSaved
                         )
                     }
                 } catch (cancellation: CancellationException) {
@@ -789,7 +808,7 @@ private fun EditorScreenContent(
             val id = noteId
             // A name still being typed is committed on the way out, like the body.
             val pendingName = nameDraft?.let(NoteNames::clean)?.takeIf { it.isNotEmpty() }
-            if (id != null && isLoaded && pendingName != null) {
+            val renameJob = if (id != null && isLoaded && pendingName != null) {
                 hostScope.launch {
                     try {
                         renameNote(pendingName)
@@ -799,12 +818,14 @@ private fun EditorScreenContent(
                         Log.w("EditorScreen", "rename on leave failed", error)
                     }
                 }
+            } else {
+                null
             }
             // Text typed inside the autosave's debounce is saved on the way
             // out: leaving cancels the debounced save that would have stored
-            // it (#655). On hostScope, after the rename launched above, and
-            // under the same lock, so it is the same save the debounce would
-            // have made. Not into a note that went to the trash meanwhile —
+            // it (#655). On EditorPendingSaves, after the rename launched
+            // above, so it is the same save the debounce would have made.
+            // Not into a note that went to the trash meanwhile —
             // that would write its file back to a synced folder.
             val unsavedText = if (id != null && isLoaded && saver.hasPendingSave) {
                 storedText(editorState.text, seededThisVisit)
@@ -814,8 +835,11 @@ private fun EditorScreenContent(
             val openedContentSnap = openedContent
             val openedUpdatedAtSnap = openedUpdatedAt
             val settingsSnap = appSettings
-            val followsBodySnap = nameFollowsBody()
-            suspend fun saveOnLeave(leftId: String, text: String) {
+            suspend fun saveOnLeave(leftId: String, text: String, onRowSaved: () -> Unit = {}) {
+                // Whether the name still follows the body is only known once
+                // the rename has run: asked before it, the save would put the
+                // first line back over the name just typed.
+                renameJob?.join()
                 val current = repo.getNote(leftId) ?: return
                 if (!current.trashed) {
                     autosave(
@@ -823,8 +847,9 @@ private fun EditorScreenContent(
                         openedContentSnapshot = openedContentSnap,
                         openedUpdatedAtSnapshot = openedUpdatedAtSnap,
                         settingsSnapshot = settingsSnap,
-                        followsBodySnapshot = followsBodySnap,
-                        updateSyncedState = false
+                        followsBodySnapshot = nameFollowsBody(),
+                        updateSyncedState = false,
+                        onRowSaved = onRowSaved
                     )
                 }
             }
@@ -833,9 +858,9 @@ private fun EditorScreenContent(
             // looks like an untouched "+" note — a name typed as "Untitled".
             if (id != null && isLoaded && !discarding) UntouchedNewNotes.release(id)
             if (id != null && unsavedText != null && !discarding) {
-                EditorPendingSaves.launch(id) {
+                EditorPendingSaves.launch(id) { rowSaved ->
                     try {
-                        saveOnLeave(id, unsavedText)
+                        saveOnLeave(id, unsavedText, rowSaved)
                     } catch (cancellation: CancellationException) {
                         throw cancellation
                     } catch (error: Exception) {

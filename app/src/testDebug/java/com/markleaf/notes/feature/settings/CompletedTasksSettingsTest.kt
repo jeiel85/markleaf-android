@@ -6,7 +6,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -14,6 +16,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -188,5 +191,27 @@ class CompletedTasksSettingsTest {
                 it.config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text == title
             }
         ).assertIsDisplayed()
+    }
+
+    @Test
+    fun aLateStoredHeadingDoesNotUndoNewerTyping() {
+        val repo = AppSettingsRepository(InMemoryPreferencesDataStore())
+        var appSettings by mutableStateOf(
+            AppSettings(autoMoveCompletedTasks = true, completedTasksHeading = "Completed")
+        )
+        composeRule.setContent {
+            MarkleafTheme(dynamicColor = false) {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    CompletedTasksSettings(appSettings, repo, rememberCoroutineScope())
+                }
+            }
+        }
+        composeRule.onNode(hasSetTextAction()).performScrollTo().performTextReplacement("Done")
+
+        // The value stored two keystrokes ago arrives now.
+        appSettings = appSettings.copy(completedTasksHeading = "Do")
+        composeRule.waitForIdle()
+
+        composeRule.onNode(hasSetTextAction() and hasText("Done")).assertExists()
     }
 }

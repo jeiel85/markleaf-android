@@ -44,7 +44,7 @@ internal class PendingTaskMoveController(
     private data class PendingEntry(
         val id: Long,
         var sourceLine: Int,
-        val expectedLineText: String,
+        var expectedLineText: String,
         var job: Job? = null
     )
 
@@ -320,8 +320,8 @@ internal class PendingTaskMoveController(
 
     /**
      * Updates queued [PendingEntry.sourceLine] indices after [oldMarkdown]
-     * changed to [newMarkdown] by matching each queued line's ordinal
-     * occurrence outside the moved task block.
+     * changed to [newMarkdown]: by offset inside the moved task block, and by
+     * matching each queued line's ordinal occurrence outside it.
      */
     private fun remapQueue(
         oldMarkdown: String,
@@ -337,9 +337,26 @@ internal class PendingTaskMoveController(
         while (iterator.hasNext()) {
             val entry = iterator.next()
             val oldIdx = entry.sourceLine
-            if (oldIdx !in oldLines.indices || (oldMovedRange != null && oldIdx in oldMovedRange)) {
+            if (oldIdx !in oldLines.indices) {
                 entry.job?.cancel()
                 iterator.remove()
+                continue
+            }
+            if (oldMovedRange != null && oldIdx in oldMovedRange) {
+                // A sub-task tapped while its parent was pending moves with the
+                // parent's block, at the same offset in it. The block may have
+                // lost its indent on the way, so the text is compared without
+                // it. A line that changed otherwise (the parent's own box) has
+                // been dealt with, and its tap is dropped.
+                val target = newMovedRange?.let { it.first + (oldIdx - oldMovedRange.first) }
+                val moved = target?.let { newLines.getOrNull(it) }
+                if (target != null && moved != null && moved.trimStart() == entry.expectedLineText.trimStart()) {
+                    entry.sourceLine = target
+                    entry.expectedLineText = moved
+                } else {
+                    entry.job?.cancel()
+                    iterator.remove()
+                }
                 continue
             }
             val targetText = oldLines[oldIdx]

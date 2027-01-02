@@ -131,6 +131,16 @@ android {
         generateLocaleConfig = true
     }
 
+    // Play splits an app bundle by language unless told not to, and a phone then
+    // holds only its own languages. CompletedHeadingAliases reads the section
+    // name in every language, so a note written in another one would not be
+    // recognised on a Play install. Bundles only; APKs always carry them all.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+
     signingConfigs {
         if (hasReleaseSigningConfig) {
             create("release") {

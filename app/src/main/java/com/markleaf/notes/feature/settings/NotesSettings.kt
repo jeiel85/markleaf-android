@@ -13,7 +13,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -497,14 +496,10 @@ internal fun CompletedTasksSettings(
         color = MaterialTheme.colorScheme.onBackground
     )
     Spacer(Modifier.height(8.dp))
+    // The draft leads while the page is open, as in DateFormatSetting: the stored
+    // value arrives late, and copying it back would undo keys typed since.
     var headingDraft by rememberSaveable {
         mutableStateOf(appSettings.completedTasksHeading ?: defaultHeading)
-    }
-    LaunchedEffect(appSettings.completedTasksHeading) {
-        val stored = appSettings.completedTasksHeading
-        if (stored != null && stored != headingDraft.trim()) {
-            headingDraft = stored
-        }
     }
     OutlinedTextField(
         value = headingDraft,

@@ -1,5 +1,6 @@
 package com.markleaf.notes.feature.editor
 
+import kotlinx.coroutines.CompletableJob
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -18,29 +19,42 @@ import kotlinx.coroutines.launch
  * Chaining jobs per `noteId` and calling [await] before the recreated
  * `EditorScreen` reads Room ensures strict happens-before ordering: the new
  * instance neither loads stale pre-flush text nor overwrites the flushed write.
+ *
+ * [await] waits for the Room row only, not for the sync folder write that may
+ * follow it in the same job: that one can take seconds on a cloud provider, and
+ * the editor would stay blank for as long.
  */
 internal object EditorPendingSaves {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val lock = Any()
-    private val inFlight = HashMap<String, Job>()
+    private class Pending(val job: Job, val rowSaved: CompletableJob)
 
+    private val inFlight = HashMap<String, Pending>()
+
+    /**
+     * Runs [block] after the saves already queued for [noteId]. The block calls
+     * its `rowSaved` argument once the Room row is written; a block that never
+     * does counts as saved when it ends.
+     */
     fun launch(
         noteId: String,
         targetScope: CoroutineScope = scope,
-        block: suspend () -> Unit
+        block: suspend (rowSaved: () -> Unit) -> Unit
     ): Job {
+        val rowSaved = Job()
         val job: Job
         synchronized(lock) {
             val previous = inFlight[noteId]
             job = targetScope.launch(start = CoroutineStart.LAZY) {
-                previous?.join()
-                block()
+                previous?.job?.join()
+                block { rowSaved.complete() }
             }
-            inFlight[noteId] = job
+            inFlight[noteId] = Pending(job, rowSaved)
         }
         job.invokeOnCompletion {
+            rowSaved.complete()
             synchronized(lock) {
-                if (inFlight[noteId] === job) {
+                if (inFlight[noteId]?.job === job) {
                     inFlight.remove(noteId)
                 }
             }
@@ -52,7 +66,9 @@ internal object EditorPendingSaves {
     suspend fun await(noteId: String) {
         while (true) {
             val pending = synchronized(lock) { inFlight[noteId] } ?: return
-            pending.join()
+            pending.rowSaved.join()
+            // A save queued while this one was awaited has its own row to write.
+            if (synchronized(lock) { inFlight[noteId].let { it == null || it === pending } }) return
         }
     }
 }

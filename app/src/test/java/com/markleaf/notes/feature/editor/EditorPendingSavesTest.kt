@@ -11,6 +11,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -117,5 +118,23 @@ class EditorPendingSavesTest {
 
         releaseA.complete(Unit)
         EditorPendingSaves.await(noteA)
+    }
+
+    @Test
+    fun awaitReturnsOnceTheRowIsSavedWithoutWaitingForTheRestOfTheJob() = runBlocking {
+        val noteId = "row-saved-${System.nanoTime()}"
+        val folderWritten = CompletableDeferred<Unit>()
+
+        val job = EditorPendingSaves.launch(noteId) { rowSaved ->
+            rowSaved()
+            // A sync folder write on a slow provider.
+            folderWritten.await()
+        }
+
+        withTimeout(5_000) { EditorPendingSaves.await(noteId) }
+        assertTrue(job.isActive)
+
+        folderWritten.complete(Unit)
+        job.join()
     }
 }

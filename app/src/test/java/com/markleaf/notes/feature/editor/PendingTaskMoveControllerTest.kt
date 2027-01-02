@@ -480,4 +480,30 @@ class PendingTaskMoveControllerTest {
         assertEquals(0, h.commitCount)
         assertEquals(original, h.markdown)
     }
+
+    @Test
+    fun `a subtask tapped while its parent is pending is still checked after the parent commits`() = runTest {
+        val original = """
+            ## Work
+              - [ ] Parent
+                - [ ] Sub
+              - [ ] Other
+        """.trimIndent()
+        for (mode in CompletedTasksMode.entries) {
+            val h = Harness(this, original, syncParentTasks = true)
+            h.config = h.config.copy(mode = mode)
+
+            h.controller.onToggleTask(1)
+            advanceTimeBy(300L)
+            runCurrent()
+            h.controller.onToggleTask(2)
+            assertEquals(setOf(1, 2), h.controller.pendingLines)
+
+            advanceTimeBy(2_000L)
+            runCurrent()
+            assertTrue(h.controller.pendingLines.isEmpty())
+            assertTrue("$mode:\n${h.markdown}", h.markdown.contains("- [x] Parent"))
+            assertTrue("$mode:\n${h.markdown}", h.markdown.contains("- [x] Sub"))
+        }
+    }
 }

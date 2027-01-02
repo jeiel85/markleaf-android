@@ -1931,13 +1931,27 @@ private fun taskNumber(line: PreviewLine): String = line.extra?.let { "$it. " }.
  * repeats in document order (`intro`, `intro-1`, …), so a link written for a
  * README on GitHub lands on the same heading here. The fragment may arrive
  * percent-encoded (`#%ED%95%9C`), and is compared case-insensitively.
+ *
+ * The note's own headings are numbered first. A `Completed` section that exists
+ * only in Preview has no source line and is not in the file, so it counts only
+ * when no written heading answers to the link.
  */
 internal fun findHeadingAnchorIndex(lines: List<PreviewLine>, fragment: String): Int {
     val wanted = percentDecode(fragment).lowercase()
     if (wanted.isEmpty()) return -1
+    val written = anchorIndexAmong(lines, wanted) { !it.isCompletedSection || it.sourceLine != null }
+    return if (written >= 0) written else anchorIndexAmong(lines, wanted) { true }
+}
+
+private fun anchorIndexAmong(
+    lines: List<PreviewLine>,
+    wanted: String,
+    counts: (PreviewLine) -> Boolean
+): Int {
     val seen = HashMap<String, Int>()
     lines.forEachIndexed { index, line ->
         if (line.type !in HEADING_TYPES && !line.isCompletedSection) return@forEachIndexed
+        if (!counts(line)) return@forEachIndexed
         val base = headingSlug(line.text)
         val count = seen[base] ?: 0
         seen[base] = count + 1

@@ -706,4 +706,27 @@
     <string name="sync_metadata_mode_frontmatter">V súbore</string>
     <string name="sync_metadata_mode_sidecar">Vedľa súboru</string>
     <string name="sync_metadata_mode_description">Aplikácia Markleaf potrebuje vedieť, ktorý súbor patrí ktorej poznámke. Predvolene zapisuje na začiatok každého súboru malú hlavičku ---. Možnosť „Vedľa súboru\" túto informáciu ukladá do skrytého indexu, takže vaše poznámky obsahujú len to, čo ste napísali.</string>
+
+    <!-- Completed tasks -->
+    <string name="settings_group_completed_tasks">Dokončené úlohy</string>
+    <string name="completed_section_default_name">Dokončené</string>
+    <string name="auto_move_completed_tasks">Automaticky presúvať dokončené úlohy</string>
+    <string name="auto_move_completed_tasks_description">Zaškrtnutie úlohy v náhľade ju presunie do časti Dokončené. Písanie v editore úlohy nepresúva.</string>
+    <string name="completed_tasks_mode_label">Spôsob zoskupenia</string>
+    <string name="completed_tasks_mode_description">Iba náhľad zachová pôvodné poradie riadkov v súbore. Upraviť súbor presunie blok úlohy priamo v súbore Markdown.</string>
+    <string name="completed_tasks_mode_preview_only">Iba náhľad</string>
+    <string name="completed_tasks_mode_modify_file">Upraviť súbor</string>
+    <string name="completed_tasks_grouping_label">Zoskupenie</string>
+    <string name="completed_tasks_grouping_description">Ponechať dokončené úlohy pod každým nadpisom alebo ich zhromaždiť do jednej časti na konci poznámky.</string>
+    <string name="completed_tasks_grouping_per_heading">Podľa nadpisu</string>
+    <string name="completed_tasks_grouping_single_block">Jeden blok</string>
+    <string name="completed_tasks_heading_label">Nadpis časti</string>
+    <string name="completed_tasks_heading_description">Názov používaný pre novo vytvorené časti s dokončenými úlohami.</string>
+    <string name="completed_tasks_insert_order_label">Poradie vkladania</string>
+    <string name="completed_tasks_insert_order_description">Kam sa v rámci časti umiestni novo dokončená úloha.</string>
+    <string name="completed_tasks_insert_order_end">Koniec</string>
+    <string name="completed_tasks_insert_order_beginning">Začiatok</string>
+    <string name="collapse_completed_section">Zbaliť dokončenú časť v náhľade</string>
+    <string name="collapse_completed_section_description">Dokončené časti sa v náhľade zobrazia zbalené spolu s počtom úloh. Po rozbalení ostanú otvorené aj pri zaškrtávaní ďalších úloh.</string>
+    <string name="completed_task_moved_announcement">Presunuté do %1$s</string>
 </resources>

@@ -691,4 +691,27 @@
     <string name="copy_code_block">Sao chép khối mã</string>
     <string name="preview_code_copied">Đã sao chép mã</string>
 
+    <!-- Completed tasks -->
+    <string name="settings_group_completed_tasks">Việc đã hoàn thành</string>
+    <string name="completed_section_default_name">Hoàn thành</string>
+    <string name="auto_move_completed_tasks">Tự động chuyển việc đã hoàn thành</string>
+    <string name="auto_move_completed_tasks_description">Đánh dấu một việc trong bản xem trước sẽ chuyển nó vào mục Hoàn thành. Gõ trong trình soạn thảo không di chuyển việc.</string>
+    <string name="completed_tasks_mode_label">Cách nhóm</string>
+    <string name="completed_tasks_mode_description">Chỉ xem trước giữ nguyên thứ tự dòng trong tệp. Sửa tệp di chuyển khối việc ngay trong tệp Markdown.</string>
+    <string name="completed_tasks_mode_preview_only">Chỉ xem trước</string>
+    <string name="completed_tasks_mode_modify_file">Sửa tệp</string>
+    <string name="completed_tasks_grouping_label">Phạm vi nhóm</string>
+    <string name="completed_tasks_grouping_description">Giữ việc đã hoàn thành dưới mỗi tiêu đề hoặc gom tất cả vào một mục ở cuối ghi chú.</string>
+    <string name="completed_tasks_grouping_per_heading">Theo từng tiêu đề</string>
+    <string name="completed_tasks_grouping_single_block">Một khối duy nhất</string>
+    <string name="completed_tasks_heading_label">Tiêu đề mục</string>
+    <string name="completed_tasks_heading_description">Tên dùng cho các mục đã hoàn thành mới tạo.</string>
+    <string name="completed_tasks_insert_order_label">Thứ tự chèn</string>
+    <string name="completed_tasks_insert_order_description">Vị trí đặt việc vừa hoàn thành bên trong mục.</string>
+    <string name="completed_tasks_insert_order_end">Cuối</string>
+    <string name="completed_tasks_insert_order_beginning">Đầu</string>
+    <string name="collapse_completed_section">Thu gọn mục hoàn thành trong bản xem trước</string>
+    <string name="collapse_completed_section_description">Mục hoàn thành bắt đầu ở trạng thái thu gọn kèm số lượng việc. Khi mở ra, mục vẫn mở trong lúc bạn đánh dấu thêm việc.</string>
+    <string name="completed_task_moved_announcement">Đã chuyển sang %1$s</string>
+
 </resources>

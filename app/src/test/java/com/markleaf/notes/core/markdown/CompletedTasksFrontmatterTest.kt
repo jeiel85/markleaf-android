@@ -134,4 +134,53 @@ class CompletedTasksFrontmatterTest {
         assertFalse(effective.enabled)
         assertEquals(CompletedTasksMode.MODIFY_FILE, effective.mode)
     }
+
+    @Test
+    fun `parseOverrides strips inline YAML comments outside quotes`() {
+        val markdown = """
+            ---
+            markleaf_auto_move_completed: false # keep original order
+            markleaf_completed_mode: preview # no file writes
+            markleaf_completed_heading: "Done #1" # comment
+            ---
+            - [ ] Task
+        """.trimIndent()
+
+        val overrides = CompletedTasksFrontmatter.parseOverrides(markdown)
+        assertEquals(false, overrides.enabled)
+        assertEquals(CompletedTasksMode.PREVIEW_ONLY, overrides.mode)
+        assertEquals("Done #1", overrides.sectionName)
+
+        val singleQuotedAndUnquoted = """
+            ---
+            markleaf_auto_move_completed: true	# tab comment
+            markleaf_completed_heading: 'Today''s #1' # comment
+            markleaf_completed_mode: file#not-a-comment
+            ---
+            Body
+        """.trimIndent()
+        val o2 = CompletedTasksFrontmatter.parseOverrides(singleQuotedAndUnquoted)
+        assertEquals(true, o2.enabled)
+        assertEquals("Today's #1", o2.sectionName)
+        assertNull(o2.mode)
+
+        val hashWithoutSpaceAndCommentOnly = """
+            ---
+            markleaf_auto_move_completed: # only comment
+            markleaf_completed_heading: Done#1
+            ---
+            Body
+        """.trimIndent()
+        val o3 = CompletedTasksFrontmatter.parseOverrides(hashWithoutSpaceAndCommentOnly)
+        assertNull(o3.enabled)
+        assertEquals("Done#1", o3.sectionName)
+
+        val unquotedWithComment = """
+            ---
+            markleaf_completed_heading: Done # comment
+            ---
+            Body
+        """.trimIndent()
+        assertEquals("Done", CompletedTasksFrontmatter.parseOverrides(unquotedWithComment).sectionName)
+    }
 }

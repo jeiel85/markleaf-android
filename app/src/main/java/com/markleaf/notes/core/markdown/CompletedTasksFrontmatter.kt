@@ -71,7 +71,7 @@ object CompletedTasksFrontmatter {
             if (colonIndex <= 0) continue
 
             val key = rawLine.substring(0, colonIndex).trim()
-            val rawValue = rawLine.substring(colonIndex + 1).trim()
+            val rawValue = stripYamlComment(rawLine.substring(colonIndex + 1).trim())
             if (rawValue.isEmpty()) continue
 
             when (key) {
@@ -120,6 +120,44 @@ object CompletedTasksFrontmatter {
             "file" -> CompletedTasksMode.MODIFY_FILE
             else -> null
         }
+
+    private fun stripYamlComment(rawValue: String): String {
+        var inSingleQuote = false
+        var inDoubleQuote = false
+        var i = 0
+        while (i < rawValue.length) {
+            val ch = rawValue[i]
+            when {
+                inDoubleQuote -> {
+                    if (ch == '\\' && i + 1 < rawValue.length) {
+                        i += 2
+                        continue
+                    }
+                    if (ch == '"') {
+                        inDoubleQuote = false
+                    }
+                }
+
+                inSingleQuote -> {
+                    if (ch == '\'' && i + 1 < rawValue.length && rawValue[i + 1] == '\'') {
+                        i += 2
+                        continue
+                    }
+                    if (ch == '\'') {
+                        inSingleQuote = false
+                    }
+                }
+
+                ch == '"' -> inDoubleQuote = true
+                ch == '\'' -> inSingleQuote = true
+                ch == '#' && (i == 0 || rawValue[i - 1] == ' ' || rawValue[i - 1] == '\t') -> {
+                    return rawValue.substring(0, i).trimEnd()
+                }
+            }
+            i++
+        }
+        return rawValue.trimEnd()
+    }
 
     private fun unquoteYamlString(value: String): String {
         if (value.length < 2) return value

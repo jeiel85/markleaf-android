@@ -705,4 +705,27 @@
     <string name="copy_code_block">Codeblock kopieren</string>
     <string name="preview_code_copied">Code kopiert</string>
 
+    <!-- Completed tasks -->
+    <string name="settings_group_completed_tasks">Erledigte Aufgaben</string>
+    <string name="completed_section_default_name">Erledigt</string>
+    <string name="auto_move_completed_tasks">Erledigte Aufgaben automatisch verschieben</string>
+    <string name="auto_move_completed_tasks_description">Beim Abhaken einer Aufgabe in der Vorschau wird sie in einen Abschnitt „Erledigt“ verschoben. Beim Tippen im Editor werden keine Aufgaben verschoben.</string>
+    <string name="completed_tasks_mode_label">Art der Gruppierung</string>
+    <string name="completed_tasks_mode_description">„Nur Vorschau“ lässt die Reihenfolge in der Datei unverändert. „Datei ändern“ verschiebt den Aufgabenblock innerhalb der Markdown-Datei.</string>
+    <string name="completed_tasks_mode_preview_only">Nur Vorschau</string>
+    <string name="completed_tasks_mode_modify_file">Datei ändern</string>
+    <string name="completed_tasks_grouping_label">Gruppierung</string>
+    <string name="completed_tasks_grouping_description">Erledigte Aufgaben unter jeder Überschrift sammeln oder in einem Abschnitt am Ende der Notiz zusammenfassen.</string>
+    <string name="completed_tasks_grouping_per_heading">Pro Überschrift</string>
+    <string name="completed_tasks_grouping_single_block">Einzelner Block</string>
+    <string name="completed_tasks_heading_label">Abschnittsüberschrift</string>
+    <string name="completed_tasks_heading_description">Name für neu erstellte Abschnitte mit erledigten Aufgaben.</string>
+    <string name="completed_tasks_insert_order_label">Einfügereihenfolge</string>
+    <string name="completed_tasks_insert_order_description">Wo eine neu erledigte Aufgabe im Abschnitt eingefügt wird.</string>
+    <string name="completed_tasks_insert_order_end">Ende</string>
+    <string name="completed_tasks_insert_order_beginning">Anfang</string>
+    <string name="collapse_completed_section">Erledigten Abschnitt in der Vorschau einklappen</string>
+    <string name="collapse_completed_section_description">Erledigte Abschnitte starten in der Vorschau eingeklappt mit einem Aufgabenzähler. Einmal aufgeklappt, bleiben sie beim Abhaken weiterer Aufgaben offen.</string>
+    <string name="completed_task_moved_announcement">Nach %1$s verschoben</string>
+
 </resources>

@@ -7,6 +7,7 @@ import org.commonmark.ext.task.list.items.TaskListItemMarker
 import org.commonmark.node.BulletList
 import org.commonmark.node.FencedCodeBlock
 import org.commonmark.node.Heading
+import org.commonmark.node.HtmlBlock
 import org.commonmark.node.ListItem
 import org.commonmark.node.Node
 
@@ -49,7 +50,8 @@ object TaskReorganizer {
         val isChecked: Boolean,
         val sectionHeadingIndex: Int?,
         val inCompletedSection: Boolean,
-        val completedHeadingIndex: Int?
+        val completedHeadingIndex: Int?,
+        val isSoleListItem: Boolean = false
     )
 
     internal data class DocumentAnalysis(
@@ -58,7 +60,8 @@ object TaskReorganizer {
         val headings: List<HeadingInfo>,
         val tasks: List<MovableTaskInfo>,
         val trailingFootnoteStartLine: Int?,
-        val totalLines: Int
+        val totalLines: Int,
+        val htmlBlockRanges: List<IntRange> = emptyList()
     )
 
     internal sealed interface Destination {
@@ -82,7 +85,8 @@ object TaskReorganizer {
     private data class ProvisionalTask(
         val startLine: Int,
         val endLine: Int,
-        val isChecked: Boolean
+        val isChecked: Boolean,
+        val isSoleListItem: Boolean
     )
 
     /**
@@ -154,6 +158,7 @@ object TaskReorganizer {
 
         val headings = mutableListOf<HeadingInfo>()
         val provisionalTasks = mutableListOf<ProvisionalTask>()
+        val htmlBlockRanges = mutableListOf<IntRange>()
 
         var node: Node? = document.firstChild
         while (node != null) {
@@ -172,6 +177,17 @@ object TaskReorganizer {
                                 rawTitle = CommonMarkPreviewAdapter.flatText(node),
                                 isCompleted = CompletedHeadingMatcher.matches(node, config)
                             )
+                        }
+                    }
+                }
+
+                is HtmlBlock -> {
+                    val range = minMaxLines(node)
+                    if (range != null) {
+                        val start = range.first.coerceIn(0, lastLineIndex)
+                        val end = range.last.coerceIn(start, lastLineIndex)
+                        if (frontmatterRange == null || start !in frontmatterRange) {
+                            htmlBlockRanges += start..end
                         }
                     }
                 }
@@ -196,10 +212,12 @@ object TaskReorganizer {
                                 val inFrontmatter = frontmatterRange != null && start in frontmatterRange
                                 val containsTitle = titleLine in start..end
                                 if (!inFrontmatter && !containsTitle) {
+                                    val isSoleListItem = node.firstChild === child && child.next == null
                                     provisionalTasks += ProvisionalTask(
                                         startLine = start,
                                         endLine = end,
-                                        isChecked = marker.isChecked
+                                        isChecked = marker.isChecked,
+                                        isSoleListItem = isSoleListItem
                                     )
                                 }
                             }
@@ -231,7 +249,8 @@ object TaskReorganizer {
                 isChecked = task.isChecked,
                 sectionHeadingIndex = sectionIndex,
                 inCompletedSection = completedHeadingIndex != null,
-                completedHeadingIndex = completedHeadingIndex
+                completedHeadingIndex = completedHeadingIndex,
+                isSoleListItem = task.isSoleListItem
             )
         }
 
@@ -241,7 +260,8 @@ object TaskReorganizer {
             headings = headings,
             tasks = tasks,
             trailingFootnoteStartLine = trailingFootnoteStartLine,
-            totalLines = rawDoc.lines.size
+            totalLines = rawDoc.lines.size,
+            htmlBlockRanges = htmlBlockRanges
         )
     }
 
@@ -313,9 +333,18 @@ object TaskReorganizer {
         }
 
         // 3. Create a new ATX child heading at the end of `section`'s direct content.
+        // If the immediately following heading belongs to `section` and skips heading
+        // levels (e.g. `##` followed by `####` or `######`), match its level so the
+        // new `Completed` heading does not absorb that subsection and its open tasks.
+        val nextHeading = analysis.headings.getOrNull(sIdx + 1)
+        val nextSubheadingLevel = if (nextHeading != null && nextHeading.level > section.level) {
+            nextHeading.level
+        } else {
+            0
+        }
         return Destination.NewHeading(
             insertBeforeLine = directContentEnd(analysis, sIdx),
-            level = (section.level + 1).coerceAtMost(6),
+            level = maxOf(section.level + 1, nextSubheadingLevel).coerceAtMost(6),
             title = displayName,
             parentSectionHeadingIndex = sIdx
         )
@@ -332,11 +361,23 @@ object TaskReorganizer {
         val frontmatterRange = analysis.frontmatterRange
         val dest = resolveDestination(analysis, task, config)
 
-        val taskLines = mutableLines.subList(task.startLine, task.endLine + 1).toList()
+        val taskLines = normalizeTaskIndentation(
+            mutableLines.subList(task.startLine, task.endLine + 1).toList()
+        )
         val (remStart, remEnd) = taskRemovalRange(mutableLines, task, frontmatterRange)
+        val insertSeparator = needsSeparatorAfterRemoval(
+            lines = mutableLines,
+            remStart = remStart,
+            remEnd = remEnd,
+            removesEntireBlock = task.isSoleListItem,
+            analysis = analysis
+        )
         mutableLines.subList(remStart, remEnd + 1).clear()
+        if (insertSeparator) {
+            mutableLines.add(remStart, RawLine("", rawDoc.defaultEol))
+        }
 
-        val shift = { index: Int -> shiftAfterRemoval(index, remStart, remEnd) }
+        val shift = { index: Int -> shiftAfterRemoval(index, remStart, remEnd, insertSeparator) }
         val newLineIndex: Int
         val targetHeading: String
 
@@ -344,11 +385,21 @@ object TaskReorganizer {
             is Destination.ExistingHeading -> {
                 val cStart = shift(dest.heading.endLine) + 1
                 val cEnd = shift(directContentEnd(analysis, dest.heading.index))
+                val emptySection = (cStart until cEnd).none { !mutableLines[it].text.isBlank() }
                 val insertAt = when (config.insertOrder) {
                     CompletedTasksInsertOrder.END -> {
                         val lastNonBlank = (cEnd - 1 downTo cStart)
                             .firstOrNull { !mutableLines[it].text.isBlank() }
-                        if (lastNonBlank != null) lastNonBlank + 1 else cStart
+                        insertAfterNonBlankLine(
+                            mutableLines = mutableLines,
+                            lastNonBlank = lastNonBlank,
+                            sectionStart = cStart,
+                            sectionEnd = cEnd,
+                            taskLines = taskLines,
+                            defaultEol = rawDoc.defaultEol,
+                            htmlBlockRanges = analysis.htmlBlockRanges,
+                            shift = shift
+                        )
                     }
 
                     CompletedTasksInsertOrder.BEGINNING -> {
@@ -357,11 +408,16 @@ object TaskReorganizer {
                             ?.let { shift(it.startLine) }
                         val firstNonBlank = (cStart until cEnd)
                             .firstOrNull { !mutableLines[it].text.isBlank() }
-                        firstTaskLine ?: firstNonBlank ?: cStart
+                        val targetAt = firstTaskLine ?: firstNonBlank ?: cStart
+                        // At the indent of the line it goes above: a list
+                        // written with an indent would otherwise become the
+                        // new task's sub-list.
+                        val indent = mutableLines.getOrNull(targetAt)?.text
+                            ?.takeWhile { it == ' ' }.orEmpty()
+                        mutableLines.addAll(targetAt, indentLines(taskLines, indent))
+                        targetAt
                     }
                 }
-                val emptySection = (cStart until cEnd).none { !mutableLines[it].text.isBlank() }
-                mutableLines.addAll(insertAt, taskLines)
                 if (
                     emptySection &&
                     insertAt + taskLines.size < mutableLines.size &&
@@ -397,8 +453,18 @@ object TaskReorganizer {
             }
         }
 
+        val candidateMarkdown = serialize(mutableLines, rawDoc.defaultEol, rawDoc.hasTrailingNewline)
+        if (
+            dest is Destination.NewHeading &&
+            config.titleSource == NoteTitleSource.FIRST_HEADING &&
+            TitleExtractor.extractTitle(candidateMarkdown, NoteTitleSource.FIRST_HEADING) !=
+                TitleExtractor.extractTitle(markdown, NoteTitleSource.FIRST_HEADING)
+        ) {
+            return Result(markdown = markdown, moved = false)
+        }
+
         return Result(
-            markdown = serialize(mutableLines, rawDoc.defaultEol, rawDoc.hasTrailingNewline),
+            markdown = candidateMarkdown,
             moved = true,
             targetSectionHeading = targetHeading,
             newLineIndex = newLineIndex
@@ -435,7 +501,9 @@ object TaskReorganizer {
         }
         val removeCompletedHeading = !hasChildHeading && !hasOtherContent
 
-        val taskLines = mutableLines.subList(task.startLine, task.endLine + 1).toList()
+        val taskLines = normalizeTaskIndentation(
+            mutableLines.subList(task.startLine, task.endLine + 1).toList()
+        )
         val (remStart, remEnd) = if (removeCompletedHeading) {
             var start = completedHeading.startLine
             var end = (cContentEnd - 1 downTo completedHeading.startLine)
@@ -464,9 +532,19 @@ object TaskReorganizer {
         } else {
             taskRemovalRange(mutableLines, task, frontmatterRange)
         }
+        val insertSeparator = needsSeparatorAfterRemoval(
+            lines = mutableLines,
+            remStart = remStart,
+            remEnd = remEnd,
+            removesEntireBlock = removeCompletedHeading || task.isSoleListItem,
+            analysis = analysis
+        )
         mutableLines.subList(remStart, remEnd + 1).clear()
+        if (insertSeparator) {
+            mutableLines.add(remStart, RawLine("", rawDoc.defaultEol))
+        }
 
-        val shift = { index: Int -> shiftAfterRemoval(index, remStart, remEnd) }
+        val shift = { index: Int -> shiftAfterRemoval(index, remStart, remEnd, insertSeparator) }
         val (oStart, oEnd) = if (originHeadingIdx != null) {
             (analysis.headings[originHeadingIdx].endLine + 1) to directContentEnd(analysis, originHeadingIdx)
         } else {
@@ -479,8 +557,16 @@ object TaskReorganizer {
         val sEnd = shift(oEnd)
         val lastNonBlank = (sEnd - 1 downTo sStart)
             .firstOrNull { !mutableLines[it].text.isBlank() }
-        val insertAt = if (lastNonBlank != null) lastNonBlank + 1 else sStart
-        mutableLines.addAll(insertAt, taskLines)
+        val insertAt = insertAfterNonBlankLine(
+            mutableLines = mutableLines,
+            lastNonBlank = lastNonBlank,
+            sectionStart = sStart,
+            sectionEnd = sEnd,
+            taskLines = taskLines,
+            defaultEol = rawDoc.defaultEol,
+            htmlBlockRanges = analysis.htmlBlockRanges,
+            shift = shift
+        )
         if (
             lastNonBlank == null &&
             insertAt + taskLines.size < mutableLines.size &&
@@ -514,15 +600,93 @@ object TaskReorganizer {
         return remStart to remEnd
     }
 
+    private fun normalizeTaskIndentation(taskLines: List<RawLine>): List<RawLine> {
+        if (taskLines.isEmpty()) return taskLines
+        val leadingIndent = taskLines[0].text.takeWhile { it == ' ' || it == '\t' }
+        if (leadingIndent.isEmpty()) return taskLines
+        return taskLines.map { line ->
+            if (line.text.isNotEmpty() && line.text.startsWith(leadingIndent)) {
+                line.copy(text = line.text.removePrefix(leadingIndent))
+            } else {
+                line
+            }
+        }
+    }
+
+    private fun indentLines(lines: List<RawLine>, indent: String): List<RawLine> =
+        if (indent.isEmpty()) lines else lines.map { line ->
+            if (line.text.isBlank()) line else line.copy(text = indent + line.text)
+        }
+
+    private fun needsSeparatorAfterRemoval(
+        lines: List<RawLine>,
+        remStart: Int,
+        remEnd: Int,
+        removesEntireBlock: Boolean,
+        analysis: DocumentAnalysis
+    ): Boolean {
+        if (!removesEntireBlock) return false
+        val beforeIdx = remStart - 1
+        val afterIdx = remEnd + 1
+        if (beforeIdx < 0 || afterIdx >= lines.size) return false
+        if (lines[beforeIdx].text.isBlank() || lines[afterIdx].text.isBlank()) return false
+        if (!canTouch(beforeIdx, analysis.frontmatterRange)) return false
+        if (analysis.headings.any { beforeIdx in it.startLine..it.endLine }) return false
+        return true
+    }
+
+    private fun insertAfterNonBlankLine(
+        mutableLines: MutableList<RawLine>,
+        lastNonBlank: Int?,
+        sectionStart: Int,
+        sectionEnd: Int,
+        taskLines: List<RawLine>,
+        defaultEol: String,
+        htmlBlockRanges: List<IntRange>,
+        shift: (Int) -> Int
+    ): Int {
+        if (lastNonBlank != null) {
+            val endsWithHtmlBlock = htmlBlockRanges.any { range ->
+                lastNonBlank in shift(range.first)..shift(range.last)
+            }
+            if (endsWithHtmlBlock) {
+                if (
+                    lastNonBlank + 1 < sectionEnd &&
+                    mutableLines[lastNonBlank + 1].text.isBlank() &&
+                    (lastNonBlank + 2 >= mutableLines.size || mutableLines[lastNonBlank + 2].text.isBlank())
+                ) {
+                    val insertAt = lastNonBlank + 2
+                    mutableLines.addAll(insertAt, taskLines)
+                    return insertAt
+                }
+                val insertAt = lastNonBlank + 1
+                mutableLines.addAll(insertAt, listOf(RawLine("", defaultEol)) + taskLines)
+                return insertAt + 1
+            }
+            val insertAt = lastNonBlank + 1
+            mutableLines.addAll(insertAt, taskLines)
+            return insertAt
+        }
+        mutableLines.addAll(sectionStart, taskLines)
+        return sectionStart
+    }
+
     private fun canTouch(index: Int, frontmatterRange: IntRange?): Boolean =
         frontmatterRange == null || index !in frontmatterRange
 
-    private fun shiftAfterRemoval(index: Int, remStart: Int, remEnd: Int): Int =
-        when {
+    private fun shiftAfterRemoval(
+        index: Int,
+        remStart: Int,
+        remEnd: Int,
+        insertedBlank: Boolean = false
+    ): Int {
+        val delta = (remEnd - remStart + 1) - if (insertedBlank) 1 else 0
+        return when {
             index <= remStart -> index
-            index > remEnd -> index - (remEnd - remStart + 1)
-            else -> remStart
+            index > remEnd -> index - delta
+            else -> remStart + if (insertedBlank) 1 else 0
         }
+    }
 
     private fun docContentEnd(analysis: DocumentAnalysis): Int =
         analysis.trailingFootnoteStartLine ?: analysis.totalLines

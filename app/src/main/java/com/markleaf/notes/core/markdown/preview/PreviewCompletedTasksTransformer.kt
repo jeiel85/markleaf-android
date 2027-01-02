@@ -3,6 +3,7 @@ package com.markleaf.notes.core.markdown.preview
 import com.markleaf.notes.core.markdown.CommonMarkPreviewAdapter
 import com.markleaf.notes.core.markdown.CompletedTasksConfig
 import com.markleaf.notes.core.markdown.CompletedTasksFrontmatter
+import com.markleaf.notes.core.markdown.CompletedTasksGrouping
 import com.markleaf.notes.core.markdown.CompletedTasksInsertOrder
 import com.markleaf.notes.core.markdown.CompletedTasksMode
 import com.markleaf.notes.core.markdown.PreviewLine
@@ -35,7 +36,8 @@ object PreviewCompletedTasksTransformer {
     private data class VirtualSectionKey(
         val insertBeforeLine: Int,
         val level: Int,
-        val title: String
+        val title: String,
+        val parentSectionHeadingIndex: Int?
     )
 
     fun transform(
@@ -49,7 +51,9 @@ object PreviewCompletedTasksTransformer {
         }
         val analysis = TaskReorganizer.analyzeDocument(markdown, effective) ?: return parsedLines
 
-        var nextCollapsibleId = (parsedLines.mapNotNull { it.collapsibleId }.maxOrNull() ?: -1) + 1
+        val headingKeys = buildNonCompletedHeadingKeys(analysis.headings)
+        val usedCollapsibleIds = parsedLines.mapNotNullTo(HashSet()) { it.collapsibleId }
+        val completedCountByOwner = HashMap<String, Int>()
         val rows: MutableList<AnchoredRow>
 
         if (effective.mode == CompletedTasksMode.PREVIEW_ONLY) {
@@ -63,7 +67,12 @@ object PreviewCompletedTasksTransformer {
                 // Never rip a task out of an enclosing `<details>` block.
                 if (parsedLines[rowIdx].collapsibleIds.isNotEmpty()) continue
 
-                val endRowIdx = findTaskSubtreeEnd(parsedLines, rowIdx)
+                val endRowIdx = findTaskSubtreeEnd(
+                    lines = parsedLines,
+                    startIdx = rowIdx,
+                    taskStartLine = task.startLine,
+                    taskEndLine = task.endLine
+                )
                 val slice = extractTaskSlice(parsedLines, rowIdx, endRowIdx)
                 for (i in rowIdx..endRowIdx) {
                     removedIndices += i
@@ -78,7 +87,8 @@ object PreviewCompletedTasksTransformer {
                         val key = VirtualSectionKey(
                             insertBeforeLine = dest.insertBeforeLine,
                             level = dest.level,
-                            title = dest.title
+                            title = dest.title,
+                            parentSectionHeadingIndex = dest.parentSectionHeadingIndex
                         )
                         virtualSections.getOrPut(key) { mutableListOf() }.add(slice)
                     }
@@ -126,7 +136,14 @@ object PreviewCompletedTasksTransformer {
             val sortedVirtual = virtualSections.entries.sortedByDescending { it.key.insertBeforeLine }
             for ((key, slices) in sortedVirtual) {
                 val insertAt = findInsertionIndex(rows, key.insertBeforeLine, fromIndex = 0)
-                val sectionId = nextCollapsibleId++
+                val ownerKey = if (effective.grouping == CompletedTasksGrouping.SINGLE_BLOCK) {
+                    "single_block"
+                } else {
+                    key.parentSectionHeadingIndex?.let { headingKeys[it] } ?: "preamble"
+                }
+                val occurrence = completedCountByOwner[ownerKey] ?: 0
+                completedCountByOwner[ownerKey] = occurrence + 1
+                val sectionId = stableCompletedCollapsibleId("$ownerKey\u001E$occurrence", usedCollapsibleIds)
                 val bodyLines = slices.flatten()
                 val taskCount = countTopLevelTasks(bodyLines)
                 val header = PreviewLine(
@@ -164,13 +181,20 @@ object PreviewCompletedTasksTransformer {
             }
             if (hRowIdx < 0) continue
 
+            val ownerIdx = (heading.index - 1 downTo 0).firstOrNull {
+                analysis.headings[it].level <= heading.level && !analysis.headings[it].isCompleted
+            }
+            val ownerKey = ownerIdx?.let { headingKeys[it] } ?: "preamble"
+            val occurrence = completedCountByOwner[ownerKey] ?: 0
+            completedCountByOwner[ownerKey] = occurrence + 1
+
             val sectionEndSourceLine = sectionEndLine(analysis, heading.index)
             val sectionEndRowIdx = findInsertionIndex(rows, sectionEndSourceLine, fromIndex = hRowIdx + 1)
             val bodyLines = ((hRowIdx + 1) until sectionEndRowIdx).map { rows[it].line }
             val taskCount = countTopLevelTasks(bodyLines)
 
             if (taskCount > 0) {
-                val sectionId = nextCollapsibleId++
+                val sectionId = stableCompletedCollapsibleId("$ownerKey\u001E$occurrence", usedCollapsibleIds)
                 val headingRow = rows[hRowIdx].line
                 rows[hRowIdx] = rows[hRowIdx].copy(
                     line = headingRow.copy(
@@ -204,10 +228,23 @@ object PreviewCompletedTasksTransformer {
         return idx.takeIf { it >= 0 }
     }
 
-    private fun findTaskSubtreeEnd(lines: List<PreviewLine>, startIdx: Int): Int {
+    private fun findTaskSubtreeEnd(
+        lines: List<PreviewLine>,
+        startIdx: Int,
+        taskStartLine: Int,
+        taskEndLine: Int
+    ): Int {
         val baseDepth = lines[startIdx].depth
         var end = startIdx
-        while (end + 1 < lines.size && lines[end + 1].depth > baseDepth) {
+        while (end + 1 < lines.size) {
+            val next = lines[end + 1]
+            val nextLine = next.sourceLine ?: next.startLine
+            val belongsToTask = if (nextLine != null) {
+                nextLine in taskStartLine..taskEndLine
+            } else {
+                next.depth > baseDepth
+            }
+            if (!belongsToTask) break
             end++
         }
         return end
@@ -286,6 +323,43 @@ object PreviewCompletedTasksTransformer {
         lines.count { row ->
             row.type.isCheckbox() && row.depth == 0 && row.quoteDepth == 0 && row.callout == null
         }
+
+    /**
+     * Builds a stable identity key for every non-Completed heading in
+     * [headings], ignoring `Completed` headings so creating or removing a
+     * `Completed` section elsewhere in the note never shifts another section's
+     * key. Duplicate heading paths are disambiguated by occurrence count.
+     */
+    private fun buildNonCompletedHeadingKeys(
+        headings: List<TaskReorganizer.HeadingInfo>
+    ): Map<Int, String> {
+        val stack = ArrayDeque<TaskReorganizer.HeadingInfo>()
+        val pathCounts = HashMap<String, Int>()
+        val keys = HashMap<Int, String>()
+        for (heading in headings) {
+            if (heading.isCompleted) continue
+            while (stack.isNotEmpty() && stack.last().level >= heading.level) {
+                stack.removeLast()
+            }
+            stack.addLast(heading)
+            val path = stack.joinToString(separator = "\u001F") { "${it.level}:${it.rawTitle}" }
+            val occurrence = pathCounts[path] ?: 0
+            pathCounts[path] = occurrence + 1
+            keys[heading.index] = "$path#$occurrence"
+        }
+        return keys
+    }
+
+    private fun stableCompletedCollapsibleId(key: String, usedIds: MutableSet<Int>): Int {
+        // Negative IDs <= -2 stay strictly disjoint from `<details>` positional
+        // IDs (0, 1, ...) and from the `-1` null-id fallback in PreviewFind /
+        // visiblePreviewLineIndices.
+        var candidate = -2 - (key.hashCode() and 0x3FFF_FFFF)
+        while (!usedIds.add(candidate)) {
+            candidate = if (candidate == Int.MIN_VALUE) -2 else candidate - 1
+        }
+        return candidate
+    }
 
     private fun PreviewLineType.isHeading(): Boolean = when (this) {
         PreviewLineType.H1,

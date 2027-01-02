@@ -56,6 +56,34 @@ internal fun caretOffsetForPreviewPosition(
 }
 
 /**
+ * Where [offset], the start of a line in [before], is in [after], when leaving
+ * Preview committed a task move that was still waiting (#776). The preview's
+ * rows describe [before], so their line numbers cannot be used on [after].
+ *
+ * With nothing changed above the line, the reader stays at that line. Otherwise
+ * the place is found by the nearest line, from there down and then up, that
+ * occurs once in both texts; a moved task's own line does not, because its box
+ * was ticked.
+ */
+internal fun offsetAfterTaskMove(before: String, after: String, offset: Int): Int {
+    if (before == after) return offset
+    val old = before.split('\n')
+    val new = after.split('\n')
+    val line = before.take(offset).count { it == '\n' }
+    val target = if (line < new.size && old.subList(0, line) == new.subList(0, line)) {
+        line
+    } else {
+        val oldCounts = old.groupingBy { it }.eachCount()
+        val newCounts = new.groupingBy { it }.eachCount()
+        ((line..old.lastIndex) + (line - 1 downTo 0))
+            .firstOrNull { old[it].isNotBlank() && oldCounts[old[it]] == 1 && newCounts[old[it]] == 1 }
+            ?.let { new.indexOf(old[it]) }
+            ?: line.coerceAtMost(new.lastIndex)
+    }
+    return MarkdownEditActions.offsetOfLine(after, target) ?: offset.coerceAtMost(after.length)
+}
+
+/**
  * The most the editor waits, after leaving Preview, for a soft keyboard to come
  * up. It is a ceiling for the case where none does — a hardware keyboard, or an
  * IME the user has hidden — not an expected delay: on a phone whose keyboard is

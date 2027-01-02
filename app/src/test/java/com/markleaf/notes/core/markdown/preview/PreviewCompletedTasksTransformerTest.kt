@@ -418,4 +418,207 @@ class PreviewCompletedTasksTransformerTest {
         val result = transform(md)
         assertEquals(0, result.count { it.type == PreviewLineType.COLLAPSIBLE_SUMMARY })
     }
+
+    @Test
+    fun `preview only moves and collapses indented headings inside a task subtree`() {
+        val md = """
+            ## Work
+            - [x] Parent task
+
+              ### Inside heading
+
+              Inside paragraph
+            - [ ] Remaining task
+        """.trimIndent()
+
+        val result = transform(md)
+        val summary = result.single { it.type == PreviewLineType.COLLAPSIBLE_SUMMARY }
+        assertEquals(1, summary.completedTaskCount)
+
+        val collapsed = visiblePreviewLines(result, emptySet())
+        assertEquals(listOf("Work", "Remaining task", "Completed"), collapsed.map { it.text })
+
+        val expanded = visiblePreviewLines(result, setOf(summary.collapsibleId!!))
+        assertEquals(
+            listOf("Work", "Remaining task", "Completed", "Parent task", "Inside heading", "Inside paragraph"),
+            expanded.map { it.text }
+        )
+        assertEquals(1, expanded.first { it.text == "Parent task" }.sourceLine)
+        assertEquals(3, expanded.first { it.text == "Inside heading" }.sourceLine)
+        assertEquals(5, expanded.first { it.text == "Inside paragraph" }.startLine)
+    }
+
+    @Test
+    fun `heading anchor links resolve collapsed and empty Completed sections in order`() {
+        val md = """
+            Jump to [first](#completed) or [second](#completed-1).
+
+            ## Work
+
+            ### Completed
+            - [x] Done task
+
+            ## Other
+
+            ### Completed
+        """.trimIndent()
+
+        val result = transform(md)
+        val firstCompletedIdx = result.indexOfFirst {
+            it.type == PreviewLineType.COLLAPSIBLE_SUMMARY && it.isCompletedSection
+        }
+        val secondCompletedIdx = result.indexOfFirst {
+            it.type != PreviewLineType.COLLAPSIBLE_SUMMARY && it.isCompletedSection
+        }
+        assertTrue(firstCompletedIdx >= 0)
+        assertTrue(secondCompletedIdx >= 0)
+
+        assertEquals(firstCompletedIdx, findHeadingAnchorIndex(result, "completed"))
+        assertEquals(secondCompletedIdx, findHeadingAnchorIndex(result, "completed-1"))
+        val jump = resolveCollapsedJump(result, emptySet(), firstCompletedIdx)
+        assertNotNull(jump)
+        assertTrue(jump!!.visibleIndex >= 0)
+        assertEquals(setOf(result[firstCompletedIdx].collapsibleId!!), jump.idsToToggle)
+    }
+
+    @Test
+    fun `modify file deeper Completed heading does not absorb or count following subsections`() {
+        val modifyConfig = previewOnlyConfig.copy(mode = CompletedTasksMode.MODIFY_FILE)
+
+        val h4Md = """
+            ## Personal
+            - [ ] Second task
+
+            #### Completed
+            - [x] First task
+
+            #### Sub
+            - [ ] Open sub task
+
+            ###### Profundo
+            - [ ] Open deep task
+        """.trimIndent()
+        val h4Result = transform(h4Md, modifyConfig)
+        val h4Summary = h4Result.single { it.type == PreviewLineType.COLLAPSIBLE_SUMMARY }
+        assertEquals(1, h4Summary.completedTaskCount)
+        assertEquals(
+            listOf("Personal", "Second task", "Completed", "Sub", "Open sub task", "Profundo", "Open deep task"),
+            visiblePreviewLines(h4Result, emptySet()).map { it.text }
+        )
+        assertEquals(
+            listOf("Personal", "Second task", "Completed", "First task", "Sub", "Open sub task", "Profundo", "Open deep task"),
+            visiblePreviewLines(h4Result, setOf(h4Summary.collapsibleId!!)).map { it.text }
+        )
+
+        val h6Md = """
+            ## Personal
+            - [ ] Second task
+
+            ###### Completed
+            - [x] First task
+
+            ###### Profundo
+            - [ ] Open deep task
+        """.trimIndent()
+        val h6Result = transform(h6Md, modifyConfig)
+        val h6Summary = h6Result.single { it.type == PreviewLineType.COLLAPSIBLE_SUMMARY }
+        assertEquals(1, h6Summary.completedTaskCount)
+        assertEquals(
+            listOf("Personal", "Second task", "Completed", "Profundo", "Open deep task"),
+            visiblePreviewLines(h6Result, emptySet()).map { it.text }
+        )
+        assertEquals(
+            listOf("Personal", "Second task", "Completed", "First task", "Profundo", "Open deep task"),
+            visiblePreviewLines(h6Result, setOf(h6Summary.collapsibleId!!)).map { it.text }
+        )
+    }
+
+    @Test
+    fun `completed collapsibleIds stay stable when another section gains a Completed block`() {
+        // PREVIEW_ONLY: A has a virtual Completed section, then B gains one too.
+        val previewBefore = """
+            ## A
+            - [x] Done A
+            - [ ] Open A
+
+            ## B
+            - [ ] Open B
+        """.trimIndent()
+        val previewAfter = """
+            ## A
+            - [x] Done A
+            - [ ] Open A
+
+            ## B
+            - [x] Open B
+        """.trimIndent()
+        val previewBeforeLines = transform(previewBefore, previewOnlyConfig)
+        val idABefore = previewBeforeLines.single { it.type == PreviewLineType.COLLAPSIBLE_SUMMARY }.collapsibleId!!
+        val previewAfterLines = transform(previewAfter, previewOnlyConfig)
+        val previewAfterSummaries = previewAfterLines.filter { it.type == PreviewLineType.COLLAPSIBLE_SUMMARY }
+        assertEquals(2, previewAfterSummaries.size)
+        assertEquals(idABefore, previewAfterSummaries[0].collapsibleId)
+        assertTrue(previewAfterSummaries[1].collapsibleId != idABefore)
+
+        // Keeping only idABefore toggled leaves A expanded and B collapsed.
+        val previewVisible = visiblePreviewLines(previewAfterLines, setOf(idABefore)).map { it.text }
+        assertTrue("Done A" in previewVisible)
+        assertFalse("Open B" in previewVisible)
+
+        // MODIFY_FILE: B has an existing Completed section, then A gains one above it (shifting line numbers).
+        val modifyConfig = previewOnlyConfig.copy(mode = CompletedTasksMode.MODIFY_FILE)
+        val modifyBefore = """
+            ## A
+            - [ ] Open A
+
+            ## B
+
+            ### Completed
+            - [x] Done B
+        """.trimIndent()
+        val modifyAfter = """
+            ## A
+
+            ### Completed
+            - [x] Open A
+
+            ## B
+
+            ### Completed
+            - [x] Done B
+        """.trimIndent()
+        val modifyBeforeLines = transform(modifyBefore, modifyConfig)
+        val idBBefore = modifyBeforeLines.single { it.type == PreviewLineType.COLLAPSIBLE_SUMMARY }.collapsibleId!!
+        val modifyAfterLines = transform(modifyAfter, modifyConfig)
+        val modifyAfterSummaries = modifyAfterLines.filter { it.type == PreviewLineType.COLLAPSIBLE_SUMMARY }
+        assertEquals(2, modifyAfterSummaries.size)
+        assertEquals(idBBefore, modifyAfterSummaries[1].collapsibleId)
+        assertTrue(modifyAfterSummaries[0].collapsibleId != idBBefore)
+
+        val modifyVisible = visiblePreviewLines(modifyAfterLines, setOf(idBBefore)).map { it.text }
+        assertTrue("Done B" in modifyVisible)
+        assertFalse("Open A" in modifyVisible)
+    }
+
+    @Test
+    fun `a completed link prefers a written heading over a preview-only section`() {
+        val md = """
+            ## A
+            - [x] Done A
+
+            ## B
+
+            ### Completed
+            - [x] Done B
+        """.trimIndent()
+        val result = transform(md)
+        val written = result.indexOfFirst { it.isCompletedSection && it.sourceLine != null }
+        assertEquals(written, findHeadingAnchorIndex(result, "completed"))
+
+        val onlySynthetic = transform("## A\n- [x] Done A")
+        assertEquals(
+            onlySynthetic.indexOfFirst { it.isCompletedSection },
+            findHeadingAnchorIndex(onlySynthetic, "completed")
+        )
+    }
 }

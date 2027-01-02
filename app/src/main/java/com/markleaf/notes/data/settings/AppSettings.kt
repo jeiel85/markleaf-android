@@ -1,5 +1,8 @@
 package com.markleaf.notes.data.settings
 
+import com.markleaf.notes.core.markdown.CompletedTasksGrouping
+import com.markleaf.notes.core.markdown.CompletedTasksInsertOrder
+import com.markleaf.notes.core.markdown.CompletedTasksMode
 import com.markleaf.notes.core.security.LockPasscodeKind
 import com.markleaf.notes.core.text.NoteFonts
 import com.markleaf.notes.core.text.NoteTitleSource
@@ -150,6 +153,24 @@ data class AppSettings(
      *  its sub-tasks are checked, and unchecks it when one is unchecked; see
      *  [com.markleaf.notes.core.markdown.PreviewTaskToggle]. Off by default (#727). */
     val syncParentTasks: Boolean = false,
+    /** Move completed top-level tasks into a Completed section when toggled from
+     *  the preview. Off by default (#776). */
+    val autoMoveCompletedTasks: Boolean = false,
+    /** Whether completed tasks are grouped only in Preview or moved inside the
+     *  Markdown file. Defaults to [CompletedTasksMode.PREVIEW_ONLY] (#776). */
+    val completedTasksMode: CompletedTasksMode = CompletedTasksMode.PREVIEW_ONLY,
+    /** Whether completed tasks are grouped per heading or in a single block at
+     *  the end of the note. Defaults to [CompletedTasksGrouping.PER_HEADING] (#776). */
+    val completedTasksGrouping: CompletedTasksGrouping = CompletedTasksGrouping.PER_HEADING,
+    /** Heading text used when creating a Completed section; null until pinned
+     *  with the active locale's default name on first enable (#776). */
+    val completedTasksHeading: String? = null,
+    /** Where newly completed tasks are inserted inside the Completed section.
+     *  Defaults to [CompletedTasksInsertOrder.END] (#776). */
+    val completedTasksInsertOrder: CompletedTasksInsertOrder = CompletedTasksInsertOrder.END,
+    /** Start Completed sections collapsed in the preview with a task count.
+     *  Defaults to true (#776). */
+    val collapseCompletedSection: Boolean = true,
     /** How `/date`, Today's date and Pick a date write a date. [DateInsertStyle.ISO]
      *  by default, which is what they always inserted (#617). */
     val dateInsertStyle: DateInsertStyle = DateInsertStyle.ISO,

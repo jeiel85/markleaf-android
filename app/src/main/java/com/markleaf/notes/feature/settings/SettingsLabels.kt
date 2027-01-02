@@ -4,6 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import com.markleaf.notes.R
+import com.markleaf.notes.core.markdown.CompletedTasksGrouping
+import com.markleaf.notes.core.markdown.CompletedTasksInsertOrder
+import com.markleaf.notes.core.markdown.CompletedTasksMode
 import com.markleaf.notes.core.text.NoteTitleSource
 import com.markleaf.notes.data.settings.ColorPalette
 import com.markleaf.notes.data.settings.EditorFont
@@ -133,5 +136,29 @@ internal fun EditorFont.localizedLabel(): String {
         EditorFont.SERIF -> stringResource(R.string.font_serif)
         EditorFont.MONOSPACE -> stringResource(R.string.font_monospace)
         EditorFont.CUSTOM -> stringResource(R.string.font_custom)
+    }
+}
+
+@Composable
+internal fun CompletedTasksMode.localizedLabel(): String {
+    return when (this) {
+        CompletedTasksMode.PREVIEW_ONLY -> stringResource(R.string.completed_tasks_mode_preview_only)
+        CompletedTasksMode.MODIFY_FILE -> stringResource(R.string.completed_tasks_mode_modify_file)
+    }
+}
+
+@Composable
+internal fun CompletedTasksGrouping.localizedLabel(): String {
+    return when (this) {
+        CompletedTasksGrouping.PER_HEADING -> stringResource(R.string.completed_tasks_grouping_per_heading)
+        CompletedTasksGrouping.SINGLE_BLOCK -> stringResource(R.string.completed_tasks_grouping_single_block)
+    }
+}
+
+@Composable
+internal fun CompletedTasksInsertOrder.localizedLabel(): String {
+    return when (this) {
+        CompletedTasksInsertOrder.END -> stringResource(R.string.completed_tasks_insert_order_end)
+        CompletedTasksInsertOrder.BEGINNING -> stringResource(R.string.completed_tasks_insert_order_beginning)
     }
 }

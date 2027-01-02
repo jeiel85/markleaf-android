@@ -1,7 +1,10 @@
 package com.markleaf.notes.feature.editor
 
+import android.content.Context
+import android.provider.Settings
 import android.text.format.DateFormat
 import android.util.Log
+import android.view.View
 import android.widget.Toast
 import com.markleaf.notes.BuildConfig
 import androidx.activity.compose.BackHandler
@@ -88,6 +91,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -107,20 +111,22 @@ import androidx.lifecycle.withResumed
 import com.markleaf.notes.R
 import com.markleaf.notes.core.font.SystemFaces
 import com.markleaf.notes.core.markdown.CheckedItemOrder
+import com.markleaf.notes.core.markdown.CompletedTasksConfig
 import com.markleaf.notes.core.markdown.FormattingHints
 import com.markleaf.notes.core.markdown.HintVisualTransformation
 import com.markleaf.notes.core.markdown.MarkdownEditActions
 import com.markleaf.notes.core.markdown.MarkdownSyntaxVisualTransformation
 import com.markleaf.notes.core.markdown.PreviewLineType
-import com.markleaf.notes.core.markdown.PreviewTaskToggle
 import com.markleaf.notes.core.markdown.SimpleMarkdownPreview
 import com.markleaf.notes.core.markdown.markdownSyntaxColors
 import com.markleaf.notes.core.markdown.preview.LocalPreviewStrikeCheckedTasks
 import com.markleaf.notes.core.markdown.preview.MarkdownPreviewList
+import com.markleaf.notes.core.markdown.preview.PreviewCompletedTasksTransformer
 import com.markleaf.notes.core.markdown.preview.TocHeading
 import com.markleaf.notes.core.markdown.preview.expandSectionsFor
 import com.markleaf.notes.core.markdown.preview.extractHeadings
 import com.markleaf.notes.core.markdown.preview.findInPreview
+import com.markleaf.notes.core.markdown.preview.resolveCollapsedJump
 import com.markleaf.notes.core.markdown.preview.visiblePreviewLineIndices
 import com.markleaf.notes.core.markdown.preview.visiblePreviewLines
 import com.markleaf.notes.core.text.NoteNames
@@ -147,6 +153,7 @@ import com.markleaf.notes.data.sync.mirrorMetadata
 import com.markleaf.notes.domain.model.Note
 import com.markleaf.notes.feature.lock.ProcessSession
 import com.markleaf.notes.util.AttachmentManager
+import com.markleaf.notes.util.CompletedHeadingAliases
 import com.markleaf.notes.util.SecureScreen
 import com.markleaf.notes.util.ExportUtil
 import com.markleaf.notes.util.HapticFeedback
@@ -191,6 +198,14 @@ internal fun editorNeedsMirrorRetry(
     lastImportedAt: Instant?,
     updatedAt: Instant
 ): Boolean = syncFolderConfigured && !locked && lastImportedAt != updatedAt
+
+/**
+ * Whether [row], read back from Room, is still the save that wrote [written].
+ * Room keeps milliseconds and `Instant.now()` carries more, so the two are
+ * never equal as they stand.
+ */
+internal fun isSameSave(row: Note, written: Note): Boolean =
+    row.updatedAt.toEpochMilli() == written.updatedAt.toEpochMilli()
 
 /**
  * In: the text on screen, the text the editor and the database last *agreed*
@@ -334,6 +349,7 @@ private fun EditorScreenContent(
     initialFindQuery: String = ""
 ) {
     val context = LocalContext.current
+    val appContext = remember(context) { context.applicationContext }
     val db = remember { AppDatabase.getInstance(context) }
     val viewStateDao = remember { db.noteViewStateDao() }
     // Last-known position of the surface that is not on screen, kept in memory
@@ -436,24 +452,38 @@ private fun EditorScreenContent(
     // The persistence behind the debounce gate: reads the note fresh from the
     // DB so a save never clobbers a newer row, then updates the sync mirror
     // when one is configured (#262).
-    suspend fun autosave(content: String) { renameOrSaveLock.withLock {
+    suspend fun autosave(
+        content: String,
+        openedContentSnapshot: String? = openedContent,
+        openedUpdatedAtSnapshot: Instant? = openedUpdatedAt,
+        settingsSnapshot: AppSettings = appSettings,
+        updateSyncedState: Boolean = true,
+        onRowSaved: suspend () -> Unit = {}
+    ) { renameOrSaveLock.withLock {
         val id = noteId ?: return
+        // Asked under the lock: a rename that held it until now has just
+        // stopped the name from following the body.
+        val followsBody = nameFollowsBody()
         val currentNote = repo.getNote(id)
         if (currentNote != null) {
             val saveTime = editorSaveTime(
-                currentNote.contentMarkdown, content, openedContent, openedUpdatedAt, Instant.now()
+                currentNote.contentMarkdown,
+                content,
+                openedContentSnapshot,
+                openedUpdatedAtSnapshot,
+                Instant.now()
             )
-            val syncUri = appSettings.syncFolderUriOrNull()
+            val syncUri = settingsSnapshot.syncFolderUriOrNull()
             if (saveTime == null && !editorNeedsMirrorRetry(
                     syncUri != null, currentNote.locked, currentNote.lastImportedAt, currentNote.updatedAt
                 )) return
             val updatedNote = if (saveTime != null) {
                 currentNote.copy(
                     title = NoteTitles.forSave(
-                        currentNote.title, content, appSettings.noteTitleSource, nameFollowsBody()
+                        currentNote.title, content, settingsSnapshot.noteTitleSource, followsBody
                     ),
                     contentMarkdown = content,
-                    excerpt = TitleExtractor.generateExcerpt(content, appSettings.noteTitleSource),
+                    excerpt = TitleExtractor.generateExcerpt(content, settingsSnapshot.noteTitleSource),
                     updatedAt = saveTime
                 )
             } else currentNote
@@ -461,17 +491,21 @@ private fun EditorScreenContent(
                 repo.updateNote(updatedNote)
                 // The row now holds what is on screen, so the next emission
                 // carrying this text is this write coming back, not news from
-                // the folder (#428).
-                syncedContent = content
+                // the folder (#428). Skip when running off-main on
+                // EditorPendingSaves during stop/dispose so a tearing-down
+                // composition never writes Compose snapshot state from IO;
+                // [stopFlush] recognises the stop save when its row arrives.
+                if (updateSyncedState) syncedContent = content
                 tagRepo.reindexTagsForNote(id, content)
                 linkRepo.reindexLinksForNote(id, content)
             }
+            onRowSaved()
             syncUri?.let { uri ->
                 // Never mirror a locked note to the sync folder — the Locked
                 // space is meant to stay on-device, and the mirror writes plain
                 // text (#155). Removing the lock re-includes it on the next save.
                 if (!updatedNote.locked) {
-                    val namedByHand = appSettings.noteTitleSource.isNamedByHand
+                    val namedByHand = settingsSnapshot.noteTitleSource.isNamedByHand
                     // Under File name a save keeps the file's name — except when
                     // the note's last write never reached the folder, which may
                     // have been a rename (an unwritable folder, a dropped grant):
@@ -482,18 +516,18 @@ private fun EditorScreenContent(
                     var fileName: String? = null
                     val ok = withContext(Dispatchers.IO) {
                         val wrote = NoteFolderMirror.writeNote(
-                            context,
+                            appContext,
                             uri,
                             updatedNote,
-                            appSettings.syncFileExtension,
-                            appSettings.mirrorMetadata(),
-                            keepsFileName(appSettings.keepsFileNames, nameFollowsBody()) &&
+                            settingsSnapshot.syncFileExtension,
+                            settingsSnapshot.mirrorMetadata(),
+                            keepsFileName(settingsSnapshot.keepsFileNames, followsBody) &&
                                 !(namedByHand && lastWriteMissedFolder)
                         ) { fileName = it }
                         if (wrote) {
-                            val attachments = AttachmentManager.filesForNote(context, id)
+                            val attachments = AttachmentManager.filesForNote(appContext, id)
                             if (attachments.isNotEmpty()) {
-                                NoteFolderMirror.mirrorAttachments(context, uri, id, attachments)
+                                NoteFolderMirror.mirrorAttachments(appContext, uri, id, attachments)
                             }
                         }
                         wrote
@@ -506,12 +540,20 @@ private fun EditorScreenContent(
                         val kept = if (namedByHand) {
                             fileName?.let { NoteNames.nameTheFolderKept(updatedNote.title, it) }
                         } else null
-                        repo.updateNote(
-                            updatedNote.copy(
-                                title = kept ?: updatedNote.title,
-                                lastImportedAt = updatedNote.updatedAt
+                        // Re-read: the note may have been reopened and saved
+                        // again while the file was written (a leave save no
+                        // longer holds up the reload), and writing
+                        // `updatedNote` back would undo that save. It stamps
+                        // its own write, so this one is skipped then.
+                        val fresh = repo.getNote(id)
+                        if (fresh != null && isSameSave(fresh, updatedNote)) {
+                            repo.updateNote(
+                                fresh.copy(
+                                    title = kept ?: fresh.title,
+                                    lastImportedAt = updatedNote.updatedAt
+                                )
                             )
-                        )
+                        }
                     }
                 }
             }
@@ -525,7 +567,7 @@ private fun EditorScreenContent(
             // Both kinds, not just the single-note one: this save also moves the
             // note to the top of the recent list the other widget draws, and it
             // loses the same race (#262).
-            if (saveTime != null) WidgetRefresh.notesChanged(context)
+            if (saveTime != null) WidgetRefresh.notesChanged(appContext)
         }
     } }
     // The name being typed into the name field (D088), or null when the field is
@@ -611,13 +653,62 @@ private fun EditorScreenContent(
         )
     }
     var isLoaded by remember(noteId) { mutableStateOf(noteId == null) }
-    // A locked note's editor is not restored after the process ends, and a name
-    // still being typed would go with it. An ordinary note's draft is restored, so
-    // it is left alone rather than naming the file halfway through.
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
-        val pendingName = nameDraft?.let(NoteNames::clean)?.takeIf { it.isNotEmpty() }
-        if (noteLocked && isLoaded && pendingName != null) hostScope.launch { renameNote(pendingName) }
+    val view = LocalView.current
+    val defaultCompletedHeading = stringResource(R.string.completed_section_default_name)
+    val completedHeadingAliases = remember(context) { CompletedHeadingAliases.get(context) }
+    val globalCompletedConfig = remember(
+        appSettings.autoMoveCompletedTasks,
+        appSettings.completedTasksMode,
+        appSettings.completedTasksGrouping,
+        appSettings.completedTasksHeading,
+        appSettings.completedTasksInsertOrder,
+        appSettings.collapseCompletedSection,
+        defaultCompletedHeading,
+        completedHeadingAliases,
+        titleSource
+    ) {
+        CompletedTasksConfig(
+            enabled = appSettings.autoMoveCompletedTasks,
+            mode = appSettings.completedTasksMode,
+            grouping = appSettings.completedTasksGrouping,
+            sectionName = appSettings.completedTasksHeading
+                ?.trim()
+                ?.takeIf { it.isNotEmpty() }
+                ?: defaultCompletedHeading,
+            insertOrder = appSettings.completedTasksInsertOrder,
+            collapseInPreview = appSettings.collapseCompletedSection,
+            localizedAliases = completedHeadingAliases,
+            titleSource = titleSource
+        )
     }
+    val latestCompletedConfig by rememberUpdatedState(globalCompletedConfig)
+    val latestAppSettings by rememberUpdatedState(appSettings)
+    val latestIsLoaded by rememberUpdatedState(isLoaded)
+    var pendingStrikeAnimated by remember(context) { mutableStateOf(isSystemAnimatorEnabled(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        pendingStrikeAnimated = isSystemAnimatorEnabled(context)
+    }
+    val pendingTaskController = remember(noteId) {
+        PendingTaskMoveController(
+            scope = coroutineScope,
+            readMarkdown = { editorState.text },
+            readConfig = { latestCompletedConfig },
+            readSyncParentTasks = { latestAppSettings.syncParentTasks },
+            readMoveCheckedToBottom = { latestAppSettings.moveCheckedItemsToBottom },
+            commitText = { next ->
+                undoHistory.beginNewStep()
+                editorState = editorState.copy(text = next)
+                if (latestIsLoaded) saver.requestSave()
+            },
+            onTaskMoved = { targetHeading ->
+                announceCompletedTaskMove(
+                    view,
+                    context.getString(R.string.completed_task_moved_announcement, targetHeading)
+                )
+            }
+        )
+    }
+    val stopFlush = remember(noteId) { StopFlush() }
     // Whether leaving this note right now would discard it (#405): loaded, with
     // nothing in it, and never given a name. A function for the same reason as
     // nameFollowsBody above, and one function so that the leave handler below
@@ -633,6 +724,44 @@ private fun EditorScreenContent(
             storedName != TitleExtractor.extractTitle("", appSettings.noteTitleSource)
         val named = namedThisVisit || pendingName != null || namedBefore
         return noteId != null && isLoaded && !named && isEmptyNoteText(editorState.text, seededThisVisit)
+    }
+    // A locked note's editor is not restored after the process ends, and a name
+    // still being typed would go with it. An ordinary note's draft is restored, so
+    // it is left alone rather than naming the file halfway through.
+    // Pending Preview task moves are always flushed on ON_STOP so backgrounding
+    // never drops a checked task still in its 1 s cancellation window (#776).
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { stopFlush.onStarted() }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        val flushed = pendingTaskController.flushAll()
+        val id = noteId
+        if (flushed && id != null && isLoaded && !leavingWouldDiscard()) {
+            val textToSave = storedText(editorState.text, seededThisVisit)
+            stopFlush.onFlushed(textToSave)
+            val openedContentSnap = openedContent
+            val openedUpdatedAtSnap = openedUpdatedAt
+            val settingsSnap = appSettings
+            EditorPendingSaves.launch(id) { rowSaved ->
+                try {
+                    val current = repo.getNote(id) ?: return@launch
+                    if (!current.trashed) {
+                        autosave(
+                            content = textToSave,
+                            openedContentSnapshot = openedContentSnap,
+                            openedUpdatedAtSnapshot = openedUpdatedAtSnap,
+                            settingsSnapshot = settingsSnap,
+                            updateSyncedState = false,
+                            onRowSaved = rowSaved
+                        )
+                    }
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (error: Exception) {
+                    Log.w("EditorScreen", "flush save on stop failed", error)
+                }
+            }
+        }
+        val pendingName = nameDraft?.let(NoteNames::clean)?.takeIf { it.isNotEmpty() }
+        if (noteLocked && isLoaded && pendingName != null) hostScope.launch { renameNote(pendingName) }
     }
     // #768: the discard below runs when this screen closes, and a process killed
     // with it open — force-stopped from the recent apps — never closes it. A
@@ -677,10 +806,13 @@ private fun EditorScreenContent(
     // than one flag per action that happens to also navigate away.
     DisposableEffect(noteId) {
         onDispose {
+            // Flush any queued Preview checkbox moves before reading
+            // saver.hasPendingSave and editorState.text on exit (#776).
+            pendingTaskController.flushAll()
             val id = noteId
             // A name still being typed is committed on the way out, like the body.
             val pendingName = nameDraft?.let(NoteNames::clean)?.takeIf { it.isNotEmpty() }
-            if (id != null && isLoaded && pendingName != null) {
+            val renameJob = if (id != null && isLoaded && pendingName != null) {
                 hostScope.launch {
                     try {
                         renameNote(pendingName)
@@ -690,30 +822,51 @@ private fun EditorScreenContent(
                         Log.w("EditorScreen", "rename on leave failed", error)
                     }
                 }
-            }
-            // Text typed inside the autosave's debounce is saved on the way
-            // out: leaving cancels the debounced save that would have stored
-            // it (#655). On hostScope, after the rename launched above, and
-            // under the same lock, so it is the same save the debounce would
-            // have made. Not into a note that went to the trash meanwhile —
-            // that would write its file back to a synced folder.
-            val unsavedText = if (id != null && isLoaded && saver.hasPendingSave) {
-                storedText(editorState.text, seededThisVisit)
             } else {
                 null
             }
-            suspend fun saveOnLeave(leftId: String, text: String) {
+            // Text typed inside the autosave's debounce is saved on the way
+            // out: leaving cancels the debounced save that would have stored
+            // it (#655). On EditorPendingSaves, after the rename launched
+            // above, so it is the same save the debounce would have made.
+            // Not into a note that went to the trash meanwhile —
+            // that would write its file back to a synced folder.
+            val unsavedText = if (id != null && isLoaded && saver.hasPendingSave) {
+                // A rotation stops the app first, and that save may hold this
+                // very text; queued twice, the reload would wait for both.
+                storedText(editorState.text, seededThisVisit)
+                    .takeUnless { stopFlush.alreadySaves(it) }
+            } else {
+                null
+            }
+            val openedContentSnap = openedContent
+            val openedUpdatedAtSnap = openedUpdatedAt
+            val settingsSnap = appSettings
+            suspend fun saveOnLeave(leftId: String, text: String, onRowSaved: suspend () -> Unit = {}) {
+                // Whether the name still follows the body is only known once
+                // the rename has run: asked before it, the save would put the
+                // first line back over the name just typed.
+                renameJob?.join()
                 val current = repo.getNote(leftId) ?: return
-                if (!current.trashed) autosave(text)
+                if (!current.trashed) {
+                    autosave(
+                        content = text,
+                        openedContentSnapshot = openedContentSnap,
+                        openedUpdatedAtSnapshot = openedUpdatedAtSnap,
+                        settingsSnapshot = settingsSnap,
+                        updateSyncedState = false,
+                        onRowSaved = onRowSaved
+                    )
+                }
             }
             val discarding = leavingWouldDiscard()
             // A note this visit keeps is listed now, even if what it holds
             // looks like an untouched "+" note — a name typed as "Untitled".
             if (id != null && isLoaded && !discarding) UntouchedNewNotes.release(id)
             if (id != null && unsavedText != null && !discarding) {
-                hostScope.launch {
+                EditorPendingSaves.launch(id) { rowSaved ->
                     try {
-                        saveOnLeave(id, unsavedText)
+                        saveOnLeave(id, unsavedText, rowSaved)
                     } catch (cancellation: CancellationException) {
                         throw cancellation
                     } catch (error: Exception) {
@@ -810,6 +963,7 @@ private fun EditorScreenContent(
     }
     val restoreFromHistory: (TextFieldValue?) -> Unit = { restored ->
         if (restored != null) {
+            pendingTaskController.cancelAll()
             HapticFeedback.light(context)
             editorState = restored
             shouldRequestEditorFocus = true
@@ -886,8 +1040,16 @@ private fun EditorScreenContent(
     // `<details>` sections" as the baseline the toggle set below is compared
     // with, wiping the restored toggles the moment the real text arrived.
     val shouldPreparePreview = isLoaded && (isPreviewMode || showOutline)
-    val previewLines = remember(editorState.text, shouldPreparePreview) {
-        if (shouldPreparePreview) SimpleMarkdownPreview.parse(editorState.text) else emptyList()
+    val previewLines = remember(editorState.text, shouldPreparePreview, globalCompletedConfig) {
+        if (shouldPreparePreview) {
+            PreviewCompletedTasksTransformer.transform(
+                markdown = editorState.text,
+                parsedLines = SimpleMarkdownPreview.parse(editorState.text),
+                config = globalCompletedConfig
+            )
+        } else {
+            emptyList()
+        }
     }
     // `<details>` sections toggled away from their parsed default (#403) —
     // see `visiblePreviewLines`'s own doc for why this is a delta rather than
@@ -900,35 +1062,53 @@ private fun EditorScreenContent(
     var toggledSectionIds by rememberSaveable(noteId, stateSaver = toggledSectionIdsSaver) {
         mutableStateOf<Set<Int>>(emptySet())
     }
-    // collapsibleId is assigned by a section's position among every
-    // <details> in the note, reassigned from zero on every reparse — so
-    // inserting, removing, or reordering a section above an already-toggled
-    // one reassigns its neighbours' ids out from under the toggle set,
-    // silently applying the user's earlier tap to the wrong section (a Codex
-    // review finding). There is no id here stable across an edit that adds or
-    // removes a section, so this detects the next best thing — the ordered
-    // list of (summary text, parsed-open-default) pairs actually changing —
-    // and forgets stale toggles rather than risk misattributing one. The
-    // default is part of the signature, not just the text, because hand-
-    // editing a `<details>` tag's `open` attribute without touching its
-    // `<summary>` is exactly the kind of edit that would otherwise slip past
-    // a text-only comparison and flip the wrong section (a second self-review
-    // finding). Compared only while preview is actually prepared:
-    // previewLines itself goes empty while editing (shouldPreparePreview is
-    // false then), and that transient emptiness must not read as "every
-    // section just disappeared". Two sections sharing both an identical
-    // title and default state is the one case this still cannot tell apart
-    // from a no-op edit — accepted as a narrow, self-correcting residue (a
-    // stray toggle there costs one extra tap, not data).
-    val currentSummarySignature = remember(previewLines) {
+    // Non-completed `<details>` blocks receive positional ids (0, 1, ...) on
+    // every reparse, so inserting, removing, or reordering a `<details>` block
+    // reassigns neighbours' ids out from under the toggle set (#407). Completed
+    // sections carry stable ids derived from their owning heading, so creating
+    // or removing a Completed section elsewhere keeps already-expanded Completed
+    // sections open while pruning any stale ids.
+    val currentDetailsSignature = remember(previewLines) {
         previewLines
-            .filter { it.type == PreviewLineType.COLLAPSIBLE_SUMMARY }
+            .filter { it.type == PreviewLineType.COLLAPSIBLE_SUMMARY && !it.isCompletedSection }
             .map { it.text to it.extra }
     }
-    var lastSeenSummarySignature by remember(noteId) { mutableStateOf<List<Pair<String, String?>>?>(null) }
-    if (shouldPreparePreview && currentSummarySignature != lastSeenSummarySignature) {
-        if (lastSeenSummarySignature != null) toggledSectionIds = emptySet()
-        lastSeenSummarySignature = currentSummarySignature
+    val currentCompletedDefaults = remember(previewLines) {
+        previewLines
+            .filter { it.type == PreviewLineType.COLLAPSIBLE_SUMMARY && it.isCompletedSection }
+            .mapNotNull { line -> line.collapsibleId?.let { id -> id to line.extra } }
+            .toMap()
+    }
+    var lastSeenDetailsSignature by remember(noteId) {
+        mutableStateOf<List<Pair<String, String?>>?>(null)
+    }
+    var lastSeenCompletedDefaults by remember(noteId) {
+        mutableStateOf<Map<Int, String?>?>(null)
+    }
+    if (shouldPreparePreview) {
+        var nextToggled = toggledSectionIds
+        if (currentDetailsSignature != lastSeenDetailsSignature) {
+            if (lastSeenDetailsSignature != null) {
+                nextToggled = nextToggled.filterTo(LinkedHashSet()) { it in currentCompletedDefaults }
+            }
+            lastSeenDetailsSignature = currentDetailsSignature
+        }
+        if (currentCompletedDefaults != lastSeenCompletedDefaults) {
+            val previousCompleted = lastSeenCompletedDefaults
+            if (previousCompleted != null) {
+                nextToggled = nextToggled.filterTo(LinkedHashSet()) { id ->
+                    if (id in previousCompleted || id in currentCompletedDefaults) {
+                        id in currentCompletedDefaults && previousCompleted[id] == currentCompletedDefaults[id]
+                    } else {
+                        true
+                    }
+                }
+            }
+            lastSeenCompletedDefaults = currentCompletedDefaults
+        }
+        if (nextToggled != toggledSectionIds) {
+            toggledSectionIds = nextToggled
+        }
     }
     // What is actually on screen with that toggle state applied. The outline
     // and the jump-to-end button both compute a LazyColumn item index, and
@@ -1315,6 +1495,7 @@ private fun EditorScreenContent(
             openedOnFallbackSettings = readSettings == null
             val persistedSettings = readSettings ?: AppSettings()
             val openInPreview = persistedSettings.openNotesInPreview
+            EditorPendingSaves.await(noteId)
             val loadedNote = repo.getNote(noteId)
             if (loadedNote?.locked == true && !ProcessSession.passcodeAccepted) {
                 // Room may resume on its own thread, and closing pops whatever is
@@ -1464,6 +1645,7 @@ private fun EditorScreenContent(
                 storedName = row.title
                 noteColor = row.backgroundColor
                 noteFont = row.fontFamily
+                if (stopFlush.isOwnWrite(row.contentMarkdown)) syncedContent = row.contentMarkdown
             }
             val incoming = editorLiveRefreshText(
                 storedText(editorState.text, seededThisVisit),
@@ -1771,7 +1953,20 @@ private fun EditorScreenContent(
         val offset = heading.sourceLine
             ?.let { MarkdownEditActions.offsetOfLine(editorState.text, it) }
         if (isPreviewMode || offset == null) {
-            pendingPreviewScroll = PreviewScrollRequest(heading.index, animate = true)
+            val targetIndex = heading.sourceLine
+                ?.let { src -> previewLines.indexOfFirst { it.sourceLine == src } }
+                ?.takeIf { it >= 0 }
+                ?.let { lineIdx ->
+                    resolveCollapsedJump(previewLines, toggledSectionIds, lineIdx)?.also { jump ->
+                        if (jump.idsToToggle.isNotEmpty()) {
+                            toggledSectionIds = jump.idsToToggle.fold(toggledSectionIds) { acc, id ->
+                                if (id in acc) acc - id else acc + id
+                            }
+                        }
+                    }?.visibleIndex
+                }
+                ?: heading.index
+            pendingPreviewScroll = PreviewScrollRequest(targetIndex, animate = true)
             if (!isPreviewMode) isPreviewMode = true
         } else {
             editorState = editorState.copy(selection = TextRange(offset))
@@ -1788,12 +1983,18 @@ private fun EditorScreenContent(
             previewListState.firstVisibleItemIndex,
             previewListState.firstVisibleItemScrollOffset
         )
-        caretOffsetForPreviewPosition(
-            text = editorState.text,
+        // Found in the text the rows were rendered from, then followed through
+        // the task moves that leaving commits.
+        val renderedText = editorState.text
+        val renderedOffset = caretOffsetForPreviewPosition(
+            text = renderedText,
             rows = visibleLines,
             now = leavingAt,
             lastLeftAt = lastLeftPreviewAt
-        )?.let { offset ->
+        )
+        pendingTaskController.flushAll()
+        renderedOffset?.let {
+            val offset = offsetAfterTaskMove(renderedText, editorState.text, it)
             // Handed to the effect above, which places it and keeps it in view as
             // the keyboard the focus request raises arrives.
             pendingPreviewCaret = PendingCaret(offset, editorState.text)
@@ -2232,24 +2433,14 @@ private fun EditorScreenContent(
                                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
                                 listState = previewListState,
                                 // Tapping a checkbox in the preview flips it in the
-                                // source (#219). The preview is rebuilt from the text,
-                                // so the row redraws on its own; a null result means the
-                                // line stopped being a task item since this preview was
-                                // built, and the tap is dropped rather than guessed at.
-                                // "Check a parent task with its sub-tasks" (#727) and
-                                // "Move checked items to the bottom" (#616) ride in the
-                                // same edit, so one undo puts everything back.
+                                // source (#219). Completed-tasks grouping (#776) runs
+                                // through [PendingTaskMoveController] for its ~1 s
+                                // cancel window, FIFO queue, and single-Undo commit.
                                 onToggleTask = { sourceLine ->
-                                    PreviewTaskToggle.toggle(
-                                        markdown = editorState.text,
-                                        lineIndex = sourceLine,
-                                        syncParentTasks = appSettings.syncParentTasks,
-                                        moveCheckedToBottom = appSettings.moveCheckedItemsToBottom,
-                                    )?.let { placed ->
-                                        applyEdit(editorState.copy(text = placed))
-                                        if (isLoaded) saver.requestSave()
-                                    }
+                                    pendingTaskController.onToggleTask(sourceLine)
                                 },
+                                pendingCompletedLines = pendingTaskController.pendingLines,
+                                pendingStrikeAnimated = pendingStrikeAnimated,
                                 onWikilinkClick = { linkTarget ->
                                     coroutineScope.launch {
                                         // `[[Note#Heading]]` opens "Note" (#608) — unless a note
@@ -2999,3 +3190,17 @@ private fun Modifier.hairline(color: Color, atTop: Boolean, extend: Dp = 0.dp): 
         val reach = extend.toPx()
         drawLine(color, Offset(-reach, y), Offset(size.width + reach, y), strokeWidth = stroke)
     }
+
+private fun isSystemAnimatorEnabled(context: Context): Boolean =
+    runCatching {
+        Settings.Global.getFloat(
+            context.contentResolver,
+            Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f
+        )
+    }.getOrDefault(1f) > 0f
+
+@Suppress("DEPRECATION")
+private fun announceCompletedTaskMove(view: View, message: String) {
+    view.announceForAccessibility(message)
+}

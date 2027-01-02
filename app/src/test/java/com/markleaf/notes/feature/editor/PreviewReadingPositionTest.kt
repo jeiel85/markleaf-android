@@ -222,4 +222,24 @@ class AwaitKeyboardSettledTest {
         assertNull(result)
         assertEquals(FOLLOW_KEYBOARD_MS, testScheduler.currentTime)
     }
+
+    private fun lineAfterMove(before: String, after: String, line: Int): String {
+        val start = before.split('\n').take(line).sumOf { it.length + 1 }
+        return after.substring(offsetAfterTaskMove(before, after, start)).substringBefore('\n')
+    }
+
+    @Test
+    fun aTaskMovedFromAboveTheReaderLeavesThemAtTheSameBlock() {
+        val before = "## A\n- [ ] one\n- [ ] two\n\n## B\ntext\n\n## C\nmore"
+        val after = "## A\n- [ ] two\n\n### Completed\n- [x] one\n\n## B\ntext\n\n## C\nmore"
+        assertEquals("## B", lineAfterMove(before, after, 4))
+        assertEquals("more", lineAfterMove("x\n$before", "$after", 9))
+    }
+
+    @Test
+    fun aReaderAtTheMovedTaskStaysWhereItWas() {
+        val before = "## A\n- [ ] one\n  - [ ] sub\n- [ ] two\n\n## B\ntext"
+        val after = "## A\n- [ ] two\n\n### Completed\n- [x] one\n  - [ ] sub\n\n## B\ntext"
+        assertEquals("- [ ] two", lineAfterMove(before, after, 1))
+    }
 }
